@@ -57,10 +57,11 @@
     if (ok) TPL[tk] = tv;
   });
   // "Shop all {}" matches "Shop all Cakes": the rest of the line is a name, kept as the API gave it.
+  // A pattern may hold more than one "{}" ("{}: pick {} gifts"); they fill in the same order.
   // The longest pattern is tried first, or "{} min" would take "Prep 20 min" and leave "Prep" in English.
   var WILD = Object.keys(DICT).filter(function (k) { return k.indexOf("{}") >= 0; })
     .sort(function (a, b) { return b.length - a.length; }).map(function (k) {
-      var re = new RegExp("^" + k.replace(/[.*+?^$()|[\]\\]/g, "\\$&").replace("{}", "(.+)") + "$");
+      var re = new RegExp("^" + k.replace(/[.*+?^$()|[\]\\]/g, "\\$&").replace(/\{\}/g, "(.+)") + "$");
       return [re, DICT[k]];
     });
   var MONEY = /^EGP\s?(-?[\d,.]+)$/;
@@ -80,7 +81,7 @@
     }
     for (var w = 0; w < WILD.length; w++) {
       var hit = WILD[w][0].exec(s);
-      if (hit) return WILD[w][1].replace("{}", t(hit[1]) || hit[1]);
+      if (hit) { var at = 1; return WILD[w][1].replace(/\{\}/g, function () { var x = hit[at++]; return t(x) || x; }); }
     }
     return null;
   }
