@@ -53,3 +53,22 @@ test('the most specific pattern wins: "Prep 20 min" is not read as "{} min"', ()
   assert.equal(t('Total 25 min'), 'الإجمالي 25 دقيقة');
   assert.equal(t('25 min'), '25 دقيقة');
 });
+
+test('the gift labels at checkout: a gift name, how many to pick, and why a gift is not given', () => {
+  const { t } = load('ar').window.TortaI18n;
+  assert.equal(t('هدية عيد الميلاد: pick your gift'), 'هدية عيد الميلاد: اختر هديتك');
+  assert.equal(t('هدية عيد الميلاد: pick 3 gifts'), 'هدية عيد الميلاد: اختر 3 من الهدايا');
+  assert.equal(t('شموع: Out of stock.'), 'شموع: غير متوفر حاليًا.');
+  assert.equal(t('Pick up to 3'), 'اختر حتى 3');
+  assert.equal(t('Your order gets'), 'طلبك يحصل على');
+  // a pattern with two blanks fills both, in order
+  assert.equal(t('This card has EGP 100, not enough for this order (EGP 350). Choose another way to pay.'),
+    'رصيد هذه البطاقة 100 ج.م، وهو لا يكفي لهذا الطلب (350 ج.م). اختر طريقة دفع أخرى.');
+});
+
+test('the promo box and the reasons an offer does not apply', () => {
+  const { t } = load('ar').window.TortaI18n;
+  assert.equal(t('Code applied — you save EGP 1,250.'), 'تم تطبيق الكود — وفّرت 1,250 ج.م.');
+  assert.equal(t('Needs a basket of at least 750.00.'), 'يشترط ألا تقل السلة عن 750.00.');
+  assert.equal(t('“TORTA10” isn’t a valid code.'), '“TORTA10” ليس كودًا صالحًا.');
+});

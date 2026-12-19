@@ -1110,3 +1110,29 @@ Object.assign(window.TortaAR, {
   "No recipes published yet.": "لم تُنشر أي وصفات بعد.", "Recipes can’t be loaded right now.": "تعذّر تحميل الوصفات الآن.",
   "We couldn’t find that recipe.": "لم نجد هذه الوصفة."
 });
+// Gifts and offers at checkout (the gift lines, a pick-your-gift, a gift the branch can't give, the free-delivery meter)
+Object.assign(window.TortaAR, {
+  "{}: pick your gift": "{}: اختر هديتك", "{}: pick {} gifts": "{}: اختر {} من الهدايا",
+  "Pick up to 2": "اختر حتى 2", "Product 1": "منتج 1",
+  "Your order gets": "طلبك يحصل على", "is yours": "صار لك",
+  "{}: It is no longer in the catalogue.": "{}: لم يعد ضمن منتجاتنا.",
+  "{}: It is no longer on sale.": "{}: لم يعد معروضًا للبيع.",
+  "{}: Out of stock.": "{}: غير متوفر حاليًا.",
+  "{}: Not available at this branch.": "{}: غير متاح في هذا الفرع.",
+  "{}: It has no product set.": "{}: لم يُحدَّد لها منتج.",
+  "{}: None of its products can be given right now.": "{}: لا يمكن تقديم أي من منتجاتها الآن.",
+  "Not available for gift orders": "غير متاح لطلبات الهدايا", "Working it out…": "جارٍ الحساب…",
+  "Enter a promo code first.": "أدخل كود الخصم أولًا.", "We couldn’t check that code.": "تعذّر التحقق من هذا الكود.",
+  "“{}” isn’t a valid code.": "“{}” ليس كودًا صالحًا.", "This code doesn’t apply to this order.": "هذا الكود لا ينطبق على هذا الطلب.",
+  "Code applied — you save {}.": "تم تطبيق الكود — وفّرت {}.",
+  // Why an offer or a code does not apply (the admin's checkout quote)
+  "Only for a customer with an account.": "فقط للعملاء الذين لديهم حساب.",
+  "Only from a customer’s order number 3 on.": "فقط من طلب العميل رقم 3 فصاعدًا.",
+  "Only on a customer’s order number 1.": "فقط في طلب العميل رقم 1.",
+  "Only for orders placed in the app.": "فقط للطلبات من التطبيق.", "Only for orders placed on the website.": "فقط للطلبات من الموقع.",
+  "Needs a basket of at least 500.00.": "يشترط ألا تقل السلة عن 500.00.", "Only for baskets up to 2000.00.": "فقط للسلات حتى 2000.00.",
+  "Only for selected customers.": "فقط لعملاء محددين.", "Not running today.": "غير متاح اليوم.",
+  "Not running at this time of day.": "غير متاح في هذا الوقت من اليوم.", "Only for customers who have signed up.": "فقط للعملاء المسجّلين.",
+  "None of the items in the basket qualify.": "لا يوجد في السلة منتج مشمول.",
+  "A coupon cannot be used with items on a flash sale.": "لا يمكن استخدام الكوبون مع منتجات العرض السريع."
+});
