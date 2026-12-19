@@ -477,3 +477,43 @@ test('a recipe card and the feature link to the recipe by its slug', async () =>
   assert.match(r.feature(BASBOUSA), /^<a class="blog-feature" href="recipe\.html\?slug=basbousa">.*<h2>Basbousa &lt;3<\/h2>/);
 });
 
+
+const PLACES = {
+  'public/places': { data: [{ id: 1, name: 'Cairo', areas: [{ id: 5, name: 'New Cairo', districts: [{ id: 27, name: 'Al Narges' }, { id: 35, name: 'Rehab' }] }, { id: 3, name: 'Heliopolis', districts: [{ id: 16, name: 'Almaza' }] }] }] },
+  'public/places?lang=ar': { data: [{ id: 1, name: 'القاهرة', areas: [{ id: 5, name: 'القاهرة الجديدة', districts: [{ id: 27, name: 'النرجس' }, { id: 35, name: 'Rehab' }] }, { id: 3, name: 'مصر الجديدة', districts: [{ id: 16, name: 'الماظة' }] }] }] },
+};
+
+test('a map pin finds the admin\'s district by its English or its Arabic name', async () => {
+  const { window } = load({ ...API, ...PLACES }, null, undefined, '', { 'ob-torta-lang': 'ar' });
+  const L = window.TortaLive;
+  assert.equal(await L.placesFor({ city: 'Cairo', area: 'Heliopolis', district: 'Almaza' }), 16);
+  assert.equal(await L.placesFor({ city: 'القاهرة', area: 'مصر الجديدة', district: 'الماظة' }), 16);
+  // Hamza on the alef, short vowels and tatweel don't count; the area's first district stands in
+  assert.equal(await L.placesFor({ city: 'القاهـرة', area: 'القاهرة الجَديدة', district: 'Fifth Settlement' }), 27);
+  // Arabic names no longer all read as the same empty name
+  assert.equal(await L.placesFor({ city: 'الإسكندرية', area: 'سموحة', district: 'سموحة' }), null);
+  assert.equal(L.placeKey('أبو الفدا'), L.placeKey('ابو  الفدا'));
+  assert.equal(L.placeKey('٦ أكتوبر'), L.placeKey('6 اكتوبر'));
+  assert.notEqual(L.placeKey('Maadi'), L.placeKey('Zamalek'));
+});
+
+test('on the Arabic store each place is shown by its Arabic name, the English where it has none', async () => {
+  const { window, calls } = load({ ...API, ...PLACES }, null, undefined, '', { 'ob-torta-lang': 'ar' });
+  const L = window.TortaLive;
+  const cities = await L.places();
+  assert.deepEqual(JSON.parse(JSON.stringify(cities[0].areas[0])), {
+    id: 5, name: 'New Cairo', label: 'القاهرة الجديدة',
+    districts: [{ id: 27, name: 'Al Narges', label: 'النرجس' }, { id: 35, name: 'Rehab', label: 'Rehab' }],
+  });
+  assert.deepEqual({ ...L.placeLabels({ city: 'Cairo', area: 'Heliopolis', district: 'Almaza' }, cities) }, { city: 'القاهرة', area: 'مصر الجديدة', district: 'الماظة' });
+  assert.deepEqual({ ...L.placeLabels({ city: 'Cairo', area: 'New Cairo', district: 'Fifth Settlement' }, cities) }, { city: 'القاهرة', area: 'القاهرة الجديدة', district: 'Fifth Settlement' });
+  assert.equal(calls.filter((c) => c.path.startsWith('public/places')).length, 2);
+});
+
+test('the English store reads the places once, in English, and its labels are the English names', async () => {
+  const { window, calls } = load({ ...API, ...PLACES });
+  const cities = await window.TortaLive.places();
+  await window.TortaLive.places();
+  assert.equal(cities[0].label, 'Cairo');
+  assert.deepEqual(calls.filter((c) => c.path.startsWith('public/places')).map((c) => c.path), ['public/places']);
+});
