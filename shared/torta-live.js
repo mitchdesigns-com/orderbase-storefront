@@ -23,7 +23,7 @@
    API: window.TortaLive
      ready(fn) · api(method, path, body) · page(path) · signedIn() · signIn(res) · signOut()
      account  { me, addresses, favourites, wallet, points, vouchers, orders }
-     reloadAccount() · placesFor(loc) · orderView(apiOrder) · feedCart(cart)
+     reloadAccount() · places() · placesFor(loc) · placeLabels(loc, cities) · placeKey(name) · orderView(apiOrder) · feedCart(cart)
      addressFromApi(a) · addressToApi(a, districtId) · country()
    ===================================================================== */
 (function () {
@@ -475,21 +475,65 @@
     });
   }
 
-  /* ---------------- places: a map pin → the admin's district ---------------- */
+  /* ---------------- places: the admin's cities, areas and districts ---------------- */
+  // Each place keeps its English name (`name`, what the map and the saved location use) and
+  // the shopper's (`label`): the Arabic one the admin gave it, else the English. The two reads
+  // share ids, so the Arabic one only lends its names.
   var places = null;
-  function loadPlaces() { return places || (places = get("public/places").then(function (r) { return r.data; })); }
-  function same(a, b) { return String(a || "").toLowerCase().replace(/[^a-z0-9]/g, "") === String(b || "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
+  function loadPlaces() {
+    if (places) return places;
+    var en = api("GET", "public/places"), ar = lang() === "ar" ? get("public/places").catch(function () { return null; }) : Promise.resolve(null);
+    places = Promise.all([en, ar]).then(function (x) {
+      var arOf = {};
+      ((x[1] && x[1].data) || []).forEach(function (c) {
+        arOf["c" + c.id] = c.name;
+        (c.areas || []).forEach(function (a) {
+          arOf["a" + a.id] = a.name;
+          (a.districts || []).forEach(function (d) { arOf["d" + d.id] = d.name; });
+        });
+      });
+      function withLabel(p, k) { var ar = arOf[k + p.id]; return { id: p.id, name: p.name, label: ar && ar !== p.name ? ar : p.name }; }
+      return (x[0].data || []).map(function (c) {
+        var city = withLabel(c, "c");
+        city.areas = (c.areas || []).map(function (a) {
+          var area = withLabel(a, "a");
+          area.districts = (a.districts || []).map(function (d) { return withLabel(d, "d"); });
+          return area;
+        });
+        return city;
+      });
+    });
+    places.catch(function () { places = null; });
+    return places;
+  }
+  // A name as it compares: any script, ignoring case, spaces, punctuation, Arabic short vowels
+  // and tatweel, the hamza forms of alef, ta marbuta / ha, alef maqsura / ya, and Arabic digits
+  function placeKey(s) {
+    return String(s || "").normalize("NFKD").toLowerCase()
+      .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+      .replace(/[\u0622\u0623\u0625\u0671]/g, "\u0627").replace(/\u0649/g, "\u064A").replace(/\u0629/g, "\u0647")
+      .replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x660); })
+      .replace(/[^\p{L}\p{N}]/gu, "");
+  }
+  function same(a, b) { var k = placeKey(a); return !!k && k === placeKey(b); }
+  // The place a name means: its English or its Arabic name
+  function named(list, name) { return (list || []).filter(function (p) { return same(p.name, name) || same(p.label, name); })[0] || null; }
   // The map names a city, area and district; the admin's districts are its own list. The district
   // of the same name wins, else the area's first: the fee is the pin's either way (the quote reads
   // the pin), the district only files the address.
   function placesFor(loc) {
     return loadPlaces().then(function (cities) {
-      var city = cities.filter(function (c) { return same(c.name, loc.city); })[0];
-      var area = city && city.areas.filter(function (a) { return same(a.name, loc.area); })[0];
+      var city = named(cities, loc.city);
+      var area = city && named(city.areas, loc.area);
       if (!area || !area.districts.length) return null;
-      var dist = area.districts.filter(function (d) { return same(d.name, loc.district); })[0] || area.districts[0];
-      return dist.id;
+      return (named(area.districts, loc.district) || area.districts[0]).id;
     });
+  }
+  // A location's city, area and district as the shopper reads them; a name the admin doesn't
+  // have stays as it was given
+  function placeLabels(loc, cities) {
+    var city = named(cities, loc.city), area = city && named(city.areas, loc.area), dist = area && named(area.districts, loc.district);
+    return { city: city ? city.label : loc.city, area: area ? area.label : loc.area, district: dist ? dist.label : loc.district };
   }
 
   /* ---------------- the basket feed (Open carts) ---------------- */
@@ -651,7 +695,7 @@
 
   window.TortaLive = {
     ready: ready, api: api, account: account, signedIn: signedIn, signIn: signIn, signOut: signOut,
-    reloadAccount: reloadAccount, placesFor: placesFor, orderView: orderView, feedCart: feedCart,
+    reloadAccount: reloadAccount, places: loadPlaces, placesFor: placesFor, placeLabels: placeLabels, placeKey: placeKey, orderView: orderView, feedCart: feedCart,
     newCartRef: newCartRef, cartRef: cartRef, converted: converted, lineOf: lineOf, sizeId: sizeId, attribute: attribute,
     addressFromApi: addressFromApi, addressToApi: addressToApi, storeId: storeId,
     search: search, optionsOf: optionsOf, txt: txt, pointsOf: pointsOf, quoteLine: quoteLine, purchase: purchase,

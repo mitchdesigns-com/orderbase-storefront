@@ -105,7 +105,10 @@ TortaLive.ready(function () {
       Gleem: []
     }
   };
-  // City → Area → District for delivery addresses
+  // City → Area → District for delivery addresses: the admin's (LIVE.places(), read in
+  // initShell), by English name; these stand in until it answers. PLACES keeps the admin's
+  // tree, which knows the name each place is shown by (Arabic on the Arabic store).
+  var PLACES = null;
   var GEO = {
     Cairo: { "New Cairo": ["Fifth Settlement", "First Settlement", "Rehab"], Maadi: ["Degla", "Sarayat", "Old Maadi"], Zamalek: ["North Zamalek", "South Zamalek"], Heliopolis: ["Korba", "Almaza"] },
     Giza: { "Sheikh Zayed": ["District 1", "District 2", "Beverly Hills"], "6th of October": ["District 1", "Hosary"] },
@@ -877,7 +880,6 @@ TortaLive.ready(function () {
       "</footer>";
   }
   function renderOverlays() {
-    var cities = Object.keys(GEO).map(function (c) { return "<option>" + c + "</option>"; }).join("");
     document.body.insertAdjacentHTML("beforeend",
       '<div class="backdrop" data-close></div>' +
       // Cart drawer
@@ -960,20 +962,29 @@ TortaLive.ready(function () {
         onConfirm: function (loc) { card.classList.remove("is-error"); onPick(loc); } });
     });
   }
-  function cityOptions() { return Object.keys(GEO).map(function (c) { return "<option>" + c + "</option>"; }).join(""); }
+  // A location's city, area and district as the shopper reads them: the admin's own names in
+  // the store's language, else the store's dictionary, else as given
+  function placeText(v) {
+    var l = PLACES ? LIVE.placeLabels(v, PLACES) : v, t = function (s) { return s ? TortaI18n.t(s) : ""; };
+    return { city: t(l.city), area: t(l.area), district: t(l.district) };
+  }
+  var PLACE_SEP = TortaI18n.lang === "ar" ? "، " : ", ";
+  // An option keeps the English name as its value (what the location saves) and shows the shopper's
+  function placeOption(value, label, keep) { return '<option value="' + esc(value) + '"' + (value === keep ? " selected" : "") + ">" + esc(label) + "</option>"; }
+  function cityOptions() { return Object.keys(GEO).map(function (c) { return placeOption(c, placeText({ city: c }).city); }).join(""); }
   // Cascading City → Area → District selects. Works for any container holding the three data attributes.
   function bindGeo(root, onChange) {
     var c = $("[data-geo-city]", root), a = $("[data-geo-area]", root), d = $("[data-geo-district]", root);
     if (!c || !a) return;
     function fillAreas(keep) {
       var areas = Object.keys(GEO[c.value] || {});
-      a.innerHTML = areas.map(function (x) { return "<option" + (x === keep ? " selected" : "") + ">" + x + "</option>"; }).join("");
+      a.innerHTML = areas.map(function (x) { return placeOption(x, placeText({ city: c.value, area: x }).area, keep); }).join("");
       fillDistricts();
     }
     function fillDistricts(keep) {
       if (!d) return;
       var ds = (GEO[c.value] || {})[a.value] || [];
-      d.innerHTML = ds.map(function (x) { return "<option" + (x === keep ? " selected" : "") + ">" + x + "</option>"; }).join("");
+      d.innerHTML = ds.map(function (x) { return placeOption(x, placeText({ city: c.value, area: a.value, district: x }).district, keep); }).join("");
     }
     c.addEventListener("change", function () { fillAreas(); onChange && onChange(); });
     a.addEventListener("change", function () { fillDistricts(); onChange && onChange(); });
@@ -1006,9 +1017,10 @@ TortaLive.ready(function () {
     var geos = locForms.map(function (f) { return bindGeo(f); });
     function current() { return load("location", null) || DEFAULT_LOC; }
     function paintLoc(v) {
-      $$("[data-loc-place]").forEach(function (el) { el.textContent = "| " + v.area + ", " + v.city; });
-      $$("[data-loc-street]").forEach(function (el) { el.textContent = v.district; });
-      $$("[data-loc-label]").forEach(function (el) { el.textContent = v.area; });
+      var l = placeText(v);
+      $$("[data-loc-place]").forEach(function (el) { el.textContent = "| " + l.area + PLACE_SEP + l.city; });
+      $$("[data-loc-street]").forEach(function (el) { el.textContent = l.district; });
+      $$("[data-loc-label]").forEach(function (el) { el.textContent = l.area; });
     }
     function fillForms(v) { geos.forEach(function (g) { if (g) g.set(v.city, v.area, v.district); }); }
     function hint(msg) { $$("[data-loc-hint]").forEach(function (el) { el.textContent = msg || ""; el.hidden = !msg; }); }
@@ -1016,7 +1028,8 @@ TortaLive.ready(function () {
     function endGate() { document.body.classList.remove("loc-gate"); $(".backdrop").classList.remove("is-open"); document.body.classList.remove("no-scroll"); }
     function commit(v, quiet) {
       persist("location", v); paintLoc(v); fillForms(v); closeMenu(); endGate(); closeOverlay();
-      if (!quiet) toast("Delivering to " + (v.district ? v.district + ", " : "") + v.area);
+      var l = placeText(v);
+      if (!quiet) toast("Delivering to " + (l.district ? l.district + PLACE_SEP : "") + l.area);
     }
     function openPicker() {
       var desktop = menu && menu.offsetParent && matchMedia("(min-width: 768px)").matches;
@@ -1025,6 +1038,19 @@ TortaLive.ready(function () {
     }
     function dismissGate() { if (document.body.classList.contains("loc-gate")) commit(current(), true); }
     paintLoc(current()); fillForms(current());
+    // The admin's cities, areas and districts replace the stand-ins, named in the store's language
+    LIVE.places().then(function (cities) {
+      var tree = {};
+      cities.forEach(function (c) {
+        if (!c.areas.length) return;
+        tree[c.name] = {};
+        c.areas.forEach(function (a) { tree[c.name][a.name] = a.districts.map(function (d) { return d.name; }); });
+      });
+      PLACES = cities;
+      if (Object.keys(tree).length) GEO = tree;
+      $$("[data-geo-city]").forEach(function (s) { s.innerHTML = cityOptions(); });
+      paintLoc(current()); fillForms(current());
+    }, function () { /* the stand-ins stay; the map still sets the location */ });
     // The header location is set on the map: the pin decides the delivery area
     function openMap(o) {
       o = o || {};
@@ -3016,11 +3042,13 @@ TortaLive.ready(function () {
       $$("[data-wallet-balance]").forEach(function (el) { el.textContent = money(walletBal); });
       paintWalletRow(walletBal, total);
       state.totals = { sub: sub, delivery: delivery, discount: discount, walletUsed: walletUsed, total: total, priced: !!quote, points: pts, giftCards: cards, due: due,
-        gifts: quote ? quote.lines.filter(function (l) { return l.giftId; }).map(function (l) { return { name: l.name, qty: l.quantity }; }) : [] };
+        gifts: quote ? quote.lines.filter(function (l) { return l.giftId; }).map(function (l) { return { name: giftName(l), qty: l.quantity }; }) : [] };
       if ($("[data-cta-label]")) syncCta();
     }
 
     // ---- Gifts the order earns: shown as lines; a pick-your-gift lets the shopper choose ----
+    // The quote names a gift in both languages (names); the admin's English stands in for a missing Arabic
+    function giftName(x) { return LIVE.txt(x.names) || x.name || ""; }
     function paintGifts() {
       var box = $("[data-summary-gifts]"); if (!box) return;
       var gl = quote ? quote.lines.filter(function (l) { return l.giftId; }) : [], picks = quote ? (quote.gifts || []).filter(function (g) { return g.choices && g.choices.length; }) : [];
@@ -3028,14 +3056,14 @@ TortaLive.ready(function () {
       var off = quote ? (quote.gifts || []).filter(function (g) { return !g.given && g.reason && g.kind !== "free_shipping"; }) : [];
       box.hidden = !gl.length && !picks.length && !off.length;
       box.innerHTML = gl.map(function (l) {
-        return '<div class="co-gift">' + icon("gift", "i-18") + "<span><b>" + esc(l.name) + "</b> × " + l.quantity + '</span><span class="pill pill--success">Gift</span></div>';
+        return '<div class="co-gift">' + icon("gift", "i-18") + "<span><b>" + esc(giftName(l)) + "</b> × " + l.quantity + '</span><span class="pill pill--success">Gift</span></div>';
       }).join("") + picks.map(function (g) {
         var n = g.pickCount || 1, mine = state.giftPicks[g.id];
-        return '<fieldset class="co-gift-pick" data-pick-n="' + n + '"><legend>' + esc(g.name) + ": pick " + (n > 1 ? n + " gifts" : "your gift") + "</legend>" + g.choices.map(function (c, k) {
+        return '<fieldset class="co-gift-pick" data-pick-n="' + n + '"><legend>' + esc(giftName(g)) + ": pick " + (n > 1 ? n + " gifts" : "your gift") + "</legend>" + g.choices.map(function (c, k) {
           var id = c.productId != null ? c.productId : c.id, chosen = mine ? mine.indexOf(id) > -1 : k < n;
-          return '<label class="check"><input type="' + (n > 1 ? "checkbox" : "radio") + '" name="gp-' + g.id + '" data-gift-pick="' + g.id + '" value="' + id + '"' + (chosen ? " checked" : "") + "><span>" + esc(c.name || ("Product " + id)) + "</span></label>";
+          return '<label class="check"><input type="' + (n > 1 ? "checkbox" : "radio") + '" name="gp-' + g.id + '" data-gift-pick="' + g.id + '" value="' + id + '"' + (chosen ? " checked" : "") + "><span>" + esc(giftName(c) || ("Product " + id)) + "</span></label>";
         }).join("") + "</fieldset>";
-      }).join("") + off.map(function (g) { return '<p class="muted co-gift-off">' + esc(g.name) + ": " + esc(g.reason) + "</p>"; }).join("");
+      }).join("") + off.map(function (g) { return '<p class="muted co-gift-off">' + esc(giftName(g)) + ": " + esc(g.reason) + "</p>"; }).join("");
     }
     $("[data-summary-gifts]").addEventListener("change", function (e) {
       var r = e.target.closest("[data-gift-pick]"); if (!r) return;
