@@ -202,22 +202,24 @@ test('bundles and gift-card designs are read with the catalogue; a failure only 
   assert.deepEqual(JSON.parse(JSON.stringify(window.TortaData.GIFT_CARDS)), []);
 });
 
-test('the logos, header menu and footer are the admin\'s, and nothing of the store\'s own stands in', async () => {
+test('the header menu and footer are the admin\'s; on mark-edits the logos are the branch\'s own', async () => {
   const store = { data: { ...API['public/store'].data, logo: 'https://m/logo.svg', logoDark: null,
     menu: [{ label: 'Shop', url: 'shop.html', children: [{ label: 'Cakes', url: 'shop.html?cat=cakes' }] }, { label: '', url: 'x.html' }],
     footer: { about: 'A Cairo pâtisserie', logo: null, columns: [{ title: 'Help', links: [{ label: 'FAQs', url: 'faqs.html' }] }], social: [{ platform: 'instagram', url: 'https://instagram.com/t' }] } } };
   const { window, ready } = load({ ...API, 'public/store': store });
   await ready;
   const C = window.TortaData.CONFIG;
-  assert.equal(C.logo, 'https://m/logo.svg');
-  assert.equal(C.logoDark, null);
+  // mark-edits: the branch's logo stands in for the admin's, and the admin's favicon is not used
+  assert.equal(C.logo, '../shared/logo.svg');
+  assert.equal(C.logoDark, '../shared/logo-light.svg');
+  assert.equal(C.favicon, null);
   assert.deepEqual(JSON.parse(JSON.stringify(C.menu)), [store.data.menu[0]]);
   assert.equal(C.footer.columns[0].links[0].url, 'faqs.html');
   // An admin with no menu set gets no menu, not the store's old fixed links
   const bare = load();
   await bare.ready;
   assert.deepEqual(JSON.parse(JSON.stringify(bare.window.TortaData.CONFIG.menu)), []);
-  assert.equal(bare.window.TortaData.CONFIG.logo, null);
+  assert.equal(bare.window.TortaData.CONFIG.logo, '../shared/logo.svg');
 });
 
 test('the popup is read with the catalogue; when it cannot be read there is none', async () => {

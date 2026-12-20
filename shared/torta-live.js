@@ -283,9 +283,10 @@
       phone: (store.contacts || {}).phone || "", email: (store.contacts || {}).email || "",
       // Settings → General: the logos, the header's links and the footer (docs/api/storefront.md §1).
       // What the admin leaves empty stays empty: the store draws no links of its own in their place.
-      logo: store.logo || null, logoDark: store.logoDark || null, favicon: store.favicon || null,
+      // mark-edits: the branch's own logo (shared/logo.svg) stands in for the admin's while the design is reworked
+      logo: "../shared/logo.svg", logoDark: "../shared/logo-light.svg", favicon: null,
       menu: (store.menu || []).filter(function (m) { return m && m.label; }),
-      footer: store.footer || { about: "", logo: null, columns: [], social: [] }
+      footer: Object.assign({ about: "", columns: [], social: [] }, store.footer, { logo: null })
     };
     // Setup → Payments and Settings → Plugins (docs/api/storefront.md §1): what the shop may offer.
     // null when the API is older than these fields, and then nothing is switched off for it.
@@ -320,7 +321,7 @@
       D.REVIEWS = (r.detail.data.reviews || []).map(function (x) { return { name: x.author, text: x.comment || x.title || "", rating: x.rating, product: id }; });
     }
     // The admin's favicon (Settings → General) replaces the store's own in the tab
-    if (store.favicon && document.querySelectorAll) {
+    if (D.CONFIG.favicon && document.querySelectorAll) {  // mark-edits: null, the branch keeps its own
       Array.prototype.forEach.call(document.querySelectorAll('link[rel~="icon"]'), function (l) { l.parentNode.removeChild(l); });
       var fav = document.createElement("link");
       fav.rel = "icon"; fav.href = store.favicon;
