@@ -1406,8 +1406,9 @@ TortaLive.ready(function () {
   }
   function simpleQty(id) { var i = simpleLineIndex(id); return i > -1 ? Store.cart()[i].qty : 0; }
   function priceHTML(p) {
-    var whole = Math.floor(p.price), dec = (p.price - whole).toFixed(2).slice(1);
-    return '<div class="pcard__price"><span class="pcard__amt"><b>' + whole.toLocaleString("en-US") + "</b><small>" + dec + "</small><small>" + CONFIG.currency + "</small></span>" +
+    // Whole prices read cleaner without ".00"; only real piastres are shown
+    var whole = Math.floor(p.price), dec = p.price === whole ? "" : (p.price - whole).toFixed(2).slice(1);
+    return '<div class="pcard__price"><span class="pcard__amt"><b>' + whole.toLocaleString("en-US") + "</b>" + (dec ? "<small>" + dec + "</small>" : "") + "<small>" + CONFIG.currency + "</small></span>" +
       (p.old ? '<s class="pcard__old">' + money(p.old) + "</s>" : "") + "</div>";
   }
   function widgetHTML(p) {
@@ -1957,7 +1958,7 @@ TortaLive.ready(function () {
     if (ct) ct.innerHTML = CATEGORIES.map(function (c, i) { return '<a class="cattile cattile--' + i + '" href="shop.html?cat=' + c.slug + '">' + ph(c.name, { cls: "ph--dark", ar: "auto", icon: c.icon }) + '<span class="cattile__body"><b>' + c.name + "</b><span class=\"cattile__cta\">Shop now" + icon("arrow", "i-16") + "</span></span></a>"; }).join("");
     // Category circles
     var cats = $("[data-cats]");
-    if (cats) cats.innerHTML = CATEGORIES.map(function (c) { return '<a class="cat" href="shop.html?cat=' + c.slug + '">' + ph(false, { cls: "ph--round", icon: c.icon }).replace('class="ph__label"', 'class="ph__label"') + "<span>" + c.name + "</span></a>"; }).join("");
+    if (cats) cats.innerHTML = CATEGORIES.map(function (c) { return '<a class="cat" href="shop.html?cat=' + c.slug + '"' + (count(c) ? "" : " hidden") + '>' + ph(false, { cls: "ph--round", icon: c.icon }).replace('class="ph__label"', 'class="ph__label"') + "<span>" + c.name + "</span></a>"; }).join("");
     $$("[data-cats] .ph").forEach(function (el, i) { el.innerHTML = '<span class="ph__label">' + icon(CATEGORIES[i].icon) + "</span>"; });
     // Product tabs
     var tabs = $("[data-tabs]"), grid = $("[data-tab-grid]");
@@ -2014,7 +2015,7 @@ TortaLive.ready(function () {
       catBox.innerHTML = SUBS.map(function (x) { return '<label class="check"><input type="checkbox" data-sub value="' + x.slug + '"' + (subParam === x.slug ? " checked" : "") + "><span>" + esc(x.name) + "</span><span>" + x.n + "</span></label>"; }).join("");
     } else catBox.innerHTML = CATEGORIES.map(function (c) {
       var n = c.n;
-      return '<label class="check"><input type="checkbox" value="' + c.slug + '"' + (c.slug === cat ? " checked" : "") + "><span>" + c.name + "</span><span>" + n + "</span></label>";
+      return '<label class="check"' + (n || c.slug === cat ? "" : " hidden") + '><input type="checkbox" value="' + c.slug + '"' + (c.slug === cat ? " checked" : "") + "><span>" + c.name + "</span><span>" + n + "</span></label>";
     }).join("");
     // The admin filters by one category or subcategory at a time: ticking one unticks the others
     catBox.addEventListener("input", function (e) { if (e.target.checked) $$("input", catBox).forEach(function (i) { if (i !== e.target) i.checked = false; }); });
@@ -2042,7 +2043,7 @@ TortaLive.ready(function () {
     else if (chips) {
       // All products: category chips are toggles, several can be on at once; "All" clears them
       chips.classList.add("tabs--subs");
-      chips.innerHTML = '<button type="button" class="chip" data-cat-chip="">' + tick + "All</button>" + CATEGORIES.map(function (c) { return '<button type="button" class="chip" data-cat-chip="' + c.slug + '">' + tick + c.name + "</button>"; }).join("");
+      chips.innerHTML = '<button type="button" class="chip" data-cat-chip="">' + tick + "All</button>" + CATEGORIES.map(function (c) { return '<button type="button" class="chip" data-cat-chip="' + c.slug + '"' + (c.n ? "" : " hidden") + '>' + tick + c.name + "</button>"; }).join("");
       chips.addEventListener("click", function (e) {
         var b = e.target.closest("[data-cat-chip]"); if (!b) return;
         var v = b.dataset.catChip;
@@ -2158,7 +2159,7 @@ TortaLive.ready(function () {
     var qf = $("[data-quickfilters]");
     var PRICE_BUCKETS = [["Under 300", "", "299"], ["300 – 600", "300", "600"], ["Over 600", "601", ""]];
     if (qf) {
-      qf.innerHTML = (subMode ? "" : '<div class="qf__row">' + CATEGORIES.map(function (c) { return '<button type="button" class="chip" data-qf-cat="' + c.slug + '">' + icon(c.icon, "i-16") + c.name + "</button>"; }).join("") + "</div>") +
+      qf.innerHTML = (subMode ? "" : '<div class="qf__row">' + CATEGORIES.map(function (c) { return '<button type="button" class="chip" data-qf-cat="' + c.slug + '"' + (c.n ? "" : " hidden") + '>' + icon(c.icon, "i-16") + c.name + "</button>"; }).join("") + "</div>") +
         '<div class="qf__row">' + PRICE_BUCKETS.map(function (b, i) { return '<button type="button" class="chip" data-qf-price="' + i + '">' + b[0] + "</button>"; }).join("") +
         '<button type="button" class="chip" data-qf-sale>' + icon("tag", "i-16") + 'On sale</button><button type="button" class="link qf__clear" data-clear-filters-2>Clear all</button></div>';
       qf.addEventListener("click", function (e) {

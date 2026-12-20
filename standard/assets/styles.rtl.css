@@ -4958,3 +4958,92 @@ html:not(#_) body .home-branches__head > div { width: 100%; }
 .bld-line { grid-template-columns: 56px 1fr auto; align-items: center; }
 .bld-line__each { font-size: 12.5px; margin-top: 2px; }
 .bld-line .qty > span { min-width: 64px; }
+
+/* =====================================================================
+   mark-edits · Clean pass (Standard)
+   Fewer lines and boxes, more air, one rhythm for every section.
+   ===================================================================== */
+:root {
+  --section-y: clamp(56px, 6.5vw, 104px);
+  --section-y-tight: clamp(40px, 4.5vw, 72px);
+  --head-gap: clamp(24px, 2.4vw, 36px);
+}
+
+/* Header: the category row fits the page (no sideways scroll), without chevrons */
+html, body { overflow-x: clip; }
+.header__nav { border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
+.header__nav .nav { justify-content: center; gap: 0; }
+html body .header__nav .nav > a, html body .header__nav .navdrop__link { padding: 0 10px !important; font-size: 14px !important; font-weight: 500; color: var(--ink-2); }
+html body .header__nav .navdrop__link .i { display: none !important; }
+html body .header__nav .navdrop { margin: 0 !important; }
+.header__nav a.is-current::after { display: none; }
+.header__nav a.is-current, .header__nav .navdrop__link.is-current { background: transparent !important; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 8px; }
+@media (max-width: 1520px) {
+  html body .header__nav .nav > a, html body .header__nav .navdrop__link { padding: 0 7px !important; font-size: 13.5px !important; }
+  html body .header__nav .nav { padding-inline: 16px !important; }
+}
+.topbar { font-size: 12px; }
+
+/* Section heads: one quiet eyebrow, a clear title, no extra lines */
+.section-head h2 { letter-spacing: -.015em; }
+.section-head p.muted, .section-head p { max-width: 56ch; }
+
+/* Highlights strip: lighter, no icon bubbles */
+.highlights { background: transparent; }
+.highlight__icon { background: transparent !important; width: auto !important; height: auto !important; color: var(--brand); }
+.highlight b { font-weight: 600; }
+
+/* Categories: one airy row of round photos, no boxes; empty categories are not shown */
+.cat[hidden] { display: none !important; }
+html body .cats[data-cats] { max-width: none !important; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)) !important; gap: 20px 16px !important; }
+html .cats[data-cats] .cat, html .cats[data-cats] .cat:nth-child(4) { grid-column: auto; }
+html .cats[data-cats] .cat { gap: 12px; padding: 0; border: 0; background: transparent; font-size: 14px; font-weight: 500; color: var(--ink-2); }
+html .cats[data-cats] .cat .ph { width: 100%; aspect-ratio: 1; border-radius: 50%; background: var(--surface); overflow: hidden; transition: transform .3s var(--ease); }
+html .cats[data-cats] .cat .ph img { object-fit: cover; }
+html .cats[data-cats] .cat:hover .ph { transform: translateY(-3px); }
+html .cats[data-cats] .cat:hover { color: var(--ink); }
+
+/* Product cards: name first, then price; no size count; smaller badges */
+.pcard__body { gap: 4px; padding-top: 16px; }
+.pcard__name { order: -1; font-weight: 500; font-size: 15px; line-height: 1.35; color: var(--ink); }
+.pcard__price { margin-top: 2px; }
+.pcard__amt b { font-weight: 600; }
+.pcard__meta { display: none !important; }
+.pcard__rating { font-size: 12.5px; color: var(--muted); }
+.pcard__badge { font-size: 10.5px !important; letter-spacing: .04em; padding: 4px 9px !important; }
+
+/* Build your own: photo on top, words below, so nothing sits on the picture */
+.build-band { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+@media (max-width: 900px) { .build-band { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .build-band { grid-template-columns: 1fr; } }
+.build-band .promo-tile { display: flex; flex-direction: column; align-items: stretch; min-height: 0; background: var(--surface); }
+.build-band .promo-tile .ph { position: relative; inset: auto; height: auto; aspect-ratio: 4 / 3; }
+.build-band .promo-tile__body { max-width: none; padding: 20px 22px 24px; color: var(--ink); }
+.build-band .promo-tile__body .pill { display: none; }
+.build-band .promo-tile__body h3 { font-size: calc(20px * var(--display-scale, 1)); line-height: 1.25; margin: 0 0 16px; }
+
+/* Home: at most three collection shelves, so the page ends before it tires */
+main > section[data-collection] ~ section[data-collection] ~ section[data-collection] ~ section[data-collection] { display: none; }
+
+/* Footer: a touch more air */
+.footer { padding-top: clamp(48px, 5vw, 80px); }
+
+/* Phones: categories and builders become one swipeable row each, so the page stays short */
+@media (max-width: 720px) {
+  html body .cats[data-cats] { display: grid; grid-template-columns: none !important; grid-auto-flow: column; grid-auto-columns: 84px; gap: 14px !important; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter, 20px); scrollbar-width: none; margin-inline: calc(var(--gutter, 20px) * -1); padding-inline: var(--gutter, 20px); }
+  html body .cats[data-cats]::-webkit-scrollbar { display: none; }
+  html .cats[data-cats] .cat { scroll-snap-align: start; font-size: 12.5px; gap: 8px; }
+  .build-band { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 78%; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter, 20px); scrollbar-width: none; margin-inline: calc(var(--gutter, 20px) * -1); padding-inline: var(--gutter, 20px); }
+  .build-band::-webkit-scrollbar { display: none; }
+  .build-band .promo-tile { scroll-snap-align: start; }
+  .build-band .promo-tile__body { padding: 16px 18px 20px; }
+  .build-band .promo-tile__body h3 { font-size: 18px; }
+}
+
+/* Shop: empty categories are not offered; with the sidebar open on desktop the chip row
+   would repeat it, so only the sidebar stays */
+label.check[hidden], .chip[hidden] { display: none !important; }
+@media (min-width: 1024px) {
+  html[data-ly-filters="sidebar"] body[data-page="shop"] [data-quickfilters] .qf__row:has([data-qf-cat]) { display: none; }
+  html[data-ly-filters="sidebar"] body[data-page="shop"] [data-cat-chips]:has([data-cat-chip]) { display: none !important; }
+}

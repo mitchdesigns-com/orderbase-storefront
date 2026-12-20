@@ -1085,7 +1085,7 @@ Object.assign(window.TortaAR, {
   "1 star": "نجمة واحدة", "2 stars": "2 نجوم",
   "Dietary": "النظام الغذائي", "Nutrition": "القيمة الغذائية", "Per 100 g": "لكل 100 جم",
   "Per serving": "لكل حصة", "Per serving (80 g)": "لكل حصة (80 جم)", "Checked against the pack": "مطابقة للعبوة",
-  "Collection": "مجموعة", "Rate this order": "قيّم هذا الطلب", "Rate order": "قيّم الطلب",
+  "Made your way": "على ذوقك", "Collection": "مجموعة", "Rate this order": "قيّم هذا الطلب", "Rate order": "قيّم الطلب",
   "Anything to tell us? (optional)": "هل تود إخبارنا بشيء؟ (اختياري)", "Send rating": "إرسال التقييم",
   "Thanks for rating your order.": "شكرًا لتقييم طلبك."
 });
