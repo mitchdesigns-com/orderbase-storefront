@@ -1680,6 +1680,8 @@ html[data-ly-overlay="on"] body[data-page="home"] .hero-stacked__main .ov-slide_
 .navdrop { position: relative; }
 .navdrop__link { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; padding: 7px 10px 7px 12px; border-radius: var(--r-sm); font-weight: 500; font-size: 14px; color: var(--ink-2); }
 .navdrop__link .i { color: var(--muted); transition: transform .2s var(--ease); }
+/* A category-menu group opens its list and goes nowhere, so its tab is a button (app.js groupDrop) */
+:where(button).navdrop__link { border: 0; background-color: transparent; font-family: inherit; cursor: pointer; }
 .navdrop__link:hover, .navdrop.is-open .navdrop__link, .navdrop__link.is-active { color: var(--ink); background: var(--surface); }
 .navdrop.is-open .navdrop__link .i { transform: rotate(180deg); }
 .navdrop__panel { position: absolute; left: 0; top: calc(100% + 4px); z-index: 60; min-width: 240px; padding: 8px; border-radius: 12px; background: var(--paper); border: 1px solid var(--line); box-shadow: var(--shadow-lg); opacity: 0; visibility: hidden; transform: translateY(-4px); transition: opacity .18s var(--ease), transform .18s var(--ease), visibility 0s linear .18s; }
@@ -4115,6 +4117,9 @@ body.menu-open .mtoggle__l--2 { transform: translate(0, 0) rotate(-45deg) scaleX
   .msheet__cats a { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 6px 2px; border-bottom: 1px solid var(--line); font-family: var(--font-display); text-transform: var(--display-case, uppercase); font-size: 21px; letter-spacing: .01em; color: var(--heading); }
   .msheet__cats a .i { color: var(--brand); opacity: .9; transition: transform .2s; }
   .msheet__cats a:active .i { transform: translateX(4px); }
+  .msheet__group-name { display: block; padding: 14px 2px 4px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .msheet__group ul { list-style: none; margin: 0; padding: 0 0 0 14px; }
+  .msheet__group ul a { font-size: 17px; min-height: 44px; }
   .msheet__pages { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
   .msheet__pages a { display: flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 500; color: var(--sub, #4E4C57); }
   .msheet__auth { display: grid; gap: 10px; padding-top: 4px; }

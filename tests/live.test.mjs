@@ -517,3 +517,55 @@ test('the English store reads the places once, in English, and its labels are th
   assert.equal(cities[0].label, 'Cairo');
   assert.deepEqual(calls.filter((c) => c.path.startsWith('public/places')).map((c) => c.path), ['public/places']);
 });
+
+test('the category menu is the admin\'s: tabs in order, a group with its categories', async () => {
+  const menu = [
+    { kind: 'group', label: 'Cakes', url: null, category: null, page: null, children: [
+      { label: 'Cakes', url: 'shop.html?cat=cakes', category: 'cakes' },
+      { label: 'Special cakes', url: 'shop.html?cat=special-cakes', category: 'special-cakes' },
+    ] },
+    { kind: 'category', label: 'Dessert Jars', url: 'shop.html?cat=jars', category: 'jars', page: null, children: [] },
+    { kind: 'page', label: 'Bundles', url: 'bundles.html', category: null, page: 'bundles', children: [] },
+    { kind: 'group', label: 'Empty', url: null, children: [] },
+    { kind: 'category', label: '', url: 'shop.html?cat=x' },
+  ];
+  const { window, ready } = load({ ...API, 'public/store': { data: { ...API['public/store'].data, categoryMenu: menu } } });
+  await ready;
+  const tabs = window.TortaData.CATEGORY_MENU;
+  assert.deepEqual(tabs.map((t) => t.label), ['Cakes', 'Dessert Jars', 'Bundles']);
+  assert.deepEqual(tabs[0].children.map((c) => c.url), ['shop.html?cat=cakes', 'shop.html?cat=special-cakes']);
+  assert.equal(tabs[2].page, 'bundles');
+});
+
+test('an API with no category menu, or an empty one, leaves the header to the categories', async () => {
+  const older = load();
+  await older.ready;
+  assert.equal(older.window.TortaData.CATEGORY_MENU, null);
+  const empty = load({ ...API, 'public/store': { data: { ...API['public/store'].data, categoryMenu: [] } } });
+  await empty.ready;
+  assert.equal(empty.window.TortaData.CATEGORY_MENU, null);
+});
+
+test('the header row is All products, then the menu; a page shows only while it has something to offer', async () => {
+  const menu = [
+    { kind: 'group', label: 'Cakes', url: null, children: [{ label: 'Cakes', url: 'shop.html?cat=cakes', category: 'cakes' }] },
+    { kind: 'page', label: 'Bundles', url: 'bundles.html', page: 'bundles', children: [] },
+    { kind: 'page', label: 'Gift cards', url: 'gift-card.html', page: 'gift-cards', children: [] },
+    ...Array.from({ length: 9 }, (_, i) => ({ kind: 'category', label: 'C' + i, url: 'shop.html?cat=c' + i, category: 'c' + i, children: [] })),
+  ];
+  const { window, ready } = load({ ...API, 'public/store': { data: { ...API['public/store'].data, categoryMenu: menu } } });
+  await ready;
+  window.TortaData.GIFT_CARDS = [{ id: 1 }];
+  const tabs = JSON.parse(JSON.stringify(window.TortaLive.categoryTabs([])));
+  assert.deepEqual(tabs.map((t) => t.label), ['All products', 'Cakes', 'Gift cards', 'C0', 'C1', 'C2', 'C3', 'C4', 'C5', 'C6']);
+  assert.deepEqual(tabs[1], { href: '', label: 'Cakes', cat: null, children: [{ href: 'shop.html?cat=cakes', label: 'Cakes', cat: 'cakes', children: [] }] });
+});
+
+test('with no menu the header row is All products and the first nine categories, and no pages', async () => {
+  const { window, ready } = load();
+  await ready;
+  window.TortaData.GIFT_CARDS = [{ id: 1 }];
+  const categories = Array.from({ length: 12 }, (_, i) => ({ slug: 's' + i, name: 'N' + i }));
+  const tabs = JSON.parse(JSON.stringify(window.TortaLive.categoryTabs(categories)));
+  assert.deepEqual(tabs.map((t) => t.href), ['shop.html', ...categories.slice(0, 9).map((c) => 'shop.html?cat=' + c.slug)]);
+});
