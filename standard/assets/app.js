@@ -524,15 +524,18 @@ TortaLive.ready(function () {
   /* ================================================================
      4. SHELL — header, footer, drawers, search, theme panel
      ================================================================ */
-  // Main row = product categories (built from CATEGORIES). Info pages sit small in the top bar.
+  // Main row = All products, then the admin's Category menu (Settings → General), chosen by
+  // TortaLive.categoryTabs for both designs. Info pages sit small in the top bar.
   function subHref(c, sub) { return "shop.html?cat=" + c.slug + "&sub=" + encodeURIComponent(sub.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")); }
   function catNav() {
-    var D = window.TortaData;
-    return [["shop.html", "All products"]].concat(CATEGORIES.map(function (c) { return ["shop.html?cat=" + c.slug, c.name]; }))
-      .concat(D.CAKE ? [["build-cake.html", "Build your cake"]] : [])
-      .concat((D.BUILDERS || []).length ? [["builder.html", "Build a box"]] : [])
-      .concat((D.BUNDLES || []).length ? [["bundles.html", "Bundles"]] : []).concat((D.GIFT_CARDS || []).length ? [["gift-card.html", "Gift cards"]] : [])
-      .concat(D.PLUGINS && D.PLUGINS.recipes ? [["recipes.html", "Recipes"]] : []);
+    var safe = function (t) { return { href: t.href && safeUrl(t.href), label: t.label, cat: t.cat, children: t.children.map(safe).filter(function (c) { return c.href; }) }; };
+    return TortaLive.categoryTabs(CATEGORIES).map(safe).filter(function (t) { return t.href || t.children.length; });
+  }
+  // A group's dropdown, in the category dropdowns' design; its button is current while one of its categories is
+  function groupDrop(n, here) {
+    return '<div class="navdrop" data-navdrop data-group-cats="' + esc(n.children.map(function (c) { return c.cat || ""; }).join(" ")) + '">' +
+      '<button type="button" class="navdrop__link" aria-haspopup="true" aria-expanded="false">' + esc(n.label) + icon("down", "i-16") + "</button>" +
+      '<div class="navdrop__panel"><div class="navdrop__list">' + n.children.map(function (c) { return '<a href="' + esc(c.href) + '"' + (c.href === here ? ' class="is-active" aria-current="page"' : "") + ">" + esc(c.label) + "</a>"; }).join("") + "</div></div></div>";
   }
   // Settings → General in the admin: the header's links, the footer, the logos (torta-live.js D.CONFIG).
   // A link to one of the store's own pages is hidden with its dashboard feature (data-feat, torta-control.js).
@@ -587,6 +590,9 @@ TortaLive.ready(function () {
       var hc = (a.getAttribute("href").match(/cat=([^&]+)/) || [])[1];
       if (hc !== c || a.closest(".navdrop__panel, [data-mega]")) return;
       a.classList.add("is-current"); a.setAttribute("aria-current", "page");
+    });
+    $$(".header__nav [data-group-cats]").forEach(function (d) {
+      if ((" " + d.getAttribute("data-group-cats") + " ").indexOf(" " + c + " ") >= 0) $(".navdrop__link", d).classList.add("is-current");
     });
   }
   /* Animated dropdown: every <select class="select"> gets a branded trigger + a panel whose options slide in one after another.
@@ -665,13 +671,15 @@ TortaLive.ready(function () {
       return;
     }
     var here = (location.pathname.split("/").pop() || "index.html") + location.search;
-    var nav = catNav().map(function (n) {
-      var link = '<a href="' + n[0] + '"' + (n[0] === here ? ' class="is-active" aria-current="page"' : "") + ">" + n[1] + "</a>";
-      var c = CATEGORIES.filter(function (x) { return "shop.html?cat=" + x.slug === n[0]; })[0];
+    var tabs = catNav();
+    var nav = tabs.map(function (n) {
+      if (!n.href) return groupDrop(n, here);
+      var link = '<a href="' + esc(n.href) + '"' + (n.href === here ? ' class="is-active" aria-current="page"' : "") + ">" + esc(n.label) + "</a>";
+      var c = n.cat ? CATEGORIES.filter(function (x) { return x.slug === n.cat; })[0] : null;
       if (!c || !c.menu || !c.subs || !c.subs.length) return link;
-      return '<div class="navdrop" data-navdrop><a href="' + n[0] + '" class="navdrop__link' + (n[0] === here ? " is-active" : "") + '" aria-haspopup="true" aria-expanded="false">' + n[1] + icon("down", "i-16") + "</a>" +
+      return '<div class="navdrop" data-navdrop><a href="' + esc(n.href) + '" class="navdrop__link' + (n.href === here ? " is-active" : "") + '" aria-haspopup="true" aria-expanded="false">' + esc(n.label) + icon("down", "i-16") + "</a>" +
         '<div class="navdrop__panel"><div class="navdrop__list">' + c.subs.map(function (sb) { return '<a href="' + subHref(c, sb) + '">' + sb + "</a>"; }).join("") + "</div>" +
-        '<a class="navdrop__all" href="' + n[0] + '">Shop all ' + c.name.toLowerCase() + icon("arrow", "i-16") + "</a></div></div>";
+        '<a class="navdrop__all" href="' + esc(n.href) + '">Shop all ' + c.name.toLowerCase() + icon("arrow", "i-16") + "</a></div></div>";
     }).join("");
     // The admin's header links; a link with links under it opens them as a small list
     var info = MENU.map(function (m) {
@@ -691,7 +699,8 @@ TortaLive.ready(function () {
       '<button type="submit" class="btn btn--primary btn--block">Confirm location</button></form></div>';
     var locBar = '<div class="header__locbar"><div class="container"><button type="button" class="locbar" data-open="location">' + icon("truck", "i-18") +
       '<span class="locbar__text"><small>Location</small> <b><span data-loc-street>Street 9</span> <span data-loc-place>| New Cairo, Cairo</span></b></span>' + icon("down", "i-16") + "</button></div></div>";
-    var cats = CATEGORIES.map(function (c) { var h = "shop.html?cat=" + c.slug; return '<a href="' + h + '"' + (h === here ? ' class="is-active"' : "") + ">" + c.name + "</a>"; }).join("");
+    // The inline layout's row clips what does not fit, a dropdown's panel with it, so a group's categories stand in a line
+    var cats = tabs.slice(1).reduce(function (all, n) { return all.concat(n.href ? [n] : n.children); }, []).map(function (n) { return '<a href="' + esc(n.href) + '"' + (n.href === here ? ' class="is-active"' : "") + ">" + esc(n.label) + "</a>"; }).join("");
     var quick = '<div class="quickmenu" data-quickmenu><button type="button" class="icon-btn" data-quick-toggle aria-haspopup="true" aria-expanded="false" aria-label="Quick links">' + icon("menu") + "</button>" +
       '<div class="quickmenu__panel"><p class="quickmenu__title">Quick links</p>' + menuFlat().map(function (n) { return navLink(n, n.child ? ' class="is-child"' : "", esc(n.label) + icon("right", "i-16")); }).join("") +
       '<hr data-feat="accounts"><a href="my-account-orders.html" data-feat="accounts">Track my order' + icon("right", "i-16") + '</a><a href="my-account.html" data-feat="accounts">My account' + icon("right", "i-16") + "</a></div></div>";
@@ -772,6 +781,8 @@ TortaLive.ready(function () {
       d.addEventListener("mouseleave", function () { t = setTimeout(function () { set(false); }, 120); });
       d.addEventListener("focusin", function () { set(true); });
       d.addEventListener("focusout", function (e) { if (!d.contains(e.relatedTarget)) set(false); });
+      // A group's button opens nothing but its list: a tap or a click keeps it open
+      if (link.tagName === "BUTTON") link.addEventListener("click", function () { set(true); });
       link.addEventListener("keydown", function (e) { if (e.key === "ArrowDown") { e.preventDefault(); set(true); var f = $(".navdrop__list a", d); if (f) f.focus(); } });
       d.addEventListener("keydown", function (e) { if (e.key === "Escape") { set(false); link.focus(); } });
     });
@@ -891,7 +902,10 @@ TortaLive.ready(function () {
       "</div>" +
       '<button type="button" class="msheet__loc" data-open="location" data-mi style="--i:1">' + icon("truck", "i-20") + '<span class="msheet__loctext"><small>Deliver to</small><b><span data-loc-street>Street 9</span> <span data-loc-place>| New Cairo, Cairo</span></b></span>' + icon("right", "i-16") + "</button>" +
       '<nav class="msheet__nav" aria-label="Shop"><ul class="msheet__cats">' +
-      catNav().map(function (n, k) { return '<li data-mi style="--i:' + (k + 2) + '"><a href="' + n[0] + '">' + n[1] + icon("arrow", "i-18") + "</a></li>"; }).join("") + "</ul>" +
+      catNav().map(function (n, k) {
+        if (!n.href) return '<li class="msheet__group" data-mi style="--i:' + (k + 2) + '"><span class="msheet__group-name">' + esc(n.label) + "</span><ul>" + n.children.map(function (c) { return '<li><a href="' + esc(c.href) + '">' + esc(c.label) + icon("arrow", "i-16") + "</a></li>"; }).join("") + "</ul></li>";
+        return '<li data-mi style="--i:' + (k + 2) + '"><a href="' + esc(n.href) + '">' + esc(n.label) + icon("arrow", "i-18") + "</a></li>";
+      }).join("") + "</ul>" +
       '<ul class="msheet__pages">' + menuFlat().concat([{ label: "Track my order", url: "my-account-orders.html" }]).map(function (n, k) { return '<li data-mi style="--i:' + (k + 13) + '"' + (n.child ? ' class="is-child"' : "") + ">" + navLink(n) + "</li>"; }).join("") + "</ul></nav>" +
       '<div class="msheet__auth" data-feat="accounts" data-mi style="--i:19">' + (LIVE.signedIn() ? '<a class="btn btn--primary btn--block btn--lg" href="my-account.html">My account</a><a class="btn btn--secondary btn--block btn--lg" href="login.html" data-sign-out>Log out</a>' : '<a class="btn btn--primary btn--block btn--lg" href="login.html">Log in</a><a class="btn btn--secondary btn--block btn--lg" href="register.html">Create account</a>') + '</div>' +
       langLink("msheet__lang", 'data-mi style="--i:20" ') +

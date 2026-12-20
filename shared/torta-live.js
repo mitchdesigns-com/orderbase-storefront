@@ -235,6 +235,39 @@
     return out;
   }
 
+  // A tab is a category, a group of categories (a dropdown) or one of the store's pages; a group
+  // with no category left, or a tab with no label, is not drawn
+  function categoryMenu(raw) {
+    if (!Array.isArray(raw)) return null;
+    var link = function (c) { return c && c.label && c.url ? { label: c.label, url: c.url, category: c.category || null } : null; };
+    var tabs = raw.map(function (t) {
+      if (!t || !t.label) return null;
+      if (t.kind === "group") {
+        var children = (t.children || []).map(link).filter(Boolean);
+        return children.length ? { kind: "group", label: t.label, url: null, category: null, page: null, children: children } : null;
+      }
+      if (!t.url) return null;
+      return { kind: t.kind === "page" ? "page" : "category", label: t.label, url: t.url, category: t.category || null, page: t.page || null, children: [] };
+    }).filter(Boolean);
+    return tabs.length ? tabs : null;
+  }
+
+  // The header's category row, for both designs: All products, then the admin's menu, at most nine
+  // tabs after it. A page tab shows only while it has something to offer. With no menu (an older
+  // API, or none saved): the first nine categories, and none of the store's pages.
+  // Each tab: { href, label, cat, children }; a group has no href, only its categories.
+  var CATEGORY_TABS = 9;
+  function categoryTabs(categories) {
+    var on = { "build-cake": !!D.CAKE, "build-box": (D.BUILDERS || []).length > 0, bundles: (D.BUNDLES || []).length > 0,
+      "gift-cards": (D.GIFT_CARDS || []).length > 0, recipes: !!(D.PLUGINS && D.PLUGINS.recipes) };
+    var tabs = D.CATEGORY_MENU ? D.CATEGORY_MENU.map(function (t) {
+      if (t.kind === "group") return { href: "", label: t.label, cat: null, children: t.children.map(function (c) { return { href: c.url, label: c.label, cat: c.category, children: [] }; }) };
+      if (t.kind === "page" && on[t.page] !== true) return null;
+      return { href: t.url, label: t.label, cat: t.category, children: [] };
+    }).filter(Boolean) : (categories || []).map(function (c) { return { href: "shop.html?cat=" + c.slug, label: c.name, cat: c.slug, children: [] }; });
+    return [{ href: "shop.html", label: "All products", cat: null, children: [] }].concat(tabs.slice(0, CATEGORY_TABS));
+  }
+
   /* ---------------- catalogue into TortaData ---------------- */
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function applyCatalogue(r) {
@@ -257,6 +290,10 @@
     // Setup → Payments and Settings → Plugins (docs/api/storefront.md §1): what the shop may offer.
     // null when the API is older than these fields, and then nothing is switched off for it.
     D.PAYMENTS = Array.isArray(store.payments) ? store.payments : null;
+    // Settings → General → Category menu (docs/api/storefront.md §1): the tabs under the header, after
+    // All products. null when the API is older than the field or no menu is saved: the header then
+    // draws the first nine categories, as it did before the admin could choose.
+    D.CATEGORY_MENU = categoryMenu(store.categoryMenu);
     D.PLUGINS = store.plugins || null;
     // Codes are checked by the checkout quote; this only names the one the announcement offers
     D.PROMO_CODES = {};
@@ -694,7 +731,7 @@
     });
 
   window.TortaLive = {
-    ready: ready, api: api, account: account, signedIn: signedIn, signIn: signIn, signOut: signOut,
+    ready: ready, api: api, categoryTabs: categoryTabs, account: account, signedIn: signedIn, signIn: signIn, signOut: signOut,
     reloadAccount: reloadAccount, places: loadPlaces, placesFor: placesFor, placeLabels: placeLabels, placeKey: placeKey, orderView: orderView, feedCart: feedCart,
     newCartRef: newCartRef, cartRef: cartRef, converted: converted, lineOf: lineOf, sizeId: sizeId, attribute: attribute,
     addressFromApi: addressFromApi, addressToApi: addressToApi, storeId: storeId,
