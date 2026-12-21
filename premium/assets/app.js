@@ -425,7 +425,7 @@ TortaLive.ready(function () {
   function catName(slug) { for (var i = 0; i < CATEGORIES.length; i++) if (CATEGORIES[i].slug === slug) return CATEGORIES[i].name; return slug; }
   function today() { return new Date().toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" }); }
   function param(k) { return new URLSearchParams(location.search).get(k); }
-  function initials() { return (USER.first[0] + USER.last[0]).toUpperCase(); }
+  function initials() { return ((USER.first || "")[0] || "").concat((USER.last || "")[0] || "").toUpperCase() || "?"; }
 
   function toast(msg, type) {
     var wrap = $(".toast-wrap");
@@ -3740,6 +3740,7 @@ TortaLive.ready(function () {
     var next = function () { var n = param("next"); return n && /^[\w.-]+\.html(\?[^#]*)?$/.test(n) ? n : "my-account.html"; };
     var busy = function (btn, on, label) { if (!btn) return; btn.disabled = on; if (label) btn.textContent = label; };
     $$("[data-auth-form]").forEach(function (form) {
+      if (form.dataset.authForm === "phone") return phoneFlow(form);
       var kind = form.dataset.authForm, err = $("[data-auth-error]", form), btn = $("[data-auth-submit]", form), label = btn ? btn.textContent : "";
       var fail = function (msg) { err.textContent = msg; err.hidden = false; busy(btn, false, label); };
       if (kind === "reset" && !param("token")) fail("This page needs the link from your email. Ask for a new one below.");
@@ -3768,6 +3769,78 @@ TortaLive.ready(function () {
         call.then(null, function (er) { fail(er.message); });
       });
     });
+    // Mobile sign-in (every OrderBase shop): name + mobile to join, mobile to log in, and a
+    // 6-digit WhatsApp code to verify the number. Email and birthday come later, from My account.
+    //   POST shop/auth/otp/send   { phone, countryCode, purpose: "login" | "register", name?, lastName? }
+    //   POST shop/auth/otp/verify { phone, countryCode, code, purpose, name?, lastName? } → { data: { token, customer } }
+    // Until the shop answers those (404), the flow runs as a preview on this browser only.
+    function phoneFlow(form) {
+      var intent = form.dataset.intent, el = form.elements, preview = false, sent = null, timer;
+      var stepPhone = $('[data-otp-step="phone"]', form), stepCode = $('[data-otp-step="code"]', form);
+      var boxes = $$(".otp6__box", form), wrap = $("[data-otp-boxes]", form), resend = $("[data-otp-resend]", form);
+      function errOf(step) { return $("[data-auth-error]", step); }
+      function fail(step, msg) { var e = errOf(step); e.textContent = msg; e.hidden = false; var b = $("[data-auth-submit]", step); b.disabled = false; b.textContent = b.dataset.label; }
+      $$("[data-auth-submit]", form).forEach(function (b) { b.dataset.label = b.textContent; });
+      // 010 1234 5678, 10 1234 5678, 0020 10…: the number as the shop keeps it (with its 0 for Egypt)
+      function number() {
+        var cc = el.cc.value, d = String(el.phone.value || "").replace(/\D/g, "").replace(new RegExp("^(00)?" + cc.slice(1) + "(?=\\d{8})"), "");
+        if (cc === "+20") { d = d.replace(/^0(?=1\d{9}$)/, ""); return /^1\d{9}$/.test(d) ? { cc: cc, local: "0" + d, shown: cc + " " + d.slice(0, 2) + " " + d.slice(2, 6) + " " + d.slice(6) } : null; }
+        d = d.replace(/^0+/, ""); return d.length >= 7 && d.length <= 12 ? { cc: cc, local: d, shown: cc + " " + d } : null;
+      }
+      function names() { var n = el["full-name"] ? el["full-name"].value.trim().replace(/\s+/g, " ") : ""; var i = n.indexOf(" "); return n ? { name: i < 0 ? n : n.slice(0, i), lastName: i < 0 ? undefined : n.slice(i + 1) } : {}; }
+      function body(extra) { return Object.assign({ phone: sent.local, countryCode: sent.cc, purpose: intent }, intent === "register" ? names() : {}, extra || {}); }
+      function countdown() {
+        var t = 30;
+        function tick() { resend.disabled = t > 0; resend.textContent = t > 0 ? TortaI18n.t("Resend code in") + " " + t + "s" : TortaI18n.t("Resend code"); if (t-- <= 0) clearInterval(timer); }
+        clearInterval(timer); tick(); timer = setInterval(tick, 1000);
+      }
+      function send() {
+        return LIVE.api("POST", "shop/auth/otp/send", body()).then(function () { preview = false; }, function (e) { if (e.status === 404) { preview = true; return; } throw e; });
+      }
+      function showCode() {
+        stepPhone.hidden = true; stepCode.hidden = false; stepCode.classList.add("is-in");
+        $("[data-otp-to]", form).textContent = sent.shown;
+        $("[data-otp-preview]", form).hidden = !preview;
+        boxes.forEach(function (b) { b.value = ""; b.classList.remove("is-filled"); }); wrap.classList.remove("is-ok", "is-error");
+        errOf(stepCode).hidden = true;
+        boxes[0].focus(); countdown();
+      }
+      function code() { return boxes.map(function (b) { return b.value; }).join(""); }
+      boxes.forEach(function (b, i) {
+        b.addEventListener("input", function () {
+          var d = b.value.replace(/\D/g, "");
+          if (d.length > 1) { d.split("").slice(0, 6 - i).forEach(function (c, j) { boxes[i + j].value = c; boxes[i + j].classList.add("is-filled"); }); }
+          else b.value = d;
+          b.classList.toggle("is-filled", !!b.value); wrap.classList.remove("is-error");
+          var nx = boxes.filter(function (x) { return !x.value; })[0];
+          if (nx && b.value) nx.focus();
+          if (code().length === 6) form.requestSubmit();
+        });
+        b.addEventListener("keydown", function (e) { if (e.key === "Backspace" && !b.value && boxes[i - 1]) { boxes[i - 1].value = ""; boxes[i - 1].classList.remove("is-filled"); boxes[i - 1].focus(); } });
+      });
+      $("[data-otp-change]", form).addEventListener("click", function () { clearInterval(timer); stepCode.hidden = true; stepPhone.hidden = false; el.phone.focus(); });
+      resend.addEventListener("click", function () { send().then(function () { toast(TortaI18n.t("A new code is on its way on WhatsApp")); countdown(); }, function (e) { toast(e.message, "error"); }); });
+      el.phone.addEventListener("input", function () { el.phone.setCustomValidity(""); });
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var onPhone = !stepPhone.hidden, step = onPhone ? stepPhone : stepCode, btn = $("[data-auth-submit]", step);
+        errOf(step).hidden = true;
+        if (onPhone) {
+          var n = number();
+          el.phone.setCustomValidity(n ? "" : TortaI18n.t("Enter a mobile number, like 010 1234 5678"));
+          if (!form.checkValidity()) { $$("input, select", stepPhone).filter(function (x) { return !x.checkValidity(); })[0].reportValidity(); return; }
+          sent = n; btn.disabled = true; btn.textContent = TortaI18n.t("Sending…");
+          send().then(function () { btn.disabled = false; btn.textContent = btn.dataset.label; showCode(); }, function (er) { fail(stepPhone, er.message); });
+          return;
+        }
+        if (code().length < 6) { wrap.classList.add("is-error"); fail(stepCode, TortaI18n.t("Enter the 6-digit code from WhatsApp.")); return; }
+        btn.disabled = true; btn.textContent = TortaI18n.t("Checking…");
+        var go = preview ? LIVE.previewSignIn(sent.local, intent === "register" ? Object.assign({ name: "", lastName: "" }, names()) : null)
+          : LIVE.api("POST", "shop/auth/otp/verify", body({ code: code() })).then(LIVE.signIn);
+        go.then(function () { wrap.classList.add("is-ok"); clearInterval(timer); setTimeout(function () { location.href = next(); }, 350); },
+          function (er) { wrap.classList.add("is-error"); fail(stepCode, er.message); });
+      });
+    }
     // Register extras: birthday selects, gender chips
     var dd = $("[data-dob-day]"), dy = $("[data-dob-year]");
     if (dd) { for (var di = 1; di <= 31; di++) dd.insertAdjacentHTML("beforeend", "<option>" + di + "</option>"); }
@@ -3862,7 +3935,7 @@ TortaLive.ready(function () {
     var wrap = document.createElement("div");
     wrap.className = "container acct";
     var tr = tierOf();
-    wrap.innerHTML = '<aside class="acct__side"><div class="acct__user"><span class="avatar">' + initials() + "</span><div><b>" + USER.first + " " + USER.last + "</b><small>" + USER.email + '</small><span data-feat="points">' + tierBadge(tr.cur) + '</span></div></div>' +
+    wrap.innerHTML = '<aside class="acct__side"><div class="acct__user"><span class="avatar">' + initials() + "</span><div><b>" + USER.first + " " + USER.last + "</b><small>" + esc(USER.email || USER.phone) + '</small><span data-feat="points">' + tierBadge(tr.cur) + '</span></div></div>' +
       '<a class="acct__club" href="my-account-points.html" data-feat="points"><span class="mcard__bar"><span data-tier-bar style="width:' + tr.pct + '%"></span></span><small data-tier-next-short>' + tierNextShort(tr) + '</small></a>' +
       '<nav class="acct__nav">' + nav + '<hr><a href="login.html" class="acct__logout" data-sign-out>' + icon("logout", "i-18") + "Log out</a></nav></aside>";
     var tabs = '<nav class="acct-tabs" aria-label="Account sections">' + ACCT_NAV.map(function (n) { return '<a class="chip' + (n[0] === sec ? " is-active" : "") + '" href="' + n[1] + '" data-nav="' + n[0] + '"' + feat(n[4]) + ">" + icon(n[3], "i-16") + n[2] + navExtra(n[0]) + "</a>"; }).join("") + "</nav>";
@@ -4006,9 +4079,30 @@ TortaLive.ready(function () {
     $$("[data-favs-count]").forEach(function (el) { el.textContent = Store.favs().length; });
     $$("[data-addr-count]").forEach(function (el) { el.textContent = Store.addresses().length; });
     paintTier();
+    profileTip(sec);
     bindWalletVoucher(sec === "wallet" ? function () { AccountSections.walletPaint && AccountSections.walletPaint(); } : null);
     (AccountSections[document.body.dataset.section || sec] || function () {})();
   };
+  // Sign-up asks only for a name and a mobile: email and birthday are asked for here, later
+  function profileMissing() { return [!USER.email && "email", !USER.birthday && "birthday"].filter(Boolean); }
+  function profileTip(sec) {
+    var miss = profileMissing();
+    $$('[data-nav="profile"]').forEach(function (a) { a.classList.toggle("has-dot", miss.length > 0); });
+    if (!miss.length || sec === "profile") return;
+    var hideKey = "ob-torta-profile-tip";
+    try { if (sessionStorage.getItem(hideKey)) return; } catch (e) {}
+    var done = 4 - miss.length, words = miss.map(function (m) { return m === "email" ? TortaI18n.t("your email") : TortaI18n.t("your birthday"); }).join(" " + TortaI18n.t("and") + " ");
+    var tip = document.createElement("div");
+    tip.className = "profile-tip"; tip.setAttribute("role", "note");
+    tip.innerHTML = '<span class="profile-tip__ring" style="--p:' + done * 25 + '%"><b>' + done + "/4</b></span>" +
+      '<div class="profile-tip__text"><b>' + TortaI18n.t("Complete your profile") + "</b><p>" + TortaI18n.t("Add") + " " + words + " " + TortaI18n.t("for order receipts and a birthday treat.") + "</p></div>" +
+      '<a class="btn btn--primary btn--sm" href="my-account-profile.html">' + TortaI18n.t("Complete profile") + "</a>" +
+      '<button type="button" class="profile-tip__x" aria-label="' + TortaI18n.t("Hide") + '">' + icon("close", "i-16") + "</button>";
+    var main = $("[data-account-main]"), title = main && $(".acct__title", main);
+    if (!main) return;
+    if (title) title.insertAdjacentElement("afterend", tip); else main.insertBefore(tip, main.firstChild);
+    $(".profile-tip__x", tip).addEventListener("click", function () { try { sessionStorage.setItem(hideKey, "1"); } catch (e) {} tip.remove(); });
+  }
   var AccountSections = {
     dashboard: function () {
       $("[data-recent-orders]").innerHTML = ORDERS.slice(0, 3).map(orderRowHTML).join("");
@@ -4241,6 +4335,10 @@ TortaLive.ready(function () {
     profile: function () {
       var f = $("[data-profile-form]");
       f.elements.first.value = USER.first; f.elements.last.value = USER.last; f.elements.email.value = USER.email; f.elements.phone.value = USER.phone; f.elements.birthday.value = USER.birthday;
+      if (f.elements.gender) f.elements.gender.value = USER.gender || "";
+      // What sign-up skipped: marked until it is filled in
+      $$("[data-need]", f).forEach(function (fl) { var inp = $("input", fl); function mark() { fl.classList.toggle("is-missing", !inp.value); } inp.addEventListener("input", mark); mark(); });
+      if (profileMissing().length && !location.hash) { var first = $(".is-missing input", f); if (first) setTimeout(function () { first.focus(); }, 300); }
       // Any way an Egyptian mobile is written: 010…, 10…, +20 10…, 0020 10…, with or without spaces
       function mobile(v) { var d = String(v || "").replace(/\D/g, "").replace(/^(00)?20(?=1\d{9}$)/, "").replace(/^0(?=1\d{9}$)/, ""); return /^1\d{9}$/.test(d) ? "0" + d : null; }
       function checkPhone() { f.elements.phone.setCustomValidity(mobile(f.elements.phone.value) ? "" : TortaI18n.t("Enter a mobile number, like 010 1234 5678")); }
@@ -4251,8 +4349,9 @@ TortaLive.ready(function () {
         if (!f.checkValidity()) { f.reportValidity(); return; }
         var el = f.elements, btn = $("button[type=submit], button:not([type])", f);
         if (btn) btn.disabled = true;
-        LIVE.api("PATCH", "shop/me", { name: el.first.value.trim(), lastName: el.last.value.trim() || null, email: el.email.value.trim(), phone: mobile(el.phone.value), birthdate: el.birthday.value || null })
-          .then(LIVE.reloadAccount).then(function () { if (btn) btn.disabled = false; toast("Profile updated"); }, function (err) { if (btn) btn.disabled = false; toast(err.message, "error"); });
+        var patch = { name: el.first.value.trim(), lastName: el.last.value.trim() || null, email: el.email.value.trim() || null, phone: mobile(el.phone.value), birthdate: el.birthday.value || null, gender: el.gender ? el.gender.value || null : undefined };
+        (LIVE.isPreview() ? LIVE.previewSave(patch) : LIVE.api("PATCH", "shop/me", patch).then(LIVE.reloadAccount))
+          .then(function () { var me = LIVE.account.me || {}; USER.first = me.name || ""; USER.last = me.lastName || ""; USER.email = me.email || ""; USER.birthday = me.birthdate || ""; USER.gender = me.gender || ""; }).then(function () { if (btn) btn.disabled = false; toast("Profile updated"); }, function (err) { if (btn) btn.disabled = false; toast(err.message, "error"); });
       });
       $("[data-avatar-lg]").textContent = initials();
       // Change password: the admin checks the current one (docs/api/shopper-accounts.md §2)

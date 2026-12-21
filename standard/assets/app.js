@@ -425,7 +425,7 @@ TortaLive.ready(function () {
   function catName(slug) { for (var i = 0; i < CATEGORIES.length; i++) if (CATEGORIES[i].slug === slug) return CATEGORIES[i].name; return slug; }
   function today() { return new Date().toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" }); }
   function param(k) { return new URLSearchParams(location.search).get(k); }
-  function initials() { return (USER.first[0] + USER.last[0]).toUpperCase(); }
+  function initials() { return ((USER.first || "")[0] || "").concat((USER.last || "")[0] || "").toUpperCase() || "?"; }
 
   function toast(msg, type) {
     var wrap = $(".toast-wrap");
