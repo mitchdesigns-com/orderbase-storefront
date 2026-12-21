@@ -4332,7 +4332,7 @@ TortaLive.ready(function () {
     },
     profile: function () {
       var f = $("[data-profile-form]");
-      f.elements.first.value = USER.first; f.elements.last.value = USER.last; f.elements.email.value = USER.email; f.elements.phone.value = USER.phone; f.elements.birthday.value = USER.birthday;
+      f.elements["full-name"].value = (USER.first + " " + USER.last).trim(); f.elements.email.value = USER.email; f.elements.phone.value = USER.phone; f.elements.birthday.value = USER.birthday;
       if (f.elements.gender) f.elements.gender.value = USER.gender || "";
       // What sign-up skipped: marked until it is filled in
       $$("[data-need]", f).forEach(function (fl) { var inp = $("input", fl); function mark() { fl.classList.toggle("is-missing", !inp.value); } inp.addEventListener("input", mark); mark(); });
@@ -4347,7 +4347,8 @@ TortaLive.ready(function () {
         if (!f.checkValidity()) { f.reportValidity(); return; }
         var el = f.elements, btn = $("button[type=submit], button:not([type])", f);
         if (btn) btn.disabled = true;
-        var patch = { name: el.first.value.trim(), lastName: el.last.value.trim() || null, email: el.email.value.trim() || null, phone: mobile(el.phone.value), birthdate: el.birthday.value || null, gender: el.gender ? el.gender.value || null : undefined };
+        var full = el["full-name"].value.trim().replace(/\s+/g, " "), sp = full.indexOf(" ");
+        var patch = { name: sp < 0 ? full : full.slice(0, sp), lastName: sp < 0 ? null : full.slice(sp + 1), email: el.email.value.trim() || null, phone: mobile(el.phone.value), birthdate: el.birthday.value || null, gender: el.gender ? el.gender.value || null : undefined };
         (LIVE.isPreview() ? LIVE.previewSave(patch) : LIVE.api("PATCH", "shop/me", patch).then(LIVE.reloadAccount))
           .then(function () { var me = LIVE.account.me || {}; USER.first = me.name || ""; USER.last = me.lastName || ""; USER.email = me.email || ""; USER.birthday = me.birthdate || ""; USER.gender = me.gender || ""; }).then(function () { if (btn) btn.disabled = false; toast("Profile updated"); }, function (err) { if (btn) btn.disabled = false; toast(err.message, "error"); });
       });
