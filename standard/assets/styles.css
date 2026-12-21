@@ -5044,7 +5044,7 @@ main > section[data-collection] ~ section[data-collection] ~ section[data-collec
 label.check[hidden], .chip[hidden] { display: none !important; }
 @media (min-width: 1024px) {
   html[data-ly-filters="sidebar"] body[data-page="shop"] [data-quickfilters] .qf__row:has([data-qf-cat]) { display: none; }
-  html[data-ly-filters="sidebar"] body[data-page="shop"] [data-cat-chips]:has([data-cat-chip]) { display: none !important; }
+  html[data-ly-filters="sidebar"] body[data-page="shop"] [data-cat-chips]:has([data-cat-chip], [data-sub-chip]) { display: none !important; }
 }
 
 /* Hero layouts (home panel): Torta's photo banners in every layout, with one headline size
@@ -5070,7 +5070,7 @@ label.check[hidden], .chip[hidden] { display: none !important; }
   html[data-ly-filters="drawer"] body .toolbar .filter-btn { display: inline-flex !important; }
 }
 @media (min-width: 1024px) {
-  html[data-ly-filters="top"] body[data-page="shop"] [data-cat-chips]:has([data-cat-chip]) { display: none !important; }
+  html[data-ly-filters="top"] body[data-page="shop"] [data-cat-chips]:has([data-cat-chip], [data-sub-chip]) { display: none !important; }
 }
 
 /* Card style D · "Bordered boxes": a bordered widget, the photo and the details each in their own box */
