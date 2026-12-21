@@ -1953,9 +1953,11 @@ TortaLive.ready(function () {
     // Category styles (grid / compact slider / tiles); circles are rendered just below
     var count = function (c) { return PRODUCTS.filter(function (p) { return p.cat === c.slug; }).length; };
     var cg = $("[data-cats-grid]"), cr = $("[data-cats-rail]"), ct = $("[data-cats-tiles]");
-    if (cg) cg.innerHTML = CATEGORIES.map(function (c) { return '<a class="catcard" href="shop.html?cat=' + c.slug + '">' + ph(c.name + " 600×450", { ar: "4 / 3", icon: c.icon }) + '<span class="catcard__body"><b>' + c.name + "</b></span>" + icon("arrow", "i-18") + "</a>"; }).join("");
-    if (cr) cr.innerHTML = CATEGORIES.concat(CATEGORIES).map(function (c) { return '<a class="catpill" href="shop.html?cat=' + c.slug + '"><span class="catpill__icon">' + icon(c.icon, "i-24") + "</span><span><b>" + c.name + "</b><small>" + count(c) + " items</small></span></a>"; }).join("");
-    if (ct) ct.innerHTML = CATEGORIES.map(function (c, i) { return '<a class="cattile cattile--' + i + '" href="shop.html?cat=' + c.slug + '">' + ph(c.name, { cls: "ph--dark", ar: "auto", icon: c.icon }) + '<span class="cattile__body"><b>' + c.name + "</b><span class=\"cattile__cta\">Shop now" + icon("arrow", "i-16") + "</span></span></a>"; }).join("");
+    // Categories with nothing in them are left out of every category style
+    var LIVE_CATS = CATEGORIES.filter(function (c) { return count(c); });
+    if (cg) cg.innerHTML = LIVE_CATS.map(function (c) { return '<a class="catcard" href="shop.html?cat=' + c.slug + '">' + ph(c.name + " 600×450", { ar: "4 / 3", icon: c.icon }) + '<span class="catcard__body"><b>' + c.name + "</b></span>" + icon("arrow", "i-18") + "</a>"; }).join("");
+    if (cr) cr.innerHTML = LIVE_CATS.concat(LIVE_CATS).map(function (c) { return '<a class="catpill" href="shop.html?cat=' + c.slug + '"><span class="catpill__icon">' + icon(c.icon, "i-24") + "</span><span><b>" + c.name + "</b><small>" + count(c) + " items</small></span></a>"; }).join("");
+    if (ct) ct.innerHTML = LIVE_CATS.map(function (c, i) { return '<a class="cattile cattile--' + i + '" href="shop.html?cat=' + c.slug + '">' + ph(c.name, { cls: "ph--dark", ar: "auto", icon: c.icon }) + '<span class="cattile__body"><b>' + c.name + "</b><span class=\"cattile__cta\">Shop now" + icon("arrow", "i-16") + "</span></span></a>"; }).join("");
     // Category circles
     var cats = $("[data-cats]");
     if (cats) cats.innerHTML = CATEGORIES.map(function (c) { return '<a class="cat" href="shop.html?cat=' + c.slug + '"' + (count(c) ? "" : " hidden") + '>' + ph(false, { cls: "ph--round", icon: c.icon }).replace('class="ph__label"', 'class="ph__label"') + "<span>" + c.name + "</span></a>"; }).join("");

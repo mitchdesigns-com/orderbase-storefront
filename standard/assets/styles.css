@@ -5063,3 +5063,12 @@ label.check[hidden], .chip[hidden] { display: none !important; }
   .hero--torta .peek__slide .ov-slide__body, .hero--torta.hero-stacked .ov-slide__body { max-width: none; }
   .hero--torta .hero__slide::after, .hero--torta .peek__slide::after { background: linear-gradient(0deg, rgba(12, 10, 14, .85) 0%, rgba(12, 10, 14, .5) 45%, transparent 80%); }
 }
+
+/* Shop filter styles (section Customize chips): the Drawer style needs its Filters button back,
+   and the Top bar already offers categories, so its chip row would repeat them */
+@media (min-width: 768px) {
+  html[data-ly-filters="drawer"] body .toolbar .filter-btn { display: inline-flex !important; }
+}
+@media (min-width: 1024px) {
+  html[data-ly-filters="top"] body[data-page="shop"] [data-cat-chips]:has([data-cat-chip]) { display: none !important; }
+}

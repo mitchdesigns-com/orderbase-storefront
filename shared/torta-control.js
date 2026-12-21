@@ -238,10 +238,10 @@
     bar.id = "torta-demo-bar";
     var sh = bar.attachShadow({ mode: "open" });
     sh.innerHTML = '<style>:host{position:fixed;left:16px;bottom:16px;z-index:2147483000;font:600 12px/1 system-ui,-apple-system,Segoe UI,sans-serif}' +
-      '.w{display:flex;align-items:center;gap:6px;padding:5px;background:rgba(28,16,10,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.25);color:#F6EADB}' +
-      '.lb{padding:0 6px 0 10px;opacity:.65;letter-spacing:.06em;text-transform:uppercase;font-size:10px}.seg{display:flex;background:rgba(255,255,255,.08);border-radius:999px;padding:2px}' +
-      'button{all:unset;cursor:pointer;padding:8px 13px;border-radius:999px;transition:background .2s,color .2s}button[aria-pressed=true]{background:#F6EADB;color:#2A130A}button:focus-visible{outline:2px solid #C9A36A}' +
-      'a{color:inherit;text-decoration:none;padding:8px 12px;border-radius:999px;opacity:.85}a:hover{background:rgba(255,255,255,.1);opacity:1}</style>' +
+      '.w{display:flex;align-items:center;gap:6px;padding:4px;background:rgba(255,255,255,.9);backdrop-filter:blur(12px) saturate(1.4);-webkit-backdrop-filter:blur(12px) saturate(1.4);border-radius:999px;box-shadow:0 8px 24px rgba(24,24,27,.10),0 0 0 1px rgba(24,24,27,.08);color:#52525B}' +
+      '.lb{padding:0 6px 0 10px;opacity:.65;letter-spacing:.06em;text-transform:uppercase;font-size:10px}.seg{display:flex;background:#F1F1F3;border-radius:999px;padding:3px}' +
+      'button{all:unset;cursor:pointer;padding:8px 13px;border-radius:999px;transition:background .2s,color .2s}button:hover{color:#18181B}button[aria-pressed=true]{background:#fff;color:#18181B;font-weight:600;box-shadow:0 1px 3px rgba(24,24,27,.12),0 0 0 1px rgba(24,24,27,.05)}button:focus-visible{outline:2px solid #A1A1AA}' +
+      'a{color:inherit;text-decoration:none;padding:8px 12px;border-radius:999px;opacity:.85}a:hover{background:#F1F1F3;opacity:1}</style>' +
       '<div class="w" role="group" aria-label="Demo design switcher"><div class="seg"><button data-d="standard">Standard</button><button data-d="premium">Premium</button></div></div>';
     sh.querySelectorAll("button").forEach(function (b) { b.onclick = function () { set({ design: b.getAttribute("data-d") }); }; });
     function sync() { bar.shadowRoot.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-d") === state.design ? "true" : "false"); }); }
