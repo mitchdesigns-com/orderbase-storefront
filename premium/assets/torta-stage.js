@@ -31,7 +31,9 @@ TortaLive.ready(function () {
   function byId(id) { return OB.PRODUCTS.filter(function (p) { return p.id === id && !p.soldOut; })[0]; }
   // Products whose dashboard image is a photograph: Torta's own transparent cut-out lives in shared/img/cutouts
   var LOCAL_CUT = /^[okmp]\d\d$/;
-  var BAD_CUT = { k01: 1, k02: 1, k05: 1, k06: 1, m01: 1 }; // cut-outs where the board or a scrap came along
+  // cut-outs that are cropped at the photo's edge, or brought a board or scrap along: never shown as cut-outs
+  var BAD_CUT = {};
+  "k01 k02 k04 k05 k06 m01 m04 m06 o04 o05 o06 o07 o08 o09 p02 p04 p05 p06".split(" ").forEach(function (k) { BAD_CUT[k] = 1; });
   function clean(p) { return (LOCAL_CUT.test(p.id) && !BAD_CUT[p.id]) || /\/cutouts\//.test(p.cutout || ""); }
   function cutOf(p) { return LOCAL_CUT.test(p.id) ? "../shared/img/cutouts/" + p.id + ".webp" : (p.cutout || "../shared/img/cutouts/" + p.id + ".webp"); }
   function from(p) { return ((p.sizes && p.sizes.length > 1) ? T("From") + " " : "") + OB.money(p.price); }
@@ -124,7 +126,7 @@ TortaLive.ready(function () {
     cakes: { id: "c08", tone: "#FFB8CB" }, jars: { id: "j02", tone: "#FFD772" }, biscuits: { id: "b01", tone: "#F6C9A3" },
     petits: { id: "d05", tone: "#CDBBFF" }, gifts: { id: "g01", tone: "#A8E5CB" },
     "oriental-sweets": { id: "o01", tone: "#FFC4A0" }, "kahk-eid-cookies": { id: "b05", tone: "#F3DDB0" },
-    "dairy-desserts": { id: "m04", tone: "#BFE0FF" }, pastries: { id: "p01", tone: "#FFE3A6" }
+    "dairy-desserts": { id: "m02", tone: "#BFE0FF" }, pastries: { id: "p01", tone: "#FFE3A6" }
   };
   var TONES = ["#F2D3EA", "#D6E9B8", "#FFC4A0", "#BFE0FF", "#FFE3A6"];
   var cards = $("[data-st-cards]");
