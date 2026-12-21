@@ -579,18 +579,18 @@ html .pcard .pcard__badge.callout { top: 12px !important; right: 12px !important
 .header__nav .navdrop__link:focus-visible, .header__nav .nav > a:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .header__nav a.is-current::after, .hdr-inline a.is-current::after { display: none; }
 
-/* Category dropdowns: one big menu across the bar, the links and one scene photo as the category's banner */
-.header__nav .container.nav { position: relative; }
-.navdrop--mega { position: static; }
-.navdrop--mega .navdrop__panel { right: 0; left: 0; min-width: 0; padding: 12px; border-radius: 24px; border: 0; box-shadow: 0 30px 60px -28px rgba(43, 22, 51, .35), 0 0 0 1px rgba(43, 22, 51, .06); }
-.navmega { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(0, 3fr); gap: 20px; align-items: stretch; }
-.navmega__col { padding: 16px 16px 12px 8px; }
-.navmega__title { margin: 0 0 10px; padding: 0 12px; font-family: var(--font-display); font-weight: 800; font-size: 22px; letter-spacing: -.02em; color: var(--heading); }
-.navmega .navdrop__list a { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; font-size: 15px; font-weight: 500; }
+/* Category dropdowns: a compact card under its tab, the links and a photo of the category running to its edge */
+.navdrop--mega { position: relative; }
+.navdrop--mega .navdrop__panel { right: 0; left: auto; width: max-content; min-width: 0; padding: 0; overflow: hidden; border-radius: 18px; border: 0; box-shadow: 0 24px 48px -20px rgba(43, 22, 51, .28); }
+.navdrop--mega:nth-last-child(-n+3) .navdrop__panel { right: auto; left: 0; }
+.navmega { display: grid; grid-template-columns: 220px 260px; align-items: stretch; }
+.navmega__col { padding: 18px 10px 16px; }
+.navmega__title { margin: 0 0 6px; padding: 0 12px; font-family: var(--font-display); font-weight: 800; font-size: 18px; letter-spacing: -.02em; color: var(--heading); }
+.navmega .navdrop__list a { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; font-size: 14.5px; font-weight: 500; }
 .navmega .navdrop__list a .i { opacity: 0; transform: translateX(4px); transition: opacity .2s, transform .2s; }
 .navmega .navdrop__list a:hover .i { opacity: 1; transform: none; }
+.navmega .navdrop__all { margin: 4px 0 0; padding: 8px 12px; font-size: 14px; }
 html[dir="rtl"] .navmega .i { transform: scaleX(-1); }
-/* the banner: corners follow the menu's (24px menu, 12px inset → 12px) */
-.navmega__img { display: block; height: 280px; border-radius: 12px; overflow: hidden; background: #F7EDE6; }
+.navmega__img { display: block; min-height: 240px; overflow: hidden; background: #F7EDE6; }
 .navmega__img img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 60% 50%; transition: transform .8s cubic-bezier(.2, .8, .2, 1); }
-.navmega__img:hover img { transform: scale(1.03); }
+.navmega__img:hover img { transform: scale(1.04); }
