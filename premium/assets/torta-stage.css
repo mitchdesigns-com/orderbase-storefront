@@ -24,6 +24,7 @@ body[data-page="home"] main { overflow-x: clip; }
 /* ---------- the wavy ribbon (one, behind the jar) ---------- */
 .st-wave { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; overflow: visible; }
 .st-wave__band { fill: none; stroke: var(--st-pink); stroke-width: 46; stroke-linecap: round; }
+.st-wave__mark { fill: #FFF4EA; }
 .st-wave__text { fill: #FFF4EA; font-family: var(--font-display); font-weight: 800; font-size: 18px; letter-spacing: .1em; }
 html[dir="rtl"] .st-wave__text { letter-spacing: 0; font-family: var(--font-ar, var(--font-display)); }
 .st-hero .container { position: relative; z-index: 1; }

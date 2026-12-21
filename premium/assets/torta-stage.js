@@ -54,14 +54,17 @@ TortaLive.ready(function () {
     '<a class="st-tag" href="product.html?id=' + star.id + '"><span class="st-tag__img"><img src="' + esc(cutOf(star)) + '" alt=""></span><span class="st-tag__text"><b>' + esc(star.name) + "</b><small>" + esc(from(star)) + '</small></span><span class="st-tag__go" aria-hidden="true">' + OB.icon("arrow", "i-18") + "</span></a>";
 
   // The ribbon: one band on a gentle curve, drawn from the real layout so it starts under the buttons
-  // and passes behind the jar. Its words are written several times and slid by one repeat, so the loop never jumps.
+  // and passes behind the jar. A few short phrases with room between them and the Torta mark in each gap;
+  // every piece is placed along the curve, and the run slides by one repeat so the loop never jumps.
+  var MARK = '<path d="M120.013 105.518C140.407 103.205 192.351 104.533 213.878 107.66C249.206 114.163 306.213 115.772 333.325 140.998C347.86 153.597 344.999 225.744 318.117 216.586C293.147 208.076 266.158 197.672 240.133 190.364C176.026 176.228 116.922 170.413 52.0961 182.365C40.866 184.437 15.3149 190.94 5.69127 185.894C-5.2635 174.423 1.40745 140.938 10.4956 131.585C31.2118 110.28 92.6868 107.225 120.013 105.518Z"/>' +
+    '<path d="M222.353 0.0195361C278.948 -0.601544 325.261 13.3284 332.207 78.8325C333.951 89.9523 326.653 103.998 313.526 100.732C258.568 87.0595 210.067 80.5228 152.937 80.4968C132.144 80.2567 107.052 82.8389 86.2139 85.0218C72.75 86.4307 58.475 89.6555 44.8275 90.4632C42.8385 90.4708 36.6727 90.5596 35.5099 88.626C15.4058 55.2819 82.3891 29.0543 94.8739 24.7572C139.626 9.36938 177.815 2.05411 222.353 0.0195361Z"/>';
   function Wave(host) {
     host.insertAdjacentHTML("afterbegin",
-      '<svg class="st-wave" aria-hidden="true" focusable="false"><defs><path id="st-wave-path"/></defs>' +
-      '<use href="#st-wave-path" class="st-wave__band"/>' +
-      '<text class="st-wave__text" dominant-baseline="central" direction="ltr"><textPath href="#st-wave-path"></textPath></text></svg>');
-    var svg = $(".st-wave", host), path = $("path", svg), tp = $("textPath", svg), text = $("text", svg);
-    var L = 1, phase = 0, unit = 1, str = "";
+      '<svg class="st-wave" aria-hidden="true" focusable="false"><defs><path id="st-wave-path"/><g id="st-wave-mark">' + MARK + "</g></defs>" +
+      '<use href="#st-wave-path" class="st-wave__band"/><g class="st-wave__run"></g></svg>');
+    var svg = $(".st-wave", host), path = $("path", svg), run = $(".st-wave__run", svg), NS = "http://www.w3.org/2000/svg";
+    var L = 1, phase = 0, unit = 1, phrases = [], pieces = [];
+    var GAP = 56, MW = 34, MH = 22; // room each side of the mark, and the mark's size
     function P(x, y) { return x.toFixed(1) + "," + y.toFixed(1); }
     function layout() {
       var hr = host.getBoundingClientRect(), W = hr.width, H = hr.height;
@@ -82,17 +85,47 @@ TortaLive.ready(function () {
         : "M" + P(a[0], a[1]) + " C" + P(c1[0], c1[1]) + " " + P(c2[0], c2[1]) + " " + P(J[0], J[1]) + " C" + P(c3[0], c3[1]) + " " + P(c4[0], c4[1]) + " " + P(b[0], b[1]);
       path.setAttribute("d", d);
       L = path.getTotalLength();
-      if (str) set(str);
+      if (phrases.length) set(phrases);
     }
-    function set(s) {
-      str = s;
-      tp.textContent = s;
-      unit = text.getComputedTextLength() || L;
-      tp.textContent = new Array(Math.ceil(L / unit) + 2).join(s);
+    // one pass: phrase, gap, mark, gap, next phrase…; then enough passes to cover the ribbon twice over
+    function set(list) {
+      phrases = list;
+      run.textContent = "";
+      var seq = [], x = 0;
+      list.forEach(function (w) {
+        var t = document.createElementNS(NS, "text");
+        t.setAttribute("class", "st-wave__text"); t.setAttribute("dominant-baseline", "central"); t.setAttribute("direction", "ltr");
+        var tp = document.createElementNS(NS, "textPath"); tp.setAttribute("href", "#st-wave-path"); tp.textContent = w; t.appendChild(tp);
+        run.appendChild(t);
+        var wl = t.getComputedTextLength(); run.removeChild(t);
+        seq.push({ w: w, at: x }); x += wl + GAP;
+        seq.push({ mark: true, at: x + MW / 2 }); x += MW + GAP;
+      });
+      unit = x || L;
+      pieces = [];
+      for (var k = 0; k * unit < L + unit; k++) seq.forEach(function (it) {
+        var el;
+        if (it.mark) { el = document.createElementNS(NS, "use"); el.setAttribute("href", "#st-wave-mark"); el.setAttribute("class", "st-wave__mark"); }
+        else {
+          el = document.createElementNS(NS, "text"); el.setAttribute("class", "st-wave__text"); el.setAttribute("dominant-baseline", "central"); el.setAttribute("direction", "ltr");
+          var tp2 = document.createElementNS(NS, "textPath"); tp2.setAttribute("href", "#st-wave-path"); tp2.textContent = it.w; el.appendChild(tp2); el._tp = tp2;
+        }
+        run.appendChild(el);
+        pieces.push({ el: el, at: k * unit + it.at, mark: !!it.mark });
+      });
+      tick(0);
     }
     function tick(dt) {
       phase = (phase + dt * 34) % unit;
-      tp.setAttribute("startOffset", (-phase).toFixed(2));
+      pieces.forEach(function (pc) {
+        var sPos = pc.at - phase;
+        if (!pc.mark) { pc.el._tp.setAttribute("startOffset", sPos.toFixed(2)); return; }
+        if (sPos < -MW || sPos > L + MW) { pc.el.setAttribute("visibility", "hidden"); return; }
+        var q = Math.max(0, Math.min(L, sPos)), p0 = path.getPointAtLength(Math.max(0, q - 1)), p1 = path.getPointAtLength(Math.min(L, q + 1)), pt = path.getPointAtLength(q);
+        var ang = Math.atan2(p1.y - p0.y, p1.x - p0.x) * 180 / Math.PI, sc = MH / 218;
+        pc.el.setAttribute("visibility", "visible");
+        pc.el.setAttribute("transform", "translate(" + pt.x.toFixed(1) + "," + pt.y.toFixed(1) + ") rotate(" + ang.toFixed(1) + ") scale(" + sc.toFixed(4) + ") translate(-171,-109)");
+      });
     }
     layout();
     return { set: set, tick: tick, layout: layout };
@@ -216,9 +249,9 @@ TortaLive.ready(function () {
   }
   var ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
   ready.then(function () {
-    var words = [T("Baked this morning"), T("Layered by hand"), T("At your door in 90 minutes")];
+    var words = [T("Baked this morning"), T("At your door in 90 minutes")];
     wave.layout();
-    wave.set(words.map(function (s) { return RTL ? s : s.toUpperCase(); }).join("  ✦  ") + "  ✦  ");
+    wave.set(words.map(function (s) { return RTL ? s : s.toUpperCase(); }));
     frame();
     doc.classList.add("st-ready");
     requestAnimationFrame(loop);
