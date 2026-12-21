@@ -3733,12 +3733,149 @@ TortaLive.ready(function () {
   };
 
   /* ---------- AUTH ---------- */
+  // Mobile sign-in (every OrderBase shop): name + mobile to join, mobile to log in, and a
+  // 6-digit WhatsApp code to verify the number. Email and birthday come later, from My account.
+  //   POST shop/auth/otp/send   { phone, countryCode, purpose: "login" | "register", name?, lastName? }
+  //   POST shop/auth/otp/verify { phone, countryCode, code, purpose, name?, lastName? } → { data: { token, customer } }
+  // Until the shop answers those (404), the flow runs as a preview on this browser only.
+  function phoneFlow(form, onDone) {
+    var intent = form.dataset.intent, el = form.elements, preview = false, sent = null, timer;
+    var stepPhone = $('[data-otp-step="phone"]', form), stepCode = $('[data-otp-step="code"]', form);
+    var boxes = $$(".otp6__box", form), wrap = $("[data-otp-boxes]", form), resend = $("[data-otp-resend]", form);
+    function errOf(step) { return $("[data-auth-error]", step); }
+    function fail(step, msg) { var e = errOf(step); e.textContent = msg; e.hidden = false; var b = $("[data-auth-submit]", step); b.disabled = false; b.textContent = b.dataset.label; }
+    $$("[data-auth-submit]", form).forEach(function (b) { b.dataset.label = b.textContent; });
+    // 010 1234 5678, 10 1234 5678, 0020 10…: the number as the shop keeps it (with its 0 for Egypt)
+    function number() {
+      var cc = el.cc.value, d = String(el.phone.value || "").replace(/\D/g, "").replace(new RegExp("^(00)?" + cc.slice(1) + "(?=\\d{8})"), "");
+      if (cc === "+20") { d = d.replace(/^0(?=1\d{9}$)/, ""); return /^1\d{9}$/.test(d) ? { cc: cc, local: "0" + d, shown: cc + " " + d.slice(0, 2) + " " + d.slice(2, 6) + " " + d.slice(6) } : null; }
+      d = d.replace(/^0+/, ""); return d.length >= 7 && d.length <= 12 ? { cc: cc, local: d, shown: cc + " " + d } : null;
+    }
+    function names() { var n = el["full-name"] ? el["full-name"].value.trim().replace(/\s+/g, " ") : ""; var i = n.indexOf(" "); return n ? { name: i < 0 ? n : n.slice(0, i), lastName: i < 0 ? undefined : n.slice(i + 1) } : {}; }
+    function body(extra) { return Object.assign({ phone: sent.local, countryCode: sent.cc, purpose: intent }, intent === "register" ? names() : {}, extra || {}); }
+    function countdown() {
+      var t = 30;
+      function tick() { resend.disabled = t > 0; resend.textContent = t > 0 ? TortaI18n.t("Resend code in") + " " + t + "s" : TortaI18n.t("Resend code"); if (t-- <= 0) clearInterval(timer); }
+      clearInterval(timer); tick(); timer = setInterval(tick, 1000);
+    }
+    function send() {
+      return LIVE.api("POST", "shop/auth/otp/send", body()).then(function () { preview = false; }, function (e) { if (e.status === 404) { preview = true; return; } throw e; });
+    }
+    function showCode() {
+      stepPhone.hidden = true; stepCode.hidden = false; stepCode.classList.add("is-in");
+      $("[data-otp-to]", form).textContent = sent.shown;
+      $("[data-otp-preview]", form).hidden = !preview;
+      boxes.forEach(function (b) { b.value = ""; b.classList.remove("is-filled"); }); wrap.classList.remove("is-ok", "is-error");
+      errOf(stepCode).hidden = true;
+      boxes[0].focus(); countdown();
+    }
+    function code() { return boxes.map(function (b) { return b.value; }).join(""); }
+    boxes.forEach(function (b, i) {
+      b.addEventListener("input", function () {
+        var d = b.value.replace(/\D/g, "");
+        if (d.length > 1) { d.split("").slice(0, 6 - i).forEach(function (c, j) { boxes[i + j].value = c; boxes[i + j].classList.add("is-filled"); }); }
+        else b.value = d;
+        b.classList.toggle("is-filled", !!b.value); wrap.classList.remove("is-error");
+        var nx = boxes.filter(function (x) { return !x.value; })[0];
+        if (nx && b.value) nx.focus();
+        if (code().length === 6) form.requestSubmit();
+      });
+      b.addEventListener("keydown", function (e) { if (e.key === "Backspace" && !b.value && boxes[i - 1]) { boxes[i - 1].value = ""; boxes[i - 1].classList.remove("is-filled"); boxes[i - 1].focus(); } });
+    });
+    $("[data-otp-change]", form).addEventListener("click", function () { clearInterval(timer); stepCode.hidden = true; stepPhone.hidden = false; el.phone.focus(); });
+    resend.addEventListener("click", function () { send().then(function () { toast(TortaI18n.t("A new code is on its way on WhatsApp")); countdown(); }, function (e) { toast(e.message, "error"); }); });
+    el.phone.addEventListener("input", function () { el.phone.setCustomValidity(""); });
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var onPhone = !stepPhone.hidden, step = onPhone ? stepPhone : stepCode, btn = $("[data-auth-submit]", step);
+      errOf(step).hidden = true;
+      if (onPhone) {
+        var n = number();
+        el.phone.setCustomValidity(n ? "" : TortaI18n.t("Enter a mobile number, like 010 1234 5678"));
+        if (!form.checkValidity()) { $$("input, select", stepPhone).filter(function (x) { return !x.checkValidity(); })[0].reportValidity(); return; }
+        sent = n; btn.disabled = true; btn.textContent = TortaI18n.t("Sending…");
+        send().then(function () { btn.disabled = false; btn.textContent = btn.dataset.label; showCode(); }, function (er) { fail(stepPhone, er.message); });
+        return;
+      }
+      if (code().length < 6) { wrap.classList.add("is-error"); fail(stepCode, TortaI18n.t("Enter the 6-digit code from WhatsApp.")); return; }
+      btn.disabled = true; btn.textContent = TortaI18n.t("Checking…");
+      var go = preview ? LIVE.previewSignIn(sent.local, intent === "register" ? Object.assign({ name: "", lastName: "" }, names()) : null)
+        : LIVE.api("POST", "shop/auth/otp/verify", body({ code: code() })).then(LIVE.signIn);
+      go.then(function () { wrap.classList.add("is-ok"); clearInterval(timer); setTimeout(function () { onDone(); }, 350); },
+        function (er) { wrap.classList.add("is-error"); fail(stepCode, er.message); });
+    });
+  }
+  // Log in / Create account in a popup, from any page: links to login.html, register.html, or an
+  // account page while signed out open it here, and a good code keeps the shopper where they were.
+  function authFormHTML(intent) {
+    var reg = intent === "register";
+    var WA = '<svg class="otp-wa__logo" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12.04 2a9.9 9.9 0 0 0-8.5 14.95L2 22l5.2-1.5A9.9 9.9 0 1 0 12.04 2Zm0 18.1a8.2 8.2 0 0 1-4.2-1.15l-.3-.18-3.08.88.9-3-.2-.31a8.2 8.2 0 1 1 6.88 3.76Zm4.5-6.14c-.25-.12-1.46-.72-1.69-.8-.23-.09-.39-.13-.56.12-.16.25-.64.8-.79.97-.14.16-.29.18-.54.06a6.7 6.7 0 0 1-3.32-2.9c-.25-.43.25-.4.71-1.33.08-.16.04-.3-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.41-.56-.42h-.48a.92.92 0 0 0-.66.31 2.8 2.8 0 0 0-.87 2.08 4.85 4.85 0 0 0 1.02 2.58 11.1 11.1 0 0 0 4.25 3.75c1.58.68 2.2.74 2.99.62.48-.07 1.46-.6 1.67-1.18.2-.58.2-1.07.14-1.18-.06-.1-.22-.16-.47-.28Z"/></svg>';
+    var cc = ["+20|🇪🇬", "+966|🇸🇦", "+971|🇦🇪", "+974|🇶🇦", "+44|🇬🇧", "+1|🇺🇸"].map(function (c) { c = c.split("|"); return '<option value="' + c[0] + '">' + c[1] + " " + c[0] + "</option>"; }).join("");
+    var boxes = ""; for (var i = 0; i < 6; i++) boxes += '<input class="otp6__box" inputmode="numeric" maxlength="1" aria-label="Digit ' + (i + 1) + '"' + (i ? "" : ' autocomplete="one-time-code"') + ">";
+    return '<form class="auth-pop" data-auth-form="phone" data-intent="' + intent + '" novalidate>' +
+      '<h2 class="auth-pop__title" id="auth-pop-title">' + (reg ? "Create account" : "Log in") + "</h2>" +
+      '<p class="auth-pop__lead">' + (reg ? "Your name and mobile number. That’s all it takes." : "Just your mobile number. No password needed.") + "</p>" +
+      '<div class="otp-step" data-otp-step="phone">' +
+        (reg ? '<label class="field"><span class="field__label">Full name</span><input class="input" name="full-name" autocomplete="name" required placeholder="e.g. Nour Hassan"></label>' : "") +
+        '<label class="field"><span class="field__label">Mobile number</span><div class="otp-phone"><select class="otp-phone__select" aria-label="Country code" name="cc">' + cc + '</select><input type="tel" name="phone" inputmode="numeric" autocomplete="tel-national" placeholder="10 1234 5678" required aria-label="Mobile number"></div></label>' +
+        '<p class="otp-wa">' + WA + "<span>We’ll verify this number with a code on WhatsApp.</span></p>" +
+        (reg ? '<label class="check"><input type="checkbox" required data-otp-terms><span>I agree to the <a class="link" href="terms.html" target="_blank">Terms</a> and <a class="link" href="privacy.html" target="_blank">Privacy policy</a>.</span></label>' : "") +
+        '<p class="otp-error" data-auth-error hidden></p>' +
+        '<button type="submit" class="btn btn--primary btn--lg btn--block" data-auth-submit>Send code</button>' +
+      "</div>" +
+      '<div class="otp-step" data-otp-step="code" hidden>' +
+        '<div class="otp-sent"><span class="otp-sent__icon otp-wa">' + WA + '</span><p>We sent a code on WhatsApp to <b data-otp-to></b>. <button type="button" class="link" data-otp-change>Change</button></p></div>' +
+        '<div class="otp6" data-otp-boxes>' + boxes + "</div>" +
+        '<p class="otp-hint" data-otp-preview hidden>Preview: WhatsApp codes aren’t connected to this shop yet, so any 6 digits will do.</p>' +
+        '<p class="otp-error" data-auth-error hidden></p>' +
+        '<button type="submit" class="btn btn--primary btn--lg btn--block" data-auth-submit>Verify and continue</button>' +
+        '<p class="otp-row"><span class="otp-row__muted">Didn’t get it?</span><button type="button" class="link" data-otp-resend>Resend code</button></p>' +
+      "</div>" +
+      '<p class="otp-switch">' + (reg ? 'Already have an account? <a class="link" href="login.html" data-auth-swap="login">Log in</a>' : 'New here? <a class="link" href="register.html" data-auth-swap="register">Create an account</a>') + "</p>" +
+      "</form>";
+  }
+  function openAuth(intent, next) {
+    var m = $('[data-modal="auth"]');
+    if (!m) {
+      document.body.insertAdjacentHTML("beforeend", '<div class="modal modal--sm auth-modal" data-modal="auth" role="dialog" aria-modal="true" aria-labelledby="auth-pop-title"><button type="button" class="icon-btn auth-modal__x" data-close aria-label="Close">' + icon("close") + '</button><div class="modal__body" data-auth-body></div></div>');
+      m = $('[data-modal="auth"]');
+    }
+    var body = $("[data-auth-body]", m);
+    body.innerHTML = authFormHTML(intent);
+    var form = $("form", body);
+    $("[data-auth-swap]", form).addEventListener("click", function (e) { e.preventDefault(); openAuth(this.dataset.authSwap, next); });
+    phoneFlow(form, function () {
+      if (next) location.href = next; else location.reload();
+    });
+    openOverlay("auth");
+    setTimeout(function () { var i = $('input[name="full-name"], input[name="phone"]', form); if (i) i.focus(); }, 80);
+  }
+  function initAuthPopup() {
+    if (document.body.dataset.page === "auth") return;
+    document.addEventListener("click", function (e) {
+      if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var a = e.target.closest("a[href]");
+      if (!a || a.hasAttribute("data-sign-out") || a.target === "_blank") return;
+      var u; try { u = new URL(a.getAttribute("href"), location.href); } catch (x) { return; }
+      if (u.origin !== location.origin) return;
+      var file = u.pathname.split("/").pop(), intent, next = null;
+      if (file === "login.html" || file === "register.html") {
+        intent = file === "register.html" ? "register" : "login";
+        var n = u.searchParams.get("next"); if (n && /^[\w.-]+\.html(\?[^#]*)?$/.test(n)) next = n;
+      } else if (/^my-account/.test(file) && !LIVE.signedIn()) { intent = "login"; next = file + u.search; }
+      else return;
+      e.preventDefault();
+      if (openEl && openEl.getAttribute("data-modal") !== "auth") closeOverlay();
+      openAuth(intent, next);
+    });
+  }
+
   Pages.auth = function () {
     // Email and password (the admin's shopper accounts, docs/api/shopper-accounts.md)
     var next = function () { var n = param("next"); return n && /^[\w.-]+\.html(\?[^#]*)?$/.test(n) ? n : "my-account.html"; };
     var busy = function (btn, on, label) { if (!btn) return; btn.disabled = on; if (label) btn.textContent = label; };
     $$("[data-auth-form]").forEach(function (form) {
-      if (form.dataset.authForm === "phone") return phoneFlow(form);
+      if (form.dataset.authForm === "phone") return phoneFlow(form, function () { location.href = next(); });
       var kind = form.dataset.authForm, err = $("[data-auth-error]", form), btn = $("[data-auth-submit]", form), label = btn ? btn.textContent : "";
       var fail = function (msg) { err.textContent = msg; err.hidden = false; busy(btn, false, label); };
       if (kind === "reset" && !param("token")) fail("This page needs the link from your email. Ask for a new one below.");
@@ -3767,78 +3904,6 @@ TortaLive.ready(function () {
         call.then(null, function (er) { fail(er.message); });
       });
     });
-    // Mobile sign-in (every OrderBase shop): name + mobile to join, mobile to log in, and a
-    // 6-digit WhatsApp code to verify the number. Email and birthday come later, from My account.
-    //   POST shop/auth/otp/send   { phone, countryCode, purpose: "login" | "register", name?, lastName? }
-    //   POST shop/auth/otp/verify { phone, countryCode, code, purpose, name?, lastName? } → { data: { token, customer } }
-    // Until the shop answers those (404), the flow runs as a preview on this browser only.
-    function phoneFlow(form) {
-      var intent = form.dataset.intent, el = form.elements, preview = false, sent = null, timer;
-      var stepPhone = $('[data-otp-step="phone"]', form), stepCode = $('[data-otp-step="code"]', form);
-      var boxes = $$(".otp6__box", form), wrap = $("[data-otp-boxes]", form), resend = $("[data-otp-resend]", form);
-      function errOf(step) { return $("[data-auth-error]", step); }
-      function fail(step, msg) { var e = errOf(step); e.textContent = msg; e.hidden = false; var b = $("[data-auth-submit]", step); b.disabled = false; b.textContent = b.dataset.label; }
-      $$("[data-auth-submit]", form).forEach(function (b) { b.dataset.label = b.textContent; });
-      // 010 1234 5678, 10 1234 5678, 0020 10…: the number as the shop keeps it (with its 0 for Egypt)
-      function number() {
-        var cc = el.cc.value, d = String(el.phone.value || "").replace(/\D/g, "").replace(new RegExp("^(00)?" + cc.slice(1) + "(?=\\d{8})"), "");
-        if (cc === "+20") { d = d.replace(/^0(?=1\d{9}$)/, ""); return /^1\d{9}$/.test(d) ? { cc: cc, local: "0" + d, shown: cc + " " + d.slice(0, 2) + " " + d.slice(2, 6) + " " + d.slice(6) } : null; }
-        d = d.replace(/^0+/, ""); return d.length >= 7 && d.length <= 12 ? { cc: cc, local: d, shown: cc + " " + d } : null;
-      }
-      function names() { var n = el["full-name"] ? el["full-name"].value.trim().replace(/\s+/g, " ") : ""; var i = n.indexOf(" "); return n ? { name: i < 0 ? n : n.slice(0, i), lastName: i < 0 ? undefined : n.slice(i + 1) } : {}; }
-      function body(extra) { return Object.assign({ phone: sent.local, countryCode: sent.cc, purpose: intent }, intent === "register" ? names() : {}, extra || {}); }
-      function countdown() {
-        var t = 30;
-        function tick() { resend.disabled = t > 0; resend.textContent = t > 0 ? TortaI18n.t("Resend code in") + " " + t + "s" : TortaI18n.t("Resend code"); if (t-- <= 0) clearInterval(timer); }
-        clearInterval(timer); tick(); timer = setInterval(tick, 1000);
-      }
-      function send() {
-        return LIVE.api("POST", "shop/auth/otp/send", body()).then(function () { preview = false; }, function (e) { if (e.status === 404) { preview = true; return; } throw e; });
-      }
-      function showCode() {
-        stepPhone.hidden = true; stepCode.hidden = false; stepCode.classList.add("is-in");
-        $("[data-otp-to]", form).textContent = sent.shown;
-        $("[data-otp-preview]", form).hidden = !preview;
-        boxes.forEach(function (b) { b.value = ""; b.classList.remove("is-filled"); }); wrap.classList.remove("is-ok", "is-error");
-        errOf(stepCode).hidden = true;
-        boxes[0].focus(); countdown();
-      }
-      function code() { return boxes.map(function (b) { return b.value; }).join(""); }
-      boxes.forEach(function (b, i) {
-        b.addEventListener("input", function () {
-          var d = b.value.replace(/\D/g, "");
-          if (d.length > 1) { d.split("").slice(0, 6 - i).forEach(function (c, j) { boxes[i + j].value = c; boxes[i + j].classList.add("is-filled"); }); }
-          else b.value = d;
-          b.classList.toggle("is-filled", !!b.value); wrap.classList.remove("is-error");
-          var nx = boxes.filter(function (x) { return !x.value; })[0];
-          if (nx && b.value) nx.focus();
-          if (code().length === 6) form.requestSubmit();
-        });
-        b.addEventListener("keydown", function (e) { if (e.key === "Backspace" && !b.value && boxes[i - 1]) { boxes[i - 1].value = ""; boxes[i - 1].classList.remove("is-filled"); boxes[i - 1].focus(); } });
-      });
-      $("[data-otp-change]", form).addEventListener("click", function () { clearInterval(timer); stepCode.hidden = true; stepPhone.hidden = false; el.phone.focus(); });
-      resend.addEventListener("click", function () { send().then(function () { toast(TortaI18n.t("A new code is on its way on WhatsApp")); countdown(); }, function (e) { toast(e.message, "error"); }); });
-      el.phone.addEventListener("input", function () { el.phone.setCustomValidity(""); });
-      form.addEventListener("submit", function (e) {
-        e.preventDefault();
-        var onPhone = !stepPhone.hidden, step = onPhone ? stepPhone : stepCode, btn = $("[data-auth-submit]", step);
-        errOf(step).hidden = true;
-        if (onPhone) {
-          var n = number();
-          el.phone.setCustomValidity(n ? "" : TortaI18n.t("Enter a mobile number, like 010 1234 5678"));
-          if (!form.checkValidity()) { $$("input, select", stepPhone).filter(function (x) { return !x.checkValidity(); })[0].reportValidity(); return; }
-          sent = n; btn.disabled = true; btn.textContent = TortaI18n.t("Sending…");
-          send().then(function () { btn.disabled = false; btn.textContent = btn.dataset.label; showCode(); }, function (er) { fail(stepPhone, er.message); });
-          return;
-        }
-        if (code().length < 6) { wrap.classList.add("is-error"); fail(stepCode, TortaI18n.t("Enter the 6-digit code from WhatsApp.")); return; }
-        btn.disabled = true; btn.textContent = TortaI18n.t("Checking…");
-        var go = preview ? LIVE.previewSignIn(sent.local, intent === "register" ? Object.assign({ name: "", lastName: "" }, names()) : null)
-          : LIVE.api("POST", "shop/auth/otp/verify", body({ code: code() })).then(LIVE.signIn);
-        go.then(function () { wrap.classList.add("is-ok"); clearInterval(timer); setTimeout(function () { location.href = next(); }, 350); },
-          function (er) { wrap.classList.add("is-error"); fail(stepCode, er.message); });
-      });
-    }
     // Register extras: birthday selects, gender chips
     var dd = $("[data-dob-day]"), dy = $("[data-dob-year]");
     if (dd) { for (var di = 1; di <= 31; di++) dd.insertAdjacentHTML("beforeend", "<option>" + di + "</option>"); }
@@ -4604,6 +4669,7 @@ TortaLive.ready(function () {
     matchFooterWave(); setTimeout(matchFooterWave, 300);
     initHeaderScroll();
     initSheets();
+    initAuthPopup();
     // Contact page: photo (project.pageImages.contact, else the first non-artwork banner) drifting inside its frame
     var cHero = $("[data-contact-hero]");
     if (cHero) {
