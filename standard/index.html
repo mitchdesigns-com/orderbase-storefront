@@ -30,10 +30,80 @@
   <script defer src="assets/app.js"></script>
   <script defer src="../shared/torta-content.js"></script>
   <script defer src="assets/store-media.js"></script>
+  <script defer src="assets/hero-panel.js"></script>
 </head>
 <body data-page="home">
 <div id="site-header"></div>
 <main>
+<section class="hero hero-v hero--torta" data-hero-v="full" data-slider="fade" aria-roledescription="carousel" aria-label="Featured">
+  <div class="hero__slides">
+    <div class="hero__slide is-active" role="group" aria-roledescription="slide" data-slide>
+      <div class="hero__bg"><img class="tb-photo" src="../shared/img/banners/hero-1.jpg" alt="Chocolate drip and pistachio rose cakes with dessert jars"></div>
+      <div class="container hero__content"><span class="eyebrow">Signature cakes</span><h2>Cakes that steal the table.</h2><p class="lead">Layered, dripped and finished by hand. Add a message and we’ll pipe it on.</p><div class="row wrap"><a href="shop.html?cat=cakes" class="btn btn--primary btn--lg">Shop cakes <span data-i="arrow" class="i-18"></span></a></div></div>
+    </div>
+    <div class="hero__slide" role="group" aria-roledescription="slide" data-slide>
+      <div class="hero__bg"><img class="tb-photo" src="../shared/img/banners/hero-2.jpg" alt="Layered dessert jars with mango and berries" loading="lazy"></div>
+      <div class="container hero__content"><span class="eyebrow">Dessert jars</span><h2>Layers you can see.</h2><p class="lead">Eight dessert jars, sealed fresh every morning.</p><div class="row wrap"><a href="shop.html?cat=jars" class="btn btn--primary btn--lg">Shop dessert jars <span data-i="arrow" class="i-18"></span></a></div></div>
+    </div>
+    <div class="hero__slide" role="group" aria-roledescription="slide" data-slide>
+      <div class="hero__bg"><img class="tb-photo" src="../shared/img/banners/hero-3.jpg" alt="Stacks of cookies, linzer hearts and macarons" loading="lazy"></div>
+      <div class="container hero__content"><span class="eyebrow">Biscuits &amp; cookies</span><h2>Baked this morning.</h2><p class="lead">Cookies, sablés and maamoul, boxed warm.</p><div class="row wrap"><a href="shop.html?cat=biscuits" class="btn btn--primary btn--lg">Shop biscuits <span data-i="arrow" class="i-18"></span></a></div></div>
+    </div>
+  </div>
+  <button type="button" class="hero__arrow hero__arrow--prev" data-prev aria-label="Previous slide"><span data-i="left" class="i-24"></span></button>
+  <button type="button" class="hero__arrow hero__arrow--next" data-next aria-label="Next slide"><span data-i="right" class="i-24"></span></button>
+  <div class="container hero__nav"><div class="hero__dots" data-dots></div></div>
+</section>
+<section class="hero-v hero-peek hero--torta" data-hero-v="peek" data-slider="track" aria-roledescription="carousel" aria-label="Featured">
+  <div class="peek__viewport"><div class="peek__track" data-track>
+    <div class="peek__slide" data-slide>
+      <div class="ov-slide__bg"><img class="tb-photo" src="../shared/img/banners/hero-1.jpg" alt="Chocolate drip and pistachio rose cakes with dessert jars"></div>
+      <div class="ov-slide__body"><span class="eyebrow">Signature cakes</span><h2>Cakes that steal the table.</h2><p>Layered, dripped and finished by hand. Add a message and we’ll pipe it on.</p><a href="shop.html?cat=cakes" class="btn btn--primary btn--lg">Shop cakes <span data-i="arrow" class="i-18"></span></a></div>
+    </div>
+    <div class="peek__slide is-active" data-slide>
+      <div class="ov-slide__bg"><img class="tb-photo" src="../shared/img/banners/hero-2.jpg" alt="Layered dessert jars with mango and berries"></div>
+      <div class="ov-slide__body"><span class="eyebrow">Dessert jars</span><h2>Layers you can see.</h2><p>Eight dessert jars, sealed fresh every morning.</p><a href="shop.html?cat=jars" class="btn btn--primary btn--lg">Shop dessert jars <span data-i="arrow" class="i-18"></span></a></div>
+    </div>
+    <div class="peek__slide" data-slide>
+      <div class="ov-slide__bg"><img class="tb-photo" src="../shared/img/banners/hero-3.jpg" alt="Stacks of cookies, linzer hearts and macarons"></div>
+      <div class="ov-slide__body"><span class="eyebrow">Biscuits &amp; cookies</span><h2>Baked this morning.</h2><p>Cookies, sablés and maamoul, boxed warm.</p><a href="shop.html?cat=biscuits" class="btn btn--primary btn--lg">Shop biscuits <span data-i="arrow" class="i-18"></span></a></div>
+    </div>
+    <div class="peek__slide" data-slide>
+      <div class="ov-slide__bg"><img class="tb-photo" src="../shared/img/banners/promo-gifts.jpg" alt="" loading="lazy"></div>
+      <div class="ov-slide__body"><span class="eyebrow">Gift boxes</span><h2>Ribboned and ready to give</h2><p>Boxed, ribboned and delivered with your note.</p><a href="shop.html?cat=gifts" class="btn btn--primary btn--lg">Shop gifts <span data-i="arrow" class="i-18"></span></a></div>
+    </div>
+    <div class="peek__slide" data-slide>
+      <div class="ov-slide__bg"><img class="tb-photo" src="../shared/img/banners/promo-birthday.jpg" alt="" loading="lazy"></div>
+      <div class="ov-slide__body"><span class="eyebrow">Birthdays</span><h2>Your message, piped on</h2><p>Pick the size, we write the name.</p><a href="product.html?id=c09" class="btn btn--primary btn--lg">Order a birthday cake <span data-i="arrow" class="i-18"></span></a></div>
+    </div>
+  </div></div>
+  <button type="button" class="slider-arrow slider-arrow--prev" data-prev aria-label="Previous slide"><span data-i="left" class="i-24"></span></button>
+  <button type="button" class="slider-arrow slider-arrow--next" data-next aria-label="Next slide"><span data-i="right" class="i-24"></span></button>
+  <div class="slider-dots slider-dots--ink" data-dots></div>
+</section>
+<section class="hero-v hero-stacked hero-split--torta hero--torta" data-hero-v="stacked" aria-label="Featured">
+  <div class="hero-stacked__main" data-slider="fade" aria-roledescription="carousel">
+    <div class="ov-slide is-active" data-slide>
+      <div class="ov-slide__body"><span class="eyebrow">Signature cakes</span><h2>Cakes that steal the table.</h2><p>Layered, dripped and finished by hand. Add a message and we’ll pipe it on.</p><a href="shop.html?cat=cakes" class="btn btn--primary btn--lg">Shop cakes <span data-i="arrow" class="i-18"></span></a></div>
+      <img class="tb-photo" src="../shared/img/banners/hero-1.jpg" alt="Chocolate drip and pistachio rose cakes with dessert jars">
+    </div>
+    <div class="ov-slide" data-slide>
+      <div class="ov-slide__body"><span class="eyebrow">Dessert jars</span><h2>Layers you can see.</h2><p>Eight dessert jars, sealed fresh every morning.</p><a href="shop.html?cat=jars" class="btn btn--primary btn--lg">Shop dessert jars <span data-i="arrow" class="i-18"></span></a></div>
+      <img class="tb-photo" src="../shared/img/banners/hero-2.jpg" alt="Layered dessert jars with mango and berries" loading="lazy">
+    </div>
+    <div class="ov-slide" data-slide>
+      <div class="ov-slide__body"><span class="eyebrow">Biscuits &amp; cookies</span><h2>Baked this morning.</h2><p>Cookies, sablés and maamoul, boxed warm.</p><a href="shop.html?cat=biscuits" class="btn btn--primary btn--lg">Shop biscuits <span data-i="arrow" class="i-18"></span></a></div>
+      <img class="tb-photo" src="../shared/img/banners/hero-3.jpg" alt="Stacks of cookies, linzer hearts and macarons" loading="lazy">
+    </div>
+    <button type="button" class="slider-arrow slider-arrow--prev" data-prev aria-label="Previous slide"><span data-i="left" class="i-24"></span></button>
+    <button type="button" class="slider-arrow slider-arrow--next" data-next aria-label="Next slide"><span data-i="right" class="i-24"></span></button>
+    <div class="container slider-nav"><div class="slider-dots" data-dots></div></div>
+  </div>
+  <div class="container hero-stacked__row">
+    <a class="promo-tile tb-tile" href="shop.html?cat=gifts"><div class="promo-tile__body"><span class="eyebrow">Gift boxes</span><h3>Ribboned and ready to give</h3><span class="link">Shop gifts</span></div><img class="tb-photo" src="../shared/img/banners/promo-gifts.jpg" alt="" loading="lazy"></a>
+    <a class="promo-tile tb-tile" href="product.html?id=c09"><div class="promo-tile__body"><span class="eyebrow">Birthdays</span><h3>Your message, piped on</h3><span class="link">Order a birthday cake</span></div><img class="tb-photo" src="../shared/img/banners/promo-birthday.jpg" alt="" loading="lazy"></a>
+  </div>
+</section>
 <section class="hero-v hero-split hero-split--torta" data-hero-v="split" aria-label="Featured">
   <div class="container hero-split__grid">
     <div class="hero-split__main" data-slider="fade" aria-roledescription="carousel">

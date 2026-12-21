@@ -156,6 +156,8 @@
     for (var d in DEFAULT) copy[d] = DEFAULT[d];
     var C = window.TortaCtl;
     copy.flash = C && C.feature("flashSale") ? "on" : "off";
+    // mark-edits: the home page's hero panel (hero-panel.js) keeps its choice in this browser
+    try { var h = localStorage.getItem("ob-torta-hero"); if (h && LAYOUTS.hero.some(function (o) { return o[0] === h; })) copy.hero = h; } catch (e) {}
     return copy;
   }
 

@@ -5047,3 +5047,20 @@ label.check[hidden], .chip[hidden] { display: none !important; }
   html[data-ly-filters="sidebar"] body[data-page="shop"] [data-quickfilters] .qf__row:has([data-qf-cat]) { display: none; }
   html[data-ly-filters="sidebar"] body[data-page="shop"] [data-cat-chips]:has([data-cat-chip]) { display: none !important; }
 }
+
+/* Hero layouts (home panel): Torta's photo banners in every layout, with one headline size
+   and the same dark fade behind the words */
+.hero--torta .hero__bg, .hero--torta .ov-slide__bg { overflow: hidden; }
+.hero--torta .hero__slide.is-active .tb-photo, .hero--torta .peek__slide.is-active .tb-photo { animation: tbZoom 7s ease-out both; }
+.hero--torta .hero__slide::after, .hero--torta .peek__slide::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(90deg, rgba(12, 10, 14, .82) 0%, rgba(12, 10, 14, .6) 34%, rgba(12, 10, 14, .08) 68%, transparent 100%); }
+.hero--torta .peek__slide { position: relative; overflow: hidden; color: #fff; }
+.hero--torta .peek__slide .ov-slide__body { position: relative; z-index: 2; max-width: 46%; }
+.hero--torta :is(.hero__content, .ov-slide__body) h2 { color: #fff; font-size: calc(clamp(36px, 4.4vw, 64px) * var(--display-scale, 1)); line-height: 1.04; letter-spacing: -.02em; margin: 10px 0 14px; }
+.hero--torta :is(.hero__content, .ov-slide__body) .eyebrow { color: #fff; opacity: .9; font-weight: 600; }
+.hero--torta :is(.hero__content, .ov-slide__body) p { color: rgba(255, 255, 255, .88); max-width: 46ch; margin-bottom: 22px; }
+.hero--torta.hero-stacked .ov-slide__body { max-width: 44%; }
+@media (max-width: 720px) {
+  .hero--torta :is(.hero__content, .ov-slide__body) h2 { font-size: calc(32px * var(--display-scale, 1)); }
+  .hero--torta .peek__slide .ov-slide__body, .hero--torta.hero-stacked .ov-slide__body { max-width: none; }
+  .hero--torta .hero__slide::after, .hero--torta .peek__slide::after { background: linear-gradient(0deg, rgba(12, 10, 14, .85) 0%, rgba(12, 10, 14, .5) 45%, transparent 80%); }
+}
