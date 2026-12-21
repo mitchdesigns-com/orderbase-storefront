@@ -53,6 +53,34 @@ TortaLive.ready(function () {
     '<a class="st-slot st-slot--hero" data-st-hero-slot href="product.html?id=' + star.id + '" aria-label="' + esc(star.name) + '"><img src="' + esc(cutOf(star)) + '" alt="' + esc(star.name) + '" fetchpriority="high" draggable="false"></a>' +
     '<a class="st-tag" href="product.html?id=' + star.id + '"><span class="st-tag__img"><img src="' + esc(cutOf(star)) + '" alt=""></span><span class="st-tag__text"><b>' + esc(star.name) + "</b><small>" + esc(from(star)) + '</small></span><span class="st-tag__go" aria-hidden="true">' + OB.icon("arrow", "i-18") + "</span></a>";
 
+  // Pieces flying around the jar: Lotus biscuits, caramel drops and crumbs (drawn, so they stay crisp)
+  var BIT = {
+    biscuit: '<img src="../shared/img/cutouts/lotus-piece.webp" alt="" draggable="false">',
+    drop: '<svg viewBox="0 0 60 84"><defs><radialGradient id="std-g" cx=".38" cy=".55" r=".7"><stop offset="0" stop-color="#F2B25E"/><stop offset=".6" stop-color="#C8731F"/><stop offset="1" stop-color="#8F4A12"/></radialGradient></defs>' +
+      '<path d="M30 4C30 4 6 40 6 56a24 24 0 0 0 48 0C54 40 30 4 30 4z" fill="url(#std-g)"/><ellipse cx="21" cy="52" rx="6" ry="10" fill="#fff" opacity=".55" transform="rotate(-18 21 52)"/></svg>',
+    crumb: '<svg viewBox="0 0 40 34"><path d="M6 10 18 3l15 5 4 12-9 11-15 1L3 22z" fill="#B8702C"/><path d="M6 10 18 3l15 5-6 6-14-1z" fill="#E0A45E"/></svg>'
+  };
+  var BITS = [
+    { k: "biscuit", x: 12, y: 20, s: 22, r: -24, dx: -40, t: 6.5, front: 0 },
+    { k: "biscuit", x: 90, y: 34, s: 15, r: 28, dx: 40, t: 7.5, d: -2, b: 1.5, front: 0 },
+    { k: "biscuit", x: 84, y: 80, s: 18, r: -12, dx: 40, t: 8, d: -4, b: 2.5, front: 1 },
+    { k: "drop", x: 18, y: 64, s: 8, r: 14, dx: -50, t: 5.5, d: -1, front: 1 },
+    { k: "drop", x: 76, y: 12, s: 6, r: -20, dx: 30, t: 6, d: -3, b: 1, front: 0 },
+    { k: "drop", x: 94, y: 58, s: 5, r: 10, dx: 50, t: 5, front: 1 },
+    { k: "crumb", x: 30, y: 8, s: 5, r: 20, dx: -20, t: 4.5, d: -2, front: 0 },
+    { k: "crumb", x: 6, y: 44, s: 6, r: -30, dx: -60, t: 5.2, front: 0 },
+    { k: "crumb", x: 64, y: 92, s: 4.5, r: 40, dx: 20, t: 4.8, d: -1, front: 1 },
+    { k: "crumb", x: 96, y: 14, s: 4, r: 0, dx: 60, t: 5.8, d: -3, b: 1, front: 0 }
+  ];
+  function bitsHTML(front) {
+    return '<div class="st-bits' + (front ? " st-bits--front" : "") + '" aria-hidden="true">' + BITS.filter(function (b) { return !!b.front === front; }).map(function (b) {
+      var x = RTL ? 100 - b.x : b.x;
+      return '<span class="st-bit" style="--x:' + x + "%;--y:" + b.y + "%;--s:" + b.s + "%;--r:" + (RTL ? -b.r : b.r) + "deg;--dx:" + (RTL ? -b.dx : b.dx) + ";--t:" + b.t + "s;--d:" + (b.d || 0) + "s" + (b.b ? ";--b:" + b.b + "px" : "") + '">' + BIT[b.k] + "</span>";
+    }).join("") + "</div>";
+  }
+  heroStage.insertAdjacentHTML("afterbegin", bitsHTML(false));
+  heroStage.insertAdjacentHTML("beforeend", bitsHTML(true));
+
   // The ribbon: one band on a gentle curve, drawn from the real layout so it starts under the buttons
   // and passes behind the jar. Its words are written several times and slid by one repeat, so the loop never jumps.
   function Wave(host) {
@@ -152,6 +180,18 @@ TortaLive.ready(function () {
   var giftCut = $("[data-st-gift-cut]");
   if (giftCut && gift) { giftCut.src = cutOf(gift); giftCut.alt = gift.name; }
   else if (giftCut) giftCut.remove();
+
+  /* ---------------- featured collection: three of its products on the banner ---------------- */
+  function featureArt() {
+    var art = $(".cfeat__art"), rail = $(".cfeat__rail");
+    if (!art || !rail || art.children.length) return !!art;
+    var ids = (rail.getAttribute("data-shelf") || "").split(",").filter(Boolean);
+    var srcs = ids.map(function (id) { return clean(byIdAny(id)) ? cutOf(byIdAny(id)) : ""; }).filter(Boolean).slice(0, 3);
+    art.innerHTML = srcs.map(function (src) { return '<img src="' + esc(src) + '" alt="" loading="lazy">'; }).join("");
+    return true;
+  }
+  function byIdAny(id) { return OB.PRODUCTS.filter(function (p) { return p.id === id; })[0] || { id: id }; }
+  if (!featureArt()) { var tries = 0, ft = setInterval(function () { if (featureArt() || ++tries > 40) clearInterval(ft); }, 250); }
 
   /* ---------------- reveal on entry ---------------- */
   var io = "IntersectionObserver" in window ? new IntersectionObserver(function (list) {

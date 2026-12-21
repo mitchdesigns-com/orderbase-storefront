@@ -39,7 +39,9 @@ html[dir="rtl"] .st-wave__text { letter-spacing: 0; font-family: var(--font-ar, 
 .st-hero__stage { position: relative; width: min(100%, 600px, calc(100svh - 320px)); min-width: min(100%, 400px); aspect-ratio: 1; justify-self: center; }
 .st-disc { position: absolute; inset: 9% 9% 7%; border-radius: 50%; background: #FBDDB0; }
 .st-plate { position: absolute; left: 26%; right: 26%; bottom: 12%; height: 6%; border-radius: 50%; background: radial-gradient(closest-side, rgba(43, 22, 51, .28), transparent); z-index: 0; }
-.st-slot { position: absolute; inset: 10% 16% 12%; z-index: 2; display: block; }
+.st-slot { position: absolute; inset: 1% 5% 5%; z-index: 2; display: block; }
+.st-hero__stage .st-disc { display: none; }
+.st-hero__stage .st-plate { left: 22%; right: 22%; bottom: 6%; height: 7%; }
 .st-slot img, .st-traveller img, .st-jar__img img { width: 100%; height: 100%; object-fit: contain; display: block; -webkit-user-drag: none; user-select: none; filter: drop-shadow(0 26px 22px rgba(43, 22, 51, .18)); }
 .st-slot--hero img { transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
 .st-slot--hero:hover img { transform: rotate(-4deg) translateY(-6px); }
@@ -73,7 +75,7 @@ html[dir="rtl"] .st-tag__go svg { transform: scaleX(-1); }
 .st-calm .st-hero .st-disc, .st-calm .st-hero .st-tag { animation: none; }
 
 /* ---------- the travelling jar ---------- */
-.st-traveller { position: fixed; top: 0; left: 0; z-index: 60; display: none; pointer-events: none; will-change: transform; }
+.st-traveller { position: fixed; top: 0; left: 0; z-index: 30; display: none; pointer-events: none; will-change: transform; }
 .st-traveller img { will-change: transform; }
 
 /* ---------- dessert jars: the star between two flavours ---------- */
@@ -175,3 +177,44 @@ html[dir="rtl"] .st-gift__cut { transform: translateY(var(--float, 0px)) rotate(
 /* the rest of the home page speaks the same type */
 body[data-page="home"] .section-head h2 { font-family: var(--font-display); font-weight: 800; font-size: clamp(34px, 4.2vw, 64px); line-height: .98; letter-spacing: -.04em; color: var(--st-ink); }
 html[dir="rtl"] body[data-page="home"] .section-head h2 { letter-spacing: 0; }
+
+/* ---------- one collection: a banner beside a sliding two-row grid ---------- */
+.cfeat { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(16px, 2vw, 28px); align-items: stretch; }
+.cfeat__banner { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; min-height: 100%; padding: clamp(28px, 3vw, 44px); border-radius: 32px; background: var(--st-pink); color: #FFF5EA; overflow: hidden; }
+.cfeat__copy { position: relative; z-index: 2; }
+.cfeat__banner .eyebrow { color: #FFD9A0; }
+.cfeat__banner h2 { margin: 6px 0 0; font-family: var(--font-display); font-weight: 800; font-size: clamp(36px, 3.6vw, 58px); line-height: .96; letter-spacing: -.04em; color: #FFF5EA; }
+html[dir="rtl"] .cfeat__banner h2 { letter-spacing: 0; }
+.cfeat__banner p { margin: 16px 0 0; max-width: 30ch; font-size: 16px; line-height: 1.55; opacity: .88; }
+.cfeat__nav { display: flex; gap: 10px; margin-top: 26px; }
+.cfeat__nav button { width: 48px; height: 48px; border-radius: 50%; border: 0; display: grid; place-items: center; background: #FFF5EA; color: var(--st-ink); cursor: pointer; transition: transform .2s, background .2s; }
+.cfeat__nav button:hover { transform: translateY(-2px); background: #fff; }
+html[dir="rtl"] .cfeat__nav svg { transform: scaleX(-1); }
+.cfeat__art { position: relative; height: clamp(240px, 22vw, 340px); margin: 0 -6% -10%; }
+.cfeat__art img { position: absolute; bottom: 0; width: 54%; aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 22px 20px rgba(43, 22, 51, .3)); }
+.cfeat__art img:nth-child(1) { inset-inline-start: 0; transform: rotate(-8deg); z-index: 1; }
+.cfeat__art img:nth-child(2) { inset-inline-start: 23%; bottom: 8%; width: 60%; z-index: 2; }
+.cfeat__art img:nth-child(3) { inset-inline-end: 0; transform: rotate(8deg); z-index: 1; }
+/* the grid: two rows, three cards in view, slides sideways */
+.cfeat__rail.rail { display: grid !important; grid-auto-flow: column; grid-template-rows: repeat(2, auto); grid-auto-columns: calc((100% - 2 * clamp(12px, 1.4vw, 20px)) / 3); gap: clamp(12px, 1.4vw, 20px); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 0; margin: 0; }
+.cfeat__rail.rail::-webkit-scrollbar { display: none; }
+.cfeat__rail > * { scroll-snap-align: start; min-width: 0; width: auto !important; }
+@media (max-width: 960px) {
+  .cfeat { grid-template-columns: 1fr; }
+  .cfeat__art { height: 200px; }
+  .cfeat__rail.rail { grid-auto-columns: calc((100% - 12px) / 2); }
+}
+@media (max-width: 560px) {
+  .cfeat__rail.rail { grid-template-rows: auto; grid-auto-columns: 72%; }
+}
+
+/* ---------- hero: biscuits, caramel drops and crumbs flying around the jar ---------- */
+.st-bits { position: absolute; inset: -6%; z-index: 1; pointer-events: none; }
+.st-bits--front { z-index: 3; }
+.st-bit { position: absolute; left: var(--x); top: var(--y); width: var(--s); transform: translate(-50%, -50%) translate(calc(var(--dx, 0) * var(--leave, 0) * 1%), calc(var(--leave, 0) * -60px)) rotate(var(--r, 0deg)); opacity: calc(1 - var(--leave, 0) * 2.2); filter: blur(var(--b, 0px)) drop-shadow(0 10px 10px rgba(90, 44, 10, .22)); }
+.st-bit svg, .st-bit img { display: block; width: 100%; height: auto; animation: st-bob var(--t, 6s) ease-in-out var(--d, 0s) infinite alternate; }
+@keyframes st-bob { from { transform: translateY(-7px) rotate(-5deg); } to { transform: translateY(7px) rotate(5deg); } }
+.st-on .st-hero .st-bits { opacity: 0; transform: scale(.85); }
+.st-ready .st-hero .st-bits { opacity: 1; transform: none; transition: opacity .8s .5s, transform 1.2s .5s cubic-bezier(.16, 1, .3, 1); }
+.st-calm .st-bit svg, .st-calm .st-bit img { animation: none; }
+@media (max-width: 560px) { .st-bits { inset: -2%; } }

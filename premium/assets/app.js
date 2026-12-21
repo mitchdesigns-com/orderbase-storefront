@@ -533,9 +533,29 @@ TortaLive.ready(function () {
   }
   // A group's dropdown, in the category dropdowns' design; its button is current while one of its categories is
   function groupDrop(n, here) {
-    return '<div class="navdrop" data-navdrop data-group-cats="' + esc(n.children.map(function (c) { return c.cat || ""; }).join(" ")) + '">' +
+    var slugs = n.children.map(function (c) { return c.cat || ""; });
+    var cats = CATEGORIES.filter(function (c) { return slugs.indexOf(c.slug) > -1; });
+    var links = n.children.map(function (c) { return '<a href="' + esc(c.href) + '"' + (c.href === here ? ' class="is-active" aria-current="page"' : "") + ">" + esc(c.label) + icon("arrow", "i-16") + "</a>"; }).join("");
+    return '<div class="navdrop navdrop--mega" data-navdrop data-group-cats="' + esc(slugs.join(" ")) + '">' +
       '<button type="button" class="navdrop__link" aria-haspopup="true" aria-expanded="false">' + esc(n.label) + icon("down", "i-16") + "</button>" +
-      '<div class="navdrop__panel"><div class="navdrop__list">' + n.children.map(function (c) { return '<a href="' + esc(c.href) + '"' + (c.href === here ? ' class="is-active" aria-current="page"' : "") + ">" + esc(c.label) + "</a>"; }).join("") + "</div></div></div>";
+      '<div class="navdrop__panel">' + megaPanel(n.label, links, cats, n.children[0] && n.children[0].href) + "</div></div>";
+  }
+  // The big menu inside a dropdown: links, three products standing alone, and a category photo
+  function megaPanel(title, links, cats, href) {
+    var slugs = cats.map(function (c) { return c.slug; });
+    var picks = PRODUCTS.filter(function (p) { return slugs.indexOf(p.cat) > -1 && !p.soldOut; });
+    picks = picks.filter(function (p) { return cutoutOf(p); }).concat(picks.filter(function (p) { return !cutoutOf(p) && p.img; })).slice(0, 3);
+    // A scene for the category (in the kitchen, on a table, at the counter), not a product on white
+    var SCENES = { cakes: "brand/brand-kitchen", "special-cakes": "brand/brand-kitchen", jars: "banners/hero-2", biscuits: "banners/hero-3",
+      petits: "brand/brand-shop", gifts: "banners/promo-gifts", "oriental-sweets": "brand/brand-ingredients", "kahk-eid-cookies": "brand/brand-ingredients",
+      "dairy-desserts": "brand/brand-kitchen", pastries: "brand/brand-shop" };
+    var pic = cats.filter(function (c) { return SCENES[c.slug] || c.img; })[0];
+    var picSrc = pic && (SCENES[pic.slug] ? "../shared/img/" + SCENES[pic.slug] + ".jpg" : pic.img);
+    var all = cats.length === 1 ? '<a class="navdrop__all" href="' + esc(href) + '">Shop all ' + cats[0].name.toLowerCase() + icon("arrow", "i-16") + "</a>" : "";
+    return '<div class="navmega"><div class="navmega__col"><p class="navmega__title">' + esc(title) + '</p><div class="navdrop__list">' + links + "</div>" + all + "</div>" +
+      (picks.length ? '<div class="navmega__picks">' + picks.map(function (p) { var cut = cutoutOf(p); return '<a class="navmega__pick' + (cut ? " is-cut" : "") + '" href="product.html?id=' + p.id + '"><span class="navmega__pimg"><img src="' + esc(cut || p.img) + '" alt="" loading="lazy" decoding="async"></span><b>' + esc(p.name) + "</b><small>" + money(p.price) + "</small></a>"; }).join("") + "</div>" : "") +
+      (pic ? '<a class="navmega__img" href="shop.html?cat=' + pic.slug + '"><img src="' + esc(picSrc) + '" alt="" loading="lazy" decoding="async"><span><small>Shop the range</small><b>' + esc(title) + " " + icon("arrow", "i-16") + "</b></span></a>" : "") +
+      "</div>";
   }
   // Settings → General in the admin: the header's links, the footer, the logos (torta-live.js D.CONFIG).
   // A link to one of the store's own pages is hidden with its dashboard feature (data-feat, torta-control.js).
@@ -677,9 +697,9 @@ TortaLive.ready(function () {
       var link = '<a href="' + esc(n.href) + '"' + (n.href === here ? ' class="is-active" aria-current="page"' : "") + ">" + esc(n.label) + "</a>";
       var c = n.cat ? CATEGORIES.filter(function (x) { return x.slug === n.cat; })[0] : null;
       if (!c || !c.menu || !c.subs || !c.subs.length) return link;
-      return '<div class="navdrop" data-navdrop><a href="' + esc(n.href) + '" class="navdrop__link' + (n.href === here ? " is-active" : "") + '" aria-haspopup="true" aria-expanded="false">' + esc(n.label) + icon("down", "i-16") + "</a>" +
-        '<div class="navdrop__panel"><div class="navdrop__list">' + c.subs.map(function (sb) { return '<a href="' + subHref(c, sb) + '">' + sb + "</a>"; }).join("") + "</div>" +
-        '<a class="navdrop__all" href="' + esc(n.href) + '">Shop all ' + c.name.toLowerCase() + icon("arrow", "i-16") + "</a></div></div>";
+      var subLinks = c.subs.map(function (sb) { return '<a href="' + subHref(c, sb) + '">' + sb + icon("arrow", "i-16") + "</a>"; }).join("");
+      return '<div class="navdrop navdrop--mega" data-navdrop><a href="' + esc(n.href) + '" class="navdrop__link' + (n.href === here ? " is-active" : "") + '" aria-haspopup="true" aria-expanded="false">' + esc(n.label) + icon("down", "i-16") + "</a>" +
+        '<div class="navdrop__panel">' + megaPanel(c.name, subLinks, [c], n.href) + "</div></div>";
     }).join("");
     // The admin's header links; a link with links under it opens them as a small list
     var info = MENU.map(function (m) {
@@ -1456,12 +1476,20 @@ TortaLive.ready(function () {
     return "background:" + c.bg + " !important" + (c.text ? ";color:" + c.text + " !important" : "");
   }
   function badgeClass(b) { return b === "Sale" || /^-\d+%$/.test(b) ? "pill--error" : b === "New" ? "pill--brand" : "pill--warn"; }
+  // The product alone on a transparent background, when Torta has a clean one (not cropped at the photo's edge)
+  // (cropped at the photo's edge: k01 k02 k04 k05 k06 m01 m04 m06 o04–o09 p02 p04 p05 p06)
+  function cutoutOf(p) {
+    if (!p) return "";
+    if (/^[okmp]\d\d$/.test(p.id)) return /^(k0[124-6]|m0[146]|o0[4-9]|p0[2456])$/.test(p.id) ? "" : "../shared/img/cutouts/" + p.id + ".webp";
+    return /\/cutouts\//.test(p.cutout || "") ? p.cutout : "";
+  }
   function cardHTML(p) {
+    var cut = cutoutOf(p);
     var badgeCls = badgeClass(p.badge);
     var meta = isVariable(p) ? (p.sizes ? p.sizes.length + " sizes" : p.colors.length + " colours") : catName(p.cat);
-    return '<article class="pcard' + (isVariable(p) ? " pcard--variable" : "") + (p.soldOut ? " pcard--soldout" : "") + '"' + (p.tone ? ' style="--tone:' + p.tone + '"' : "") + '>' +
+    return '<article class="pcard' + (isVariable(p) ? " pcard--variable" : "") + (p.soldOut ? " pcard--soldout" : "") + (cut ? " pcard--cut" : "") + '"' + (p.tone ? ' style="--tone:' + p.tone + '"' : "") + '>' +
       '<div class="pcard__media">' +
-      '<a href="product.html?id=' + p.id + '" class="pcard__img" tabindex="-1" aria-hidden="true">' + ph(false, { ar: "1 / 1" }) + "</a>" +
+      '<a href="product.html?id=' + p.id + '" class="pcard__img" tabindex="-1" aria-hidden="true">' + (cut ? '<div class="ph ph--photo ph--cut is-in" data-obm="1" style="--ar:1 / 1"><img class="is-loaded" src="' + esc(cut) + '" alt="' + esc(p.name) + '" loading="lazy" decoding="async"></div>' : ph(false, { ar: "1 / 1" })) + "</a>" +
       '<button type="button" class="pcard__fav card__fav" data-fav="' + p.id + '" data-feat="wishlist" aria-label="Save ' + esc(p.name) + '">' + icon("heart", "i-18") + "</button>" +
       (p.badge ? '<span class="pcard__badge pill ' + badgeCls + " callout callout--" + String(p.badge).toLowerCase().replace(/[^a-z]+/g, "") + '"' + (badgeCss(p) ? ' style="' + esc(badgeCss(p)) + '"' : "") + ' data-feat="badges">' + p.badge + "</span>" : "") +
       "</div>" +
@@ -4658,7 +4686,7 @@ TortaLive.ready(function () {
   })();
   // Claim pills scroll by -50%: repeat each row once so the loop is seamless
   $$("[data-claims]").forEach(function (r) { if (!r.dataset.looped) { r.dataset.looped = "1"; r.innerHTML += r.innerHTML; } });
-  window.OB = { CONFIG: CONFIG, PRODUCTS: PRODUCTS, Store: Store, money: money, toast: toast, icon: icon, openOverlay: openOverlay, closeOverlay: closeOverlay, cardHTML: cardHTML };
+  window.OB = { CONFIG: CONFIG, PRODUCTS: PRODUCTS, Store: Store, money: money, toast: toast, icon: icon, openOverlay: openOverlay, closeOverlay: closeOverlay, cardHTML: cardHTML, cutoutOf: cutoutOf };
   // For the shared modules drawn after this one (shared/torta-content.js)
   window.TortaUI = { toast: toast, hydrateIcons: hydrateIcons };
   function boot() {

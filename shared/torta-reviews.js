@@ -148,6 +148,23 @@
     if (!before || !(D.COLLECTIONS || []).length) return;
     var byId = {};
     (D.PRODUCTS || []).forEach(function (q) { byId[q.id] = q; });
+    // A page can ask for one collection only, shown as a banner beside a sliding grid (Premium home)
+    var feature = $("[data-collection-feature]");
+    if (feature) {
+      var want = feature.getAttribute("data-collection-feature");
+      var fc = D.COLLECTIONS.filter(function (c) { return (c.slug || c.id) === want; })[0] || D.COLLECTIONS[0];
+      var fids = fc.products.filter(function (id) { return byId[id] && byId[id].img && !byId[id].soldOut; });
+      if (!fids.length) { feature.hidden = true; return; }
+      var frail = "rail-col-" + fc.id;
+      var cuts = fids.map(function (id) { return window.OB && OB.cutoutOf ? OB.cutoutOf(byId[id]) : ""; }).filter(Boolean).slice(0, 3);
+      feature.setAttribute("data-collection", fc.slug || fc.id);
+      feature.innerHTML = '<div class="container cfeat"><div class="cfeat__banner"><div class="cfeat__copy"><span class="eyebrow">Collection</span><h2>' + esc(fc.name) + "</h2>" +
+        (fc.description ? "<p>" + esc(fc.description) + "</p>" : "") +
+        '<div class="cfeat__nav"><button type="button" data-rail-prev="#' + frail + '" aria-label="Previous"><span data-i="left" class="i-18"></span></button><button type="button" data-rail-next="#' + frail + '" aria-label="Next"><span data-i="right" class="i-18"></span></button></div></div>' +
+        '<div class="cfeat__art" aria-hidden="true">' + cuts.map(function (src, i) { return '<img src="' + esc(src) + '" alt="" loading="lazy" style="--k:' + i + '">'; }).join("") + "</div></div>" +
+        '<div class="rail cfeat__rail" id="' + frail + '" data-shelf="' + esc(fids.join(",")) + ',"' + ' data-limit="' + fids.length + '"></div></div>';
+      return;
+    }
     D.COLLECTIONS.forEach(function (c) {
       // The shelves show products with a photo; the limit is exactly those, so nothing else tops them up
       var ids = c.products.filter(function (id) { return byId[id] && byId[id].img; });
