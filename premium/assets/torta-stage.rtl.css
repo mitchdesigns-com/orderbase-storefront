@@ -196,7 +196,7 @@ html[dir="rtl"] .cfeat__copy h2 { letter-spacing: 0; }
 html[dir="rtl"] .cfeat__nav svg { transform: scaleX(-1); }
 .cfeat { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(16px, 2vw, 28px); align-items: stretch; }
 /* the banner is a picture only: the jars stand in the middle of the pink panel */
-.cfeat__banner { position: relative; display: grid; place-items: center; min-height: 100%; border-radius: 32px; background: var(--st-pink); overflow: hidden; }
+.cfeat__banner { position: relative; display: grid; place-items: center; min-height: 100%; border-radius: 32px; background: #E2125B; overflow: hidden; }
 .cfeat__art { position: relative; width: 100%; height: clamp(260px, 26vw, 400px); }
 .cfeat__art img { position: absolute; bottom: 8%; width: 50%; aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 22px 20px rgba(43, 22, 51, .3)); }
 .cfeat__art img:nth-child(1) { inset-inline-start: 2%; transform: rotate(-8deg); z-index: 1; }
