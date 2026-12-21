@@ -5119,3 +5119,9 @@ html[data-ly-card="boxed"] body .pcard .pw.pw--go, html[data-ly-card="hover"] bo
   html[data-ly-filters="top"] body .fgroup__body .check:hover { background: color-mix(in srgb, var(--ink) 4%, var(--paper)); }
   html[data-ly-filters="top"] body .fgroup__body .check:has(input:checked) { background: color-mix(in srgb, var(--ink) 7%, var(--paper)); font-weight: 600; }
 }
+
+/* Dropdowns (e.g. the shop's sort): a plain arrow, no circle behind it, centred on the label */
+html body .dd__btn { align-items: center; }
+html body .dd__chev { width: 16px; height: 16px; background: none !important; border-radius: 0; display: flex; align-items: center; justify-content: center; line-height: 0; color: var(--muted, #6b6b76); }
+html body .dd__chev svg { display: block; width: 16px; height: 16px; }
+html body .dd.is-open .dd__chev { background: none !important; color: var(--ink); }
