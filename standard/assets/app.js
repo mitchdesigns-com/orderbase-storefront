@@ -2152,6 +2152,13 @@ TortaLive.ready(function () {
     function counts() {
       var nCat = $$("input:checked", catBox).length, nPrice = ($("[data-min]").value ? 1 : 0) + ($("[data-max]").value ? 1 : 0), nVal = $$(".filters input[data-val]:checked").length, nSale = $("[data-sale-only]").checked ? 1 : 0;
       [["cat", nCat], ["price", nPrice], ["offers", nSale]].forEach(function (x) { var b = $('[data-fgroup="' + x[0] + '"]'); if (b) b.dataset.count = x[1] || ""; });
+      // Every menu (sizes and packs too) shows how many of its choices are on, and is marked as in use
+      $$(".filters .fgroup").forEach(function (g) {
+        var b = $(".fgroup__btn", g); if (!b) return;
+        var n = b.getAttribute("data-fgroup") === "cat" ? nCat : b.getAttribute("data-fgroup") === "price" ? nPrice : $$("input[type=checkbox]:checked", g).length;
+        b.dataset.count = n || "";
+        g.classList.toggle("is-active", n > 0);
+      });
       $$(".filter-btn[data-filters-toggle] [data-fcount]").forEach(function (el) { el.remove(); });
       var nAll = nCat + nPrice + nVal + nSale - (cat && !subMode && nCat ? 1 : 0);
       $$(".toolbar [data-filters-toggle]").forEach(function (b) { if (nAll > 0) b.insertAdjacentHTML("beforeend", '<span class="fcount" data-fcount>' + nAll + "</span>"); });
