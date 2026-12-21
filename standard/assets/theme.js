@@ -26,7 +26,7 @@
 
   // Torta — "Classic" OrderBase template theme: classic nav, full-width hero, classic cards,
   // sidebar filters, category circles, alternating About page, pill slider dots.
-  var DEFAULT = {"preset": "brand", "brand": "#E0195A", "accent": "#FFB21E", "mode": "light", "radius": "soft", "fontEn": "fraunces", "fontAr": "cairo", "fontEyebrow": "body", "nav": "classic", "hero": "split", "card": "classic", "filters": "sidebar", "cats": "circles", "about": "split", "nutrition": "label", "dots": "pill", "flash": "off", "overlay": "off", "stickers": "off", "claims": "off", "panel": "off", "floaties": "off", "promos": "on", "features": "on", "story": "off", "brandicons": "off"};
+  var DEFAULT = {"preset": "brand", "brand": "#E0195A", "accent": "#FFB21E", "mode": "light", "radius": "soft", "fontEn": "jakarta", "fontAr": "cairo", "fontEyebrow": "body", "nav": "classic", "hero": "split", "card": "classic", "filters": "sidebar", "cats": "circles", "about": "split", "nutrition": "label", "dots": "pill", "flash": "off", "overlay": "off", "stickers": "off", "claims": "off", "panel": "off", "floaties": "off", "promos": "on", "features": "on", "story": "off", "brandicons": "off"};
   var LAYOUTS = {
     nav:     [["classic", "Classic"], ["mega", "All-products menu"], ["inline", "Inline categories"], ["centered", "Centered logo"]],
     hero:    [["full", "Full width"], ["peek", "Center + peek"], ["product", "3D product"], ["split", "Banner + 2 side"], ["stacked", "Full + 2 below"], ["pop", "Brand pop"]],

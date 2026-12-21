@@ -1439,7 +1439,7 @@ TortaLive.ready(function () {
       '<div class="pcard__media">' +
       '<a href="product.html?id=' + p.id + '" class="pcard__img" tabindex="-1" aria-hidden="true">' + ph(false, { ar: "1 / 1" }) + "</a>" +
       '<button type="button" class="pcard__fav card__fav" data-fav="' + p.id + '" data-feat="wishlist" aria-label="Save ' + esc(p.name) + '">' + icon("heart", "i-18") + "</button>" +
-      (p.badge ? '<span class="pcard__badge pill ' + badgeCls + " callout callout--" + String(p.badge).toLowerCase().replace(/[^a-z]+/g, "") + '"' + (badgeCss(p) ? ' style="' + esc(badgeCss(p)) + '"' : "") + ' data-feat="badges">' + p.badge + "</span>" : "") +
+      (p.badge ? '<span class="pcard__badge pill ' + badgeCls + " callout callout--" + String(p.badge).toLowerCase().replace(/[^a-z]+/g, "") + '"' + ""   /* one calm badge style (admin badge colours set aside on this branch) */ + ' data-feat="badges">' + p.badge + "</span>" : "") +
       (p.soldOut ? '<span class="pcard__soldout">Sold out</span>' : widgetHTML(p)) + "</div>" +
       '<div class="pcard__body">' + priceHTML(p) +
       '<a class="pcard__name" href="product.html?id=' + p.id + '">' + esc(p.name) + "</a>" +
