@@ -21,7 +21,7 @@
    it says so with a retry, and nothing pretends to have loaded.
 
    API: window.TortaLive
-     ready(fn) · api(method, path, body) · page(path) · signedIn() · signIn(res) · signOut()
+     ready(fn) · api(method, path, body) · page(path) · signedIn() · signIn(res) · signOut() · previewSignIn(phone, profile) · previewSave(patch) · isPreview()
      account  { me, addresses, favourites, wallet, points, vouchers, orders }
      reloadAccount() · places() · placesFor(loc) · placeLabels(loc, cities) · placeKey(name) · orderView(apiOrder) · feedCart(cart)
      addressFromApi(a) · addressToApi(a, districtId) · country()
@@ -86,13 +86,29 @@
 
   /* ---------------- session ---------------- */
   var account = { me: null, addresses: [], favourites: [], wallet: null, points: null, vouchers: [], orders: [] };
-  function signedIn() { return !!token() && !!account.me; }
+  function signedIn() { return !!account.me && (!!token() || !!previewPhone()); }
   function clearSession() {
-    try { localStorage.removeItem(TOKEN); } catch (e) {}
+    try { localStorage.removeItem(TOKEN); localStorage.removeItem(PREVIEW); } catch (e) {}
     account.me = null;
   }
+  // Mobile sign-in before the shop can send WhatsApp codes (POST shop/auth/otp/send answers 404):
+  // the shopper is kept on this browser only, by number, so the flow and My account can be shown.
+  // A real sign-in (signIn) always replaces it.
+  var PREVIEW = "ob-torta-preview-me", PEOPLE = "ob-torta-preview-people";
+  function previewPhone() { try { return localStorage.getItem(PREVIEW); } catch (e) { return null; } }
+  function people() { try { return JSON.parse(localStorage.getItem(PEOPLE)) || {}; } catch (e) { return {}; } }
+  function previewSave(patch) {
+    var ph = (patch && patch.phone) || previewPhone(), all = people();
+    all[ph] = Object.assign(all[ph] || { phone: ph, name: "", lastName: "" }, patch || {});
+    try { localStorage.setItem(PEOPLE, JSON.stringify(all)); localStorage.setItem(PREVIEW, ph); } catch (e) {}
+    return reloadAccount();
+  }
+  function previewSignIn(phone, profile) {
+    try { localStorage.removeItem(TOKEN); } catch (e) {}
+    return previewSave(Object.assign({}, profile || {}, { phone: phone }));
+  }
   function signIn(res) {
-    try { localStorage.setItem(TOKEN, res.data.token); } catch (e) {}
+    try { localStorage.setItem(TOKEN, res.data.token); localStorage.removeItem(PREVIEW); } catch (e) {}
     account.me = res.data.customer;
     return reloadAccount();
   }
@@ -494,7 +510,14 @@
     };
   }
   function reloadAccount() {
-    if (!token()) return Promise.resolve();
+    if (!token()) {
+      var ph = previewPhone();
+      if (ph) {
+        account.me = Object.assign({ phone: ph, name: "", lastName: "" }, people()[ph] || {});
+        account.addresses = []; account.favourites = []; account.wallet = { balance: 0 }; account.points = null; account.vouchers = []; account.orders = [];
+      }
+      return Promise.resolve();
+    }
     return Promise.all([
       get("shop/me"), get("shop/me/addresses"), get("shop/me/favourites"),
       get("shop/me/wallet"), get("shop/me/points"), get("shop/me/vouchers"), get("shop/me/orders?page=1")
@@ -732,7 +755,7 @@
     });
 
   window.TortaLive = {
-    ready: ready, api: api, categoryTabs: categoryTabs, account: account, signedIn: signedIn, signIn: signIn, signOut: signOut,
+    ready: ready, api: api, categoryTabs: categoryTabs, account: account, signedIn: signedIn, signIn: signIn, signOut: signOut, previewSignIn: previewSignIn, previewSave: previewSave, isPreview: function () { return !token() && !!previewPhone(); },
     reloadAccount: reloadAccount, places: loadPlaces, placesFor: placesFor, placeLabels: placeLabels, placeKey: placeKey, orderView: orderView, feedCart: feedCart,
     newCartRef: newCartRef, cartRef: cartRef, converted: converted, lineOf: lineOf, sizeId: sizeId, attribute: attribute,
     addressFromApi: addressFromApi, addressToApi: addressToApi, storeId: storeId,

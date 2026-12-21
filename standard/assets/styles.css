@@ -5169,3 +5169,40 @@ html body .pdp-extra { padding: 12px 14px; gap: 12px; border: 1px solid #E4E4E7;
 html body .pdp-extra:hover { border-color: #C4C4CC; }
 html body .pdp-extra:has(input:checked) { border-color: var(--ink); background: #FAFAFA; box-shadow: 0 0 0 1px var(--ink) inset; }
 html body .pdp-extra:has(input:checked) > span:first-of-type { font-weight: 600; }
+
+/* ---------- Mobile sign-in: name + mobile, a WhatsApp code, profile later ---------- */
+.otp-card--narrow { max-width: 520px; }
+.otp-wa { display: flex; align-items: flex-start; gap: 10px; margin-top: -4px; padding: 12px 14px; border-radius: 12px; background: #F1FAF4; color: #14532D; font-size: 13.5px; line-height: 1.5; }
+.otp-wa b { font-weight: 700; }
+.otp-wa__logo { flex: none; color: #25D366; margin-top: 1px; }
+.otp-sent { background: #F1FAF4; }
+.otp-sent__icon.otp-wa { padding: 0; margin: 0; background: #fff; }
+.otp-sent__icon .otp-wa__logo { width: 26px; height: 26px; margin: 0; }
+.otp-sent .link { font-size: 14px; }
+.otp6__box { font-family: inherit; font-weight: 700; }
+.otp-hint[data-otp-preview] { margin: -4px 0 0; padding: 10px 12px; border-radius: 10px; background: #F4F4F5; color: #52525B; }
+.otp-row { justify-content: center; gap: 6px; }
+
+/* My account: the profile sign-up skipped */
+.profile-tip { position: relative; display: flex; align-items: center; gap: 16px; margin: 0 0 20px; padding: 16px 52px 16px 16px; border: 1px solid #E4E4E7; border-radius: 16px; background: #fff; box-shadow: 0 10px 30px -18px rgba(24, 24, 27, .25); animation: giftIn .35s ease both; }
+.profile-tip::before { content: ""; position: absolute; top: -7px; inset-inline-start: 28px; width: 12px; height: 12px; background: #fff; border-left: 1px solid #E4E4E7; border-top: 1px solid #E4E4E7; transform: rotate(45deg); }
+.profile-tip__ring { flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--brand) var(--p), #F1F1F3 0); }
+.profile-tip__ring b { width: 38px; height: 38px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 12.5px; color: var(--ink); }
+.profile-tip__text { flex: 1; min-width: 0; }
+.profile-tip__text b { display: block; font-size: 15px; color: var(--ink); }
+.profile-tip__text p { margin: 2px 0 0; font-size: 13.5px; color: #52525B; }
+.profile-tip .btn { flex: none; }
+.profile-tip__x { position: absolute; top: 10px; inset-inline-end: 10px; width: 30px; height: 30px; border: 0; border-radius: 8px; background: transparent; color: #71717A; display: grid; place-items: center; cursor: pointer; }
+.profile-tip__x:hover { background: #F4F4F5; color: var(--ink); }
+@media (max-width: 640px) {
+  .profile-tip { flex-wrap: wrap; padding: 14px 44px 14px 14px; }
+  .profile-tip .btn { width: 100%; }
+}
+.acct__nav a.has-dot, .acct-tabs .chip.has-dot { position: relative; }
+.acct__nav a.has-dot::after, .acct-tabs .chip.has-dot::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--brand); margin-inline-start: auto; box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 18%, transparent); }
+.acct-tabs .chip.has-dot::after { margin-inline-start: 6px; }
+.field.is-missing .input { border-color: color-mix(in srgb, var(--brand) 45%, #E4E4E7); background: color-mix(in srgb, var(--brand) 3%, #fff); }
+.field.is-missing .field__label::after { content: "Add this"; margin-inline-start: 8px; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--brand) 10%, #fff); color: var(--brand); font-size: 11.5px; font-weight: 600; }
+html[lang="ar"] .field.is-missing .field__label::after { content: "أضفه"; }
+.field__hint--ok { display: inline-flex; align-items: center; gap: 4px; color: #15803D; }
+.input[readonly] { background: #F7F7F8; color: #52525B; }

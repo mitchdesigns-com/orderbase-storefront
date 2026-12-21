@@ -1136,3 +1136,35 @@ Object.assign(window.TortaAR, {
   "None of the items in the basket qualify.": "لا يوجد في السلة منتج مشمول.",
   "A coupon cannot be used with items on a flash sale.": "لا يمكن استخدام الكوبون مع منتجات العرض السريع."
 });
+
+// Mobile sign-in: name + mobile, a WhatsApp code, the profile later
+Object.assign(window.TortaAR, {
+  "Just your mobile number. No password needed.": "رقم موبايلك فقط. بدون كلمة مرور.",
+  "Your name and mobile number. That’s all it takes.": "اسمك ورقم موبايلك. هذا كل ما تحتاجه.",
+  "We’ll send a 6-digit code to this number on": "سنرسل رمزًا من 6 أرقام إلى هذا الرقم على",
+  "WhatsApp": "واتساب",
+  ". Enter it and you’re done.": ". أدخله وانتهيت.",
+  "Send code": "أرسل الرمز",
+  "Sending…": "جارٍ الإرسال…",
+  "We sent a code on WhatsApp to": "أرسلنا رمزًا على واتساب إلى",
+  "Change": "تغيير",
+  "Preview: WhatsApp codes aren’t connected to this shop yet, so any 6 digits will do.": "معاينة: رموز واتساب غير مفعّلة لهذا المتجر بعد، لذا أي 6 أرقام تكفي.",
+  "Verify and continue": "تحقّق وتابع",
+  "Checking…": "جارٍ التحقق…",
+  "Didn’t get it?": "لم يصلك؟",
+  "Resend code": "أعد إرسال الرمز",
+  "Resend code in": "إعادة الإرسال خلال",
+  "A new code is on its way on WhatsApp": "رمز جديد في الطريق على واتساب",
+  "Enter the 6-digit code from WhatsApp.": "أدخل الرمز المكوّن من 6 أرقام من واتساب.",
+  "Enter a mobile number, like 010 1234 5678": "أدخل رقم موبايل، مثل 010 1234 5678",
+  "e.g. Nour Hassan": "مثال: نور حسن",
+  "Complete your profile": "أكمل ملفك الشخصي",
+  "Complete profile": "أكمل الملف",
+  "Add": "أضف",
+  "your email": "بريدك الإلكتروني",
+  "your birthday": "تاريخ ميلادك",
+  "for order receipts and a birthday treat.": "لإيصالات الطلبات وهدية عيد الميلاد.",
+  "Hide": "إخفاء",
+  "Verified on WhatsApp": "تم التحقق عبر واتساب",
+  "For order receipts and offers": "لإيصالات الطلبات والعروض"
+});
