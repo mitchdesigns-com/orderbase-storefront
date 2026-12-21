@@ -540,11 +540,8 @@ TortaLive.ready(function () {
       '<button type="button" class="navdrop__link" aria-haspopup="true" aria-expanded="false">' + esc(n.label) + icon("down", "i-16") + "</button>" +
       '<div class="navdrop__panel">' + megaPanel(n.label, links, cats, n.children[0] && n.children[0].href) + "</div></div>";
   }
-  // The big menu inside a dropdown: links, three products standing alone, and a category photo
+  // The big menu inside a dropdown: the links, and one scene photo for the category as its banner
   function megaPanel(title, links, cats, href) {
-    var slugs = cats.map(function (c) { return c.slug; });
-    var picks = PRODUCTS.filter(function (p) { return slugs.indexOf(p.cat) > -1 && !p.soldOut; });
-    picks = picks.filter(function (p) { return cutoutOf(p); }).concat(picks.filter(function (p) { return !cutoutOf(p) && p.img; })).slice(0, 3);
     // A scene for the category (in the kitchen, on a table, at the counter), not a product on white
     var SCENES = { cakes: "brand/brand-kitchen", "special-cakes": "brand/brand-kitchen", jars: "banners/hero-2", biscuits: "banners/hero-3",
       petits: "brand/brand-shop", gifts: "banners/promo-gifts", "oriental-sweets": "brand/brand-ingredients", "kahk-eid-cookies": "brand/brand-ingredients",
@@ -553,8 +550,7 @@ TortaLive.ready(function () {
     var picSrc = pic && (SCENES[pic.slug] ? "../shared/img/" + SCENES[pic.slug] + ".jpg" : pic.img);
     var all = cats.length === 1 ? '<a class="navdrop__all" href="' + esc(href) + '">Shop all ' + cats[0].name.toLowerCase() + icon("arrow", "i-16") + "</a>" : "";
     return '<div class="navmega"><div class="navmega__col"><p class="navmega__title">' + esc(title) + '</p><div class="navdrop__list">' + links + "</div>" + all + "</div>" +
-      (picks.length ? '<div class="navmega__picks">' + picks.map(function (p) { var cut = cutoutOf(p); return '<a class="navmega__pick' + (cut ? " is-cut" : "") + '" href="product.html?id=' + p.id + '"><span class="navmega__pimg"><img src="' + esc(cut || p.img) + '" alt="" loading="lazy" decoding="async"></span><b>' + esc(p.name) + "</b><small>" + money(p.price) + "</small></a>"; }).join("") + "</div>" : "") +
-      (pic ? '<a class="navmega__img" href="shop.html?cat=' + pic.slug + '"><img src="' + esc(picSrc) + '" alt="" loading="lazy" decoding="async"><span><small>Shop the range</small><b>' + esc(title) + " " + icon("arrow", "i-16") + "</b></span></a>" : "") +
+      (pic ? '<a class="navmega__img" href="shop.html?cat=' + pic.slug + '" aria-label="' + esc(title) + '"><img src="' + esc(picSrc) + '" alt="" loading="lazy" decoding="async"></a>' : "") +
       "</div>";
   }
   // Settings → General in the admin: the header's links, the footer, the logos (torta-live.js D.CONFIG).
