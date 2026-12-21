@@ -231,7 +231,9 @@
   /* ---------------- demo switcher (for meetings) ---------------- */
   var bar = null;
   function demoBar() {
-    if (inFrame() || !DESIGN) return;
+    // hidden inside the dashboard's frames; shown in the local viewport preview, which frames the site too
+    var preview = false; try { preview = inFrame() && /_viewport\.html$/.test(window.top.location.pathname); } catch (e) {}
+    if ((inFrame() && !preview) || !DESIGN) return;
     if (!state.demoBar) { if (bar) { bar.remove(); bar = null; } return; }
     if (bar) { sync(); return; }
     bar = document.createElement("div");
