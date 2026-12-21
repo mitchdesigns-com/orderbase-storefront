@@ -10,3 +10,7 @@ tests
 serve.js
 wrangler.jsonc
 README.md
+.claude
+wrangler.preview.jsonc
+shared/photos/raw
+_archive

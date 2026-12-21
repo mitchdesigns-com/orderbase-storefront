@@ -1,0 +1,23 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  // mark-edits preview: the same site and worker as wrangler.jsonc, on a workers.dev
+  // address of Mark's own Cloudflare account, so the branch can be shown without touching
+  // the live store. Deploy: npx wrangler deploy -c wrangler.preview.jsonc
+  "account_id": "544ef4911acf9a6f5efefbf15cad44a2",
+  "name": "torta-mark-edits",
+  "main": "worker/index.mjs",
+  "compatibility_date": "2026-07-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "html_handling": "none",
+    "not_found_handling": "none"
+  },
+  "vars": {
+    "API_BASE": "https://prototype-api.mitchdesigns.workers.dev",
+    "API_COUNTRY": "eg"
+  }
+}
