@@ -3301,7 +3301,7 @@ body.pdp-bar-on .cart-dock { top: calc(var(--header-stack) + 14px) !important; }
 .previews__card, .previews__card--1, .previews__card--2, .previews__card--3 { grid-template-columns: 1fr !important; }
 .previews__card .stars, .previews__card blockquote { grid-column: 1 !important; }
 /* product price: pink, headline font */
-.pdp .pdp__price { font-family: var(--font-display); font-weight: 400 !important; font-size: 34px; letter-spacing: .01em; color: var(--brand) !important; }
+.pdp .pdp__price { font-family: var(--font-display); font-weight: 800 !important; font-size: 34px; letter-spacing: .01em; color: var(--brand) !important; }
 .pdp .pdp__price .price--sale { color: var(--brand) !important; }
 
 /* points icon keeps its own brand colours wherever it sits */

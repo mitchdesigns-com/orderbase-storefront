@@ -1188,5 +1188,10 @@ Object.assign(window.TortaAR, {
   "Send a box across Cairo.": "أرسل علبة إلى أي مكان في القاهرة.",
   "Ribboned gift boxes with a handwritten card, delivered today or on the day you pick. Send it as a gift and the prices stay hidden.": "علب هدايا مزينة بشريطة مع كارت مكتوب بخط اليد، تُوصَّل اليوم أو في اليوم الذي تختاره. أرسلها كهدية وتبقى الأسعار مخفية.",
   "Choose a gift box": "اختر علبة هدايا",
-  "Torta gift boxes tied with ribbon": "علب هدايا تورتا مربوطة بشريطة"
+  "Torta gift boxes tied with ribbon": "علب هدايا تورتا مربوطة بشريطة",
+  "Layered by hand": "طبقات تُرتَّب باليد",
+  "Shop dessert jars": "تسوّق برطمانات الحلوى",
+  "Shop all dessert jars": "تسوّق كل برطمانات الحلوى",
+  "Layers you can see.": "طبقات تراها بعينك.",
+  "Dessert jars, sealed fresh every morning and ready by the spoonful.": "برطمانات حلوى تُغلق طازجة كل صباح وجاهزة بالملعقة."
 });
