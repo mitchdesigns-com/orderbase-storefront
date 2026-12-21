@@ -25,6 +25,7 @@
   <script src="assets/theme.js"></script>
   <link rel="stylesheet" href="assets/styles.css">
   <link rel="stylesheet" href="assets/torta-premium.css">
+  <link rel="stylesheet" href="assets/torta-stage.css">
   <script defer src="../shared/torta-reviews.js"></script>
   <script defer src="assets/store.js"></script>
   <script defer src="assets/torta-glue.js"></script>
@@ -32,29 +33,34 @@
   <script defer src="../shared/torta-content.js"></script>
   <script defer src="assets/store-media.js"></script>
   <script defer src="assets/torta-premium.js"></script>
+  <script defer src="assets/torta-stage.js"></script>
 </head>
 <body data-page="home">
 <div id="site-header"></div>
 <main>
-<section class="tp-hero" data-tp-hero aria-label="Featured flavours"></section>
-<section class="highlights" aria-label="Why order from Torta">
-  <div class="container highlights__grid">
-    <div class="highlight"><span class="highlight__icon"><span data-i="truck" class="i-24"></span></span><span><b>Delivered in 90 minutes</b><small>Across Cairo and Giza</small></span></div>
-    <div class="highlight"><span class="highlight__icon"><span data-i="sparkle" class="i-24"></span></span><span><b>Baked this morning</b><small>Nothing sits overnight</small></span></div>
-    <div class="highlight"><span class="highlight__icon"><span data-i="shield" class="i-24"></span></span><span><b>Secure payment</b><small><span data-feat="card">Card</span><span data-feat="cod"> or cash on delivery</span></small></span></div>
-    <div class="highlight" data-feat="points"><span class="highlight__icon"><span data-i="coins" class="i-24"></span></span><span><b>Earn rewards</b><small>Points on every order</small></span></div>
-    <div class="highlight" data-feat="giftOrder"><span class="highlight__icon"><span data-i="gift" class="i-24"></span></span><span><b>Send a gift</b><small>Ribboned, with your note</small></span></div>
+<section class="st-hero" data-st-hero aria-labelledby="st-h1">
+  <div class="container st-hero__grid">
+    <div class="st-hero__copy">
+      <h1 id="st-h1" class="st-hero__title"><span class="st-line"><span>Desserts that</span></span> <span class="st-line"><span>steal the table.</span></span></h1>
+      <p class="st-hero__lead">Cakes, dessert jars and gift boxes, baked in Cairo every morning and at your door in 90 minutes.</p>
+      <div class="st-hero__ctas"><a class="st-btn st-btn--solid" href="shop.html?cat=cakes">Order a cake</a><a class="st-btn st-btn--line" href="shop.html">See the full menu</a></div>
+    </div>
+    <div class="st-hero__stage" data-st-hero-stage></div>
   </div>
 </section>
 
-<section class="section--tight" id="cats">
+<section class="st-lineup" data-st-lineup aria-label="Signature cakes"></section>
+
+<section class="st-counter" aria-labelledby="st-counter-h">
   <div class="container">
-    <div class="section-head"><div><span class="eyebrow">The counter</span><h2>Shop by category</h2></div><a class="link" href="categories.html">View all</a></div>
-    <div class="cats cats-v" data-cats data-cats-v="circles"></div>
-    <div class="cats-grid cats-v" data-cats-grid data-cats-v="grid"></div>
-    <div class="cats-rail cats-v" id="cats-rail" data-cats-rail data-cats-v="slider"></div>
-    <div class="cats-tiles cats-v" data-cats-tiles data-cats-v="tiles"></div>
+    <div class="st-head" data-st-in><h2 id="st-counter-h">Everything on the counter</h2><a class="st-link" href="categories.html">All categories <span data-i="arrow" class="i-18"></span></a></div>
+    <div class="st-cards" data-st-cards></div>
   </div>
+</section>
+
+<section class="st-ribbons" aria-hidden="true">
+  <div class="st-band st-band--a"><div class="st-band__track" data-st-band></div></div>
+  <div class="st-band st-band--b"><div class="st-band__track" data-st-band></div></div>
 </section>
 
 <section class="section">
@@ -81,24 +87,19 @@
   </div>
 </section>
 
-<section class="section--tight promo-band-sec">
-  <div class="container promo-band">
-    <a class="promo-tile promo-tile--light" href="shop.html?cat=gifts"><div data-ph="-"></div><div class="promo-tile__body"><span class="pill pill--brand">Gift boxes</span><h3>Ribboned, boxed and ready to give.</h3><span class="btn btn--primary btn--sm">Shop gift boxes</span></div></a>
-    <a class="promo-tile promo-tile--light" href="shop.html?cat=biscuits"><div data-ph="-"></div><div class="promo-tile__body"><span class="pill pill--brand">Baked every morning</span><h3>Cookies and biscuits, boxed warm.</h3><span class="btn btn--primary btn--sm">Shop biscuits</span></div></a>
+<section class="st-gift" aria-labelledby="st-gift-h">
+  <div class="container st-gift__grid">
+    <div class="st-gift__media" data-st-in><img class="st-gift__photo" src="../shared/img/banners/promo-gifts.jpg" alt="Torta gift boxes tied with ribbon" loading="lazy"><img class="st-gift__cut" data-st-gift-cut alt="" loading="lazy"></div>
+    <div class="st-gift__copy" data-st-in>
+      <h2 id="st-gift-h">Send a box across Cairo.</h2>
+      <p>Ribboned gift boxes with a handwritten card, delivered today or on the day you pick. Send it as a gift and the prices stay hidden.</p>
+      <a class="st-btn st-btn--solid" href="shop.html?cat=gifts">Choose a gift box</a>
+    </div>
   </div>
 </section>
 
 <section class="section--tight build-band-sec" data-build-band hidden aria-label="Build your own">
   <div class="container build-band" data-build-tiles></div>
-</section>
-
-<section class="section section--surface features-sec">
-  <div class="container features">
-    <div class="feature"><span class="feature__icon"><span data-i="truck"></span></span><div><h4>Delivery<span data-feat="pickup"> or pickup</span></h4><p>Chilled delivery to your door<span data-feat="pickup">, or collect from your nearest branch</span>.</p></div></div>
-    <div class="feature" data-feat="schedule"><span class="feature__icon"><span data-i="calendar"></span></span><div><h4>Schedule for later</h4><p>Pick the day and the 2-hour slot it should arrive.</p></div></div>
-    <div class="feature" data-feat="giftOrder"><span class="feature__icon"><span data-i="gift"></span></span><div><h4>Send as a gift</h4><p>Prices hidden, your card message added, delivered to them.</p></div></div>
-    <div class="feature" data-feat="personalize"><span class="feature__icon"><span data-i="edit"></span></span><div><h4>Write on the cake</h4><p>Up to 40 characters, piped in chocolate, free.</p></div></div>
-  </div>
 </section>
 
 <section class="section" data-feat="reviews">

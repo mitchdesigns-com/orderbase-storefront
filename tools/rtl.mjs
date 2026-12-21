@@ -8,7 +8,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-export const SHEETS = ['standard/assets/styles.css', 'premium/assets/styles.css', 'premium/assets/torta-premium.css', 'shared/torta-map.css'];
+export const SHEETS = ['standard/assets/styles.css', 'premium/assets/styles.css', 'premium/assets/torta-premium.css', 'premium/assets/torta-stage.css', 'shared/torta-map.css'];
 
 const swap = (s) => s.replace(/\b(left|right)\b/g, (w) => (w === 'left' ? 'right' : 'left'));
 const neg = (v) => (/^0(\D*)$/.test(v) ? v : /^-/.test(v) ? v.slice(1) : /^[\d.]/.test(v) ? '-' + v : `calc(-1 * ${v})`);

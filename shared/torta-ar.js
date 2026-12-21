@@ -1166,3 +1166,27 @@ Object.assign(window.TortaAR, {
   "Verified on WhatsApp": "تم التحقق عبر واتساب",
   "For order receipts and offers": "لإيصالات الطلبات والعروض"
 });
+
+// Premium home stage (premium/assets/torta-stage.js)
+Object.assign(window.TortaAR, {
+  "Desserts that": "حلويات",
+  "steal the table.": "تخطف الأنظار على السفرة.",
+  "Cakes, dessert jars and gift boxes, baked in Cairo every morning and at your door in 90 minutes.": "تورتات وبرطمانات حلوى وعلب هدايا، تُخبز في القاهرة كل صباح وتصل إلى بابك خلال 90 دقيقة.",
+  "See the full menu": "شاهد القائمة كاملة",
+  "Order this cake": "اطلب هذه التورتة",
+  "Everything on the counter": "كل ما على الفاترينة",
+  "items": "منتجات",
+  "item": "منتج",
+  "From": "من",
+  "Strawberry": "فراولة",
+  "Chocolate": "شوكولاتة",
+  "Pistachio": "فستق",
+  "Lotus": "لوتس",
+  "Hazelnut": "بندق",
+  "Finished by hand": "تُزيَّن باليد",
+  "At your door in 90 minutes": "عند بابك خلال 90 دقيقة",
+  "Send a box across Cairo.": "أرسل علبة إلى أي مكان في القاهرة.",
+  "Ribboned gift boxes with a handwritten card, delivered today or on the day you pick. Send it as a gift and the prices stay hidden.": "علب هدايا مزينة بشريطة مع كارت مكتوب بخط اليد، تُوصَّل اليوم أو في اليوم الذي تختاره. أرسلها كهدية وتبقى الأسعار مخفية.",
+  "Choose a gift box": "اختر علبة هدايا",
+  "Torta gift boxes tied with ribbon": "علب هدايا تورتا مربوطة بشريطة"
+});
