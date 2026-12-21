@@ -590,6 +590,6 @@ html .pcard .pcard__badge.callout { top: 12px !important; left: 12px !important;
 .navmega .navdrop__list a:hover .i { opacity: 1; transform: none; }
 .navmega .navdrop__all { margin: 4px 0 0; padding: 8px 12px; font-size: 14px; }
 html[dir="rtl"] .navmega .i { transform: scaleX(-1); }
-.navmega__img { display: block; min-height: 240px; overflow: hidden; background: #F7EDE6; }
+.navdrop__panel .navmega__img, .navdrop__panel .navmega__img:hover { display: block; min-height: 240px; padding: 0 !important; margin: 0; border-radius: 0 !important; overflow: hidden; background: #F7EDE6 !important; }
 .navmega__img img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 60% 50%; transition: transform .8s cubic-bezier(.2, .8, .2, 1); }
 .navmega__img:hover img { transform: scale(1.04); }
