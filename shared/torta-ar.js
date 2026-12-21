@@ -1211,5 +1211,6 @@ Object.assign(window.TortaAR, {
   "Torta started as one counter in Zamalek with three cakes on the menu. Today we bake every morning for five branches and same-day delivery.": "بدأت تورتا بكاونتر واحد في الزمالك وثلاث تورتات على المنيو. اليوم نخبز كل صباح لخمسة فروع وتوصيل في نفس اليوم.",
   "Sponges come out of the oven before sunrise, creams are whipped to order and every cake is decorated by a pâtissier.": "يخرج الإسفنج من الفرن قبل الشروق، وتُخفق الكريمة عند الطلب، ويزيّن كل تورتة حلواني بيده.",
   "Pick up in Zamalek, Fifth Settlement, Rehab, Maadi or Arkan, or let us deliver to your door within the hour.": "استلم من الزمالك أو التجمع الخامس أو الرحاب أو المعادي أو أركان، أو نوصّلها لباب بيتك خلال ساعة.",
-  "Taste it fresh.": "تذوّقها طازجة."
+  "Taste it fresh.": "تذوّقها طازجة.",
+  "Order for today": "اطلب لليوم"
 });
