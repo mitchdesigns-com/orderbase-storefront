@@ -227,7 +227,7 @@ TortaLive.ready(function () {
         trav.style.width = w + "px"; trav.style.height = h + "px";
         trav.style.transform = "translate3d(" + x.toFixed(1) + "px," + yy.toFixed(1) + "px,0)";
         // a small, settling tilt: leans while it moves, upright when it lands
-        travImg.style.transform = "rotate(" + (-dir * arc * 7).toFixed(2) + "deg)";
+        travImg.style.transform = "rotate(" + (-dir * (5.5 * (1 - e) + arc * 7)).toFixed(2) + "deg)";
       }
     }
     // the gift box floats against its photograph

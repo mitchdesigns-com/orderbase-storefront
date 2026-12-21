@@ -43,8 +43,15 @@ html[dir="rtl"] .st-wave__text { letter-spacing: 0; font-family: var(--font-ar, 
 .st-hero__stage .st-disc { display: none; }
 .st-hero__stage .st-plate { left: 22%; right: 22%; bottom: 6%; height: 7%; }
 .st-slot img, .st-traveller img, .st-jar__img img { width: 100%; height: 100%; object-fit: contain; display: block; -webkit-user-drag: none; user-select: none; filter: drop-shadow(0 26px 22px rgba(43, 22, 51, .18)); }
-.st-slot--hero img { transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
-.st-slot--hero:hover img { transform: rotate(-4deg) translateY(-6px); }
+/* the jar leans a little and floats; its shadow breathes with it */
+.st-slot--hero img { transform-origin: 50% 70%; animation: st-float 5.5s ease-in-out infinite alternate; }
+@keyframes st-float { from { transform: translateY(-12px) rotate(-7deg); } to { transform: translateY(10px) rotate(-4deg); } }
+html[dir="rtl"] .st-slot--hero img { animation-name: st-float-rtl; }
+@keyframes st-float-rtl { from { transform: translateY(-12px) rotate(7deg); } to { transform: translateY(10px) rotate(4deg); } }
+.st-hero__stage .st-plate { animation: st-breathe 5.5s ease-in-out infinite alternate; }
+@keyframes st-breathe { from { transform: scale(.82); opacity: .6; } to { transform: scale(1); opacity: 1; } }
+.st-calm .st-slot--hero img { animation: none; transform: rotate(-5deg); }
+.st-calm .st-hero__stage .st-plate { animation: none; }
 .st-hero__stage .st-disc { transform: scale(calc(1 - var(--leave, 0) * .25)); opacity: calc(1 - var(--leave, 0) * 1.2); }
 .st-tag { position: absolute; z-index: 5; inset-inline-start: 0; bottom: 6%; display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 10px; border-radius: 20px; background: #fff; color: var(--st-ink); text-decoration: none; box-shadow: 0 18px 40px -22px rgba(43, 22, 51, .5); transition: transform .25s, box-shadow .25s; opacity: calc(1 - var(--leave, 0) * 3); }
 .st-tag:hover { transform: translateY(-2px); box-shadow: 0 22px 44px -20px rgba(43, 22, 51, .55); }
