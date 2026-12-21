@@ -5072,3 +5072,40 @@ label.check[hidden], .chip[hidden] { display: none !important; }
 @media (min-width: 1024px) {
   html[data-ly-filters="top"] body[data-page="shop"] [data-cat-chips]:has([data-cat-chip]) { display: none !important; }
 }
+
+/* Card style D · "Bordered boxes": a bordered widget, the photo and the details each in their own box */
+html[data-ly-card="minimal"] body .pcard { padding: 8px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--paper); transition: border-color .2s, box-shadow .2s; }
+html[data-ly-card="minimal"] body .pcard:hover { border-color: color-mix(in srgb, var(--ink) 22%, transparent); box-shadow: var(--shadow-sm); }
+html[data-ly-card="minimal"] body .pcard__img, html[data-ly-card="minimal"] body .pcard__img .ph { border-radius: calc(var(--r-lg) - 6px); }
+html[data-ly-card="minimal"] body .pcard__body { position: relative; margin-top: 8px; padding: 12px 56px 12px 12px; gap: 4px; border-radius: calc(var(--r-lg) - 6px); background: color-mix(in srgb, var(--ink) 4%, var(--paper)); flex: 1; }
+html[data-ly-card="minimal"] body .pcard__name { order: -1; min-height: 0; font-size: 14.5px; -webkit-line-clamp: 1; }
+html[data-ly-card="minimal"] body .pcard__badge { background: var(--paper); color: var(--ink); box-shadow: 0 0 0 1px var(--line); }
+html[data-ly-card="minimal"] body .pcard .pw { top: auto !important; bottom: 18px !important; right: 18px !important; left: auto !important; }
+html[dir="rtl"][data-ly-card="minimal"] body .pcard .pw { right: auto !important; left: 18px !important; }
+html[data-ly-card="minimal"] body .pw__add, html[data-ly-card="minimal"] body .pw--go { width: 38px; height: 38px; border-radius: 10px; background: var(--paper); color: var(--ink); box-shadow: 0 0 0 1px var(--line); }
+html[data-ly-card="minimal"] body .pw__add:hover, html[data-ly-card="minimal"] body .pw--go:hover { background: var(--ink); color: var(--paper); }
+html[data-ly-card="minimal"] body .pw__counter { height: 38px; border-radius: 10px; }
+
+/* Card buttons per style: the older round dark "3D" button stretched into an oval on full-width layouts */
+html[data-ly-card="boxed"] body .pcard .pw__add, html[data-ly-card="boxed"] body .pcard .pw--go,
+html[data-ly-card="hover"] body .pcard .pw__add, html[data-ly-card="hover"] body .pcard .pw--go {
+  width: 100%; height: 42px; border-radius: 999px !important; border: 0 !important; transform: none;
+  background: color-mix(in srgb, var(--ink) 6%, var(--paper)) !important; color: var(--ink) !important;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent) inset !important;
+  font-weight: 600; font-size: 13.5px; letter-spacing: .01em;
+}
+html[data-ly-card="boxed"] body .pcard .pw__add:hover, html[data-ly-card="boxed"] body .pcard .pw--go:hover,
+html[data-ly-card="hover"] body .pcard .pw__add:hover, html[data-ly-card="hover"] body .pcard .pw--go:hover {
+  background: var(--ink) !important; color: var(--paper) !important; box-shadow: none !important; transform: none;
+}
+html[data-ly-card="hover"] body .pcard .pw__add, html[data-ly-card="hover"] body .pcard .pw--go { background: rgba(255,255,255,.94) !important; backdrop-filter: blur(8px); }
+html[data-ly-card="boxed"] body .pcard .pw .i, html[data-ly-card="hover"] body .pcard .pw .i,
+html[data-ly-card="minimal"] body .pcard .pw .i { color: currentColor !important; }
+html[data-ly-card="minimal"] body .pcard .pw__add, html[data-ly-card="minimal"] body .pcard .pw--go {
+  width: 38px; height: 38px; border-radius: 10px !important; transform: none;
+  background: rgba(255,255,255,.94) !important; color: var(--ink) !important;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent), 0 2px 6px rgba(0,0,0,.06) !important;
+}
+html[data-ly-card="minimal"] body .pcard .pw__add:hover, html[data-ly-card="minimal"] body .pcard .pw--go:hover { background: var(--ink) !important; color: var(--paper) !important; }
+/* the "Choose options" link is itself the positioned .pw: let left/right set its width */
+html[data-ly-card="boxed"] body .pcard .pw.pw--go, html[data-ly-card="hover"] body .pcard .pw.pw--go { width: auto !important; }

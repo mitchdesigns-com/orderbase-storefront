@@ -30,7 +30,7 @@
   var LAYOUTS = {
     nav:     [["classic", "Classic"], ["mega", "All-products menu"], ["inline", "Inline categories"], ["centered", "Centered logo"]],
     hero:    [["full", "Full width"], ["peek", "Center + peek"], ["product", "3D product"], ["split", "Banner + 2 side"], ["stacked", "Full + 2 below"], ["pop", "Brand pop"]],
-    card:    [["classic", "Classic"], ["boxed", "Boxed button"], ["hover", "Hover bar"], ["minimal", "Minimal"]],
+    card:    [["classic", "Classic"], ["boxed", "Boxed button"], ["hover", "Hover bar"], ["minimal", "Bordered boxes"]],
     filters: [["sidebar", "Sidebar"], ["top", "Top bar"], ["drawer", "Drawer"], ["chips", "Quick chips"]],
     cats:    [["circles", "Circles"], ["grid", "Card grid"], ["slider", "Compact slider"], ["tiles", "Tiles"]],
     about:   [["story", "Story"], ["split", "Alternating"], ["timeline", "Timeline"], ["magazine", "Magazine"], ["pop", "Pop (stickers + 3D)"]],

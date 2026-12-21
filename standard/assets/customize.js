@@ -53,7 +53,7 @@
         ["classic", "Classic", card(6, 6, 30, '<circle cx="31" cy="31" r="4" class="b"/>') + card(45, 6, 30, '<circle cx="70" cy="31" r="4" class="b"/>') + card(84, 6, 30, '<circle cx="109" cy="31" r="4" class="b"/>')],
         ["boxed", "Boxed button", [4, 44, 84].map(function (x) { return r(x, 4, 32, 64, "m", 4) + r(x + 3, 7, 26, 26, "s", 3) + r(x + 3, 37, 20, 3, "t", 1.5) + r(x + 3, 43, 12, 3, "t", 1.5) + r(x + 3, 54, 26, 9, "b", 3); }).join("")],
         ["hover", "Hover bar", [6, 45, 84].map(function (x, i) { return card(x, 6, 30, i === 1 ? r(x, 28, 30, 8, "b", 0) : ""); }).join("")],
-        ["minimal", "Minimal", [6, 45, 84].map(function (x) { return r(x, 6, 30, 38, "s", 2) + r(x, 49, 22, 3, "t", 1.5) + r(x, 55, 12, 3, "t", 1.5); }).join("")]
+        ["minimal", "Bordered boxes", [4, 44, 84].map(function (x) { return r(x, 3, 32, 66, "o", 4) + r(x + 3, 6, 26, 28, "s", 3) + r(x + 3, 37, 26, 29, "m", 3) + r(x + 6, 42, 14, 3, "t", 1.5) + r(x + 6, 48, 9, 3, "t", 1.5) + r(x + 19, 56, 7, 7, "o", 2); }).join("")]
       ]
     },
     filters: {
@@ -159,7 +159,7 @@
       ".opt svg{display:block;width:100%;height:auto;border-radius:6px;background:#EDEDF0}" +
       ".cap{display:flex;align-items:center;gap:7px;font-size:11.5px;color:#52525B}.opt[aria-pressed=true] .cap{color:#18181B;font-weight:600}" +
       ".lt{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:5px;background:#E4E4E7;color:#3F3F46;font-size:10.5px;font-weight:700}.opt[aria-pressed=true] .lt{background:#3F3F46;color:#fff}" +
-      ".m{fill:#C8C8CE}.s{fill:#DCDCE1}.t{fill:#71717A}.b{fill:#A1A1AA}.opt[aria-pressed=true] .b{fill:#52525B}" +
+      ".o{fill:#fff;stroke:#A1A1AA;stroke-width:1}.m{fill:#C8C8CE}.s{fill:#DCDCE1}.t{fill:#71717A}.b{fill:#A1A1AA}.opt[aria-pressed=true] .b{fill:#52525B}" +
       "</style><div class=\"card\" role=\"dialog\" aria-modal=\"false\"></div>";
     document.body.appendChild(panel);
     document.addEventListener("click", function (e) { if (openGroup && !e.composedPath().includes(panel)) closePanel(); });
