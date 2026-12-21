@@ -162,7 +162,7 @@
       // the title and arrows in one row above; the picture banner on the left and the grid on the right below
       feature.innerHTML = '<div class="container"><div class="cfeat__head"><div class="cfeat__copy"><span class="eyebrow">Collection</span><h2>' + esc(fc.name) + "</h2>" +
         (fc.description ? "<p>" + esc(fc.description) + "</p>" : "") + "</div>" + nav + "</div>" +
-        '<div class="cfeat"><div class="cfeat__banner"><div class="cfeat__art" aria-hidden="true">' + cuts.map(function (src, i) { return '<img src="' + esc(src) + '" alt="" loading="lazy" style="--k:' + i + '">'; }).join("") + "</div></div>" +
+        '<div class="cfeat"><div class="cfeat__banner"><img class="cfeat__photo" src="../shared/img/banners/treats-under-300.webp" alt="' + esc(fc.name) + '" loading="lazy" decoding="async"></div>' +
         '<div class="rail cfeat__rail" id="' + frail + '" data-shelf="' + esc(fids.join(",")) + ',"' + ' data-limit="' + fids.length + '"></div></div></div>';
       return;
     }

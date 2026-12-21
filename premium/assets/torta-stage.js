@@ -183,17 +183,6 @@ TortaLive.ready(function () {
   /* ---------------- gift: the box stands out of its photograph ---------------- */
   var gift = byId("g01") || OB.PRODUCTS.filter(function (p) { return p.cat === "gifts" && !p.soldOut; })[0];
 
-  /* ---------------- featured collection: three of its products on the banner ---------------- */
-  function featureArt() {
-    var art = $(".cfeat__art"), rail = $(".cfeat__rail");
-    if (!art || !rail || art.children.length) return !!art;
-    var ids = (rail.getAttribute("data-shelf") || "").split(",").filter(Boolean);
-    var srcs = ids.map(function (id) { return clean(byIdAny(id)) ? cutOf(byIdAny(id)) : ""; }).filter(Boolean).slice(0, 3);
-    art.innerHTML = srcs.map(function (src) { return '<img src="' + esc(src) + '" alt="" loading="lazy">'; }).join("");
-    return true;
-  }
-  function byIdAny(id) { return OB.PRODUCTS.filter(function (p) { return p.id === id; })[0] || { id: id }; }
-  if (!featureArt()) { var tries = 0, ft = setInterval(function () { if (featureArt() || ++tries > 40) clearInterval(ft); }, 250); }
 
   /* ---------------- reveal on entry ---------------- */
   var io = "IntersectionObserver" in window ? new IntersectionObserver(function (list) {
