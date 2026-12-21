@@ -18,7 +18,7 @@
   "use strict";
   // Not inside other pages' frames (the admin's previews); the local _viewport.html review page is fine
   if (window.self !== window.top) { try { if (!/_viewport\.html$/.test(window.top.location.pathname)) return; } catch (e) { return; } }
-  var STORE = "ob-torta-layout", MODE = "ob-torta-cz";
+  var STORE = "ob-torta-layout";
   var root = document.documentElement;
   var AR = root.lang === "ar" || root.dir === "rtl";
 
@@ -86,8 +86,7 @@
     window.dispatchEvent(new Event("resize"));
     refresh();
   }
-  function on() { try { return localStorage.getItem(MODE) !== "off"; } catch (e) { return true; } }
-  function setOn(v) { try { localStorage.setItem(MODE, v ? "on" : "off"); } catch (e) {} root.setAttribute("data-cz", v ? "on" : "off"); refresh(); }
+  function on() { return true; }   // the chips always show (no on/off switch)
 
   var FONT = "font:500 13px/1.3 system-ui,-apple-system,'Segoe UI',sans-serif;";
   var INK = "rgba(255,255,255,.9)";
@@ -199,32 +198,13 @@
     panel.style.transform = "translate(" + Math.round(x) + "px," + Math.round(Math.max(12, y)) + "px)";
   }
 
-  /* ---------- the on/off switch ---------- */
-  function buildSwitch() {
-    var host = document.createElement("div");
-    host.id = "torta-cz-switch";
-    var sh = host.attachShadow({ mode: "open" });
-    sh.innerHTML = "<style>:host{position:fixed;left:16px;bottom:66px;z-index:2147482999;" + FONT + "color:#3F3F46}" +
-      "button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:9px;padding:8px 10px 8px 12px;border-radius:999px;background:rgba(255,255,255,.9);backdrop-filter:blur(12px) saturate(1.4);-webkit-backdrop-filter:blur(12px) saturate(1.4);box-shadow:0 8px 24px rgba(24,24,27,.10),0 0 0 1px rgba(24,24,27,.08);font-weight:600;font-size:12px}" +
-      "button:focus-visible{outline:2px solid #A1A1AA;outline-offset:2px}svg{width:15px;height:15px;color:#71717A}" +
-      ".tg{position:relative;width:30px;height:18px;border-radius:9px;background:#D4D4D8;transition:background .2s}.tg::after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.18);transition:transform .2s}" +
-      "button[aria-checked=true] .tg{background:#52525B}button[aria-checked=true] .tg::after{transform:translateX(12px)}</style>" +
-      '<button type="button" role="switch">' + ICON + "<span>Customize</span><span class=\"tg\"></span></button>";
-    var b = sh.querySelector("button");
-    function sync() { b.setAttribute("aria-checked", on() ? "true" : "false"); b.title = on() ? "Hide the customize buttons" : "Show the customize buttons on each section"; }
-    b.onclick = function () { setOn(!on()); sync(); if (!on()) closePanel(); };
-    sync();
-    document.body.appendChild(host);
-  }
-
   function refresh() {
     bars.forEach(paintBar);
     if (openGroup) { renderPanel(); place(); }
   }
 
   function start() {
-    root.setAttribute("data-cz", on() ? "on" : "off");
-    buildSwitch();
+    root.setAttribute("data-cz", "on");
     scan();
     // Shelves, collections and the shop grid arrive after the catalogue: watch for them
     var t = null;
