@@ -4716,3 +4716,7 @@ html[data-ly-nav="centered"] .logo-img { height: 58px; }
 html[lang="ar"] .field.is-missing .field__label::after { content: "أضفه"; }
 .field__hint--ok { display: inline-flex; align-items: center; gap: 4px; color: #15803D; }
 .input[readonly] { background: #F7F7F8; color: #52525B; }
+
+/* WhatsApp note: one quiet line under the mobile field */
+.otp-step > .otp-wa { align-items: center; gap: 6px; margin-top: -8px; padding: 0; background: none; color: #71717A; font-size: 12.5px; line-height: 1.4; }
+.otp-step > .otp-wa .otp-wa__logo { width: 14px; height: 14px; margin: 0; }

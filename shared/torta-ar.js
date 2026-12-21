@@ -1141,9 +1141,7 @@ Object.assign(window.TortaAR, {
 Object.assign(window.TortaAR, {
   "Just your mobile number. No password needed.": "رقم موبايلك فقط. بدون كلمة مرور.",
   "Your name and mobile number. That’s all it takes.": "اسمك ورقم موبايلك. هذا كل ما تحتاجه.",
-  "We’ll send a 6-digit code to this number on": "سنرسل رمزًا من 6 أرقام إلى هذا الرقم على",
-  "WhatsApp": "واتساب",
-  ". Enter it and you’re done.": ". أدخله وانتهيت.",
+  "We’ll verify this number with a code on WhatsApp.": "سنتحقق من هذا الرقم برمز على واتساب.",
   "Send code": "أرسل الرمز",
   "Sending…": "جارٍ الإرسال…",
   "We sent a code on WhatsApp to": "أرسلنا رمزًا على واتساب إلى",
