@@ -160,9 +160,10 @@
       feature.setAttribute("data-collection", fc.slug || fc.id);
       feature.innerHTML = '<div class="container cfeat"><div class="cfeat__banner"><div class="cfeat__copy"><span class="eyebrow">Collection</span><h2>' + esc(fc.name) + "</h2>" +
         (fc.description ? "<p>" + esc(fc.description) + "</p>" : "") +
-        '<div class="cfeat__nav"><button type="button" data-rail-prev="#' + frail + '" aria-label="Previous"><span data-i="left" class="i-18"></span></button><button type="button" data-rail-next="#' + frail + '" aria-label="Next"><span data-i="right" class="i-18"></span></button></div></div>' +
+        '</div>' +
         '<div class="cfeat__art" aria-hidden="true">' + cuts.map(function (src, i) { return '<img src="' + esc(src) + '" alt="" loading="lazy" style="--k:' + i + '">'; }).join("") + "</div></div>" +
-        '<div class="rail cfeat__rail" id="' + frail + '" data-shelf="' + esc(fids.join(",")) + ',"' + ' data-limit="' + fids.length + '"></div></div>';
+        '<div class="cfeat__side"><div class="rail cfeat__rail" id="' + frail + '" data-shelf="' + esc(fids.join(",")) + ',"' + ' data-limit="' + fids.length + '"></div>' +
+        '<div class="cfeat__nav"><button type="button" data-rail-prev="#' + frail + '" aria-label="Previous"><span data-i="left" class="i-18"></span></button><button type="button" data-rail-next="#' + frail + '" aria-label="Next"><span data-i="right" class="i-18"></span></button></div></div></div>';
       return;
     }
     D.COLLECTIONS.forEach(function (c) {

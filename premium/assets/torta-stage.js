@@ -182,9 +182,6 @@ TortaLive.ready(function () {
 
   /* ---------------- gift: the box stands out of its photograph ---------------- */
   var gift = byId("g01") || OB.PRODUCTS.filter(function (p) { return p.cat === "gifts" && !p.soldOut; })[0];
-  var giftCut = $("[data-st-gift-cut]");
-  if (giftCut && gift) { giftCut.src = cutOf(gift); giftCut.alt = gift.name; }
-  else if (giftCut) giftCut.remove();
 
   /* ---------------- featured collection: three of its products on the banner ---------------- */
   function featureArt() {
@@ -235,9 +232,6 @@ TortaLive.ready(function () {
         travImg.style.transform = "rotate(" + (-dir * (5.5 * (1 - e) + arc * 7)).toFixed(2) + "deg)";
       }
     }
-    // the gift box floats against its photograph
-    var gc = giftCut && giftCut.isConnected ? giftCut : null;
-    if (gc && !REDUCED) { var gr = gc.parentNode.getBoundingClientRect(); gc.style.setProperty("--float", ((gr.top + gr.height / 2 - vh / 2) * -.12).toFixed(1) + "px"); }
   }
 
   var then = performance.now();
