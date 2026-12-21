@@ -183,32 +183,32 @@ html[dir="rtl"] .st-card:hover .st-card__go { transform: rotate(45deg); }
 body[data-page="home"] .section-head h2 { font-family: var(--font-display); font-weight: 800; font-size: clamp(34px, 4.2vw, 64px); line-height: .98; letter-spacing: -.04em; color: var(--st-ink); }
 html[dir="rtl"] body[data-page="home"] .section-head h2 { letter-spacing: 0; }
 
-/* ---------- one collection: a banner beside a sliding two-row grid ---------- */
-.cfeat { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(16px, 2vw, 28px); align-items: stretch; }
-.cfeat__banner { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; min-height: 100%; padding: clamp(28px, 3vw, 44px); border-radius: 32px; background: var(--st-pink); color: #FFF5EA; overflow: hidden; }
-.cfeat__copy { position: relative; z-index: 2; }
-.cfeat__banner .eyebrow { color: #FFD9A0; }
-.cfeat__banner h2 { margin: 6px 0 0; font-family: var(--font-display); font-weight: 800; font-size: clamp(36px, 3.6vw, 58px); line-height: .96; letter-spacing: -.04em; color: #FFF5EA; }
-html[dir="rtl"] .cfeat__banner h2 { letter-spacing: 0; }
-.cfeat__banner p { margin: 16px 0 0; max-width: 30ch; font-size: 16px; line-height: 1.55; opacity: .88; }
-/* the grid with its arrows underneath, at the end of the row */
-.cfeat__side { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
-.cfeat__nav { display: flex; justify-content: flex-end; gap: 10px; }
+/* ---------- one collection: title and arrows above; a picture banner beside a sliding two-row grid ---------- */
+.cfeat__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: clamp(20px, 2.4vw, 32px); }
+.cfeat__copy .eyebrow { color: var(--st-pink); }
+.cfeat__copy h2 { margin: 4px 0 0; font-family: var(--font-display); font-weight: 800; font-size: clamp(32px, 3.4vw, 52px); line-height: 1; letter-spacing: -.04em; color: var(--st-ink); }
+html[dir="rtl"] .cfeat__copy h2 { letter-spacing: 0; }
+.cfeat__copy p { margin: 10px 0 0; max-width: 48ch; font-size: 16px; line-height: 1.55; color: var(--ink-2, #5b3a60); }
+.cfeat__nav { display: flex; flex: none; gap: 10px; }
 .cfeat__nav button { width: 48px; height: 48px; border-radius: 50%; border: 0; display: grid; place-items: center; background: var(--st-ink); color: #FFF5EA; cursor: pointer; transition: transform .2s, background .2s, opacity .2s; }
 .cfeat__nav button:hover { transform: translateY(-2px); background: var(--st-pink); }
 html[dir="rtl"] .cfeat__nav svg { transform: scaleX(-1); }
-.cfeat__art { position: relative; height: clamp(240px, 22vw, 340px); margin: 0 -6% -10%; }
-.cfeat__art img { position: absolute; bottom: 0; width: 54%; aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 22px 20px rgba(43, 22, 51, .3)); }
-.cfeat__art img:nth-child(1) { inset-inline-start: 0; transform: rotate(-8deg); z-index: 1; }
-.cfeat__art img:nth-child(2) { inset-inline-start: 23%; bottom: 8%; width: 60%; z-index: 2; }
-.cfeat__art img:nth-child(3) { inset-inline-end: 0; transform: rotate(8deg); z-index: 1; }
+.cfeat { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(16px, 2vw, 28px); align-items: stretch; }
+/* the banner is a picture only: the jars stand in the middle of the pink panel */
+.cfeat__banner { position: relative; display: grid; place-items: center; min-height: 100%; border-radius: 32px; background: var(--st-pink); overflow: hidden; }
+.cfeat__art { position: relative; width: 100%; height: clamp(260px, 26vw, 400px); }
+.cfeat__art img { position: absolute; bottom: 8%; width: 50%; aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 22px 20px rgba(43, 22, 51, .3)); }
+.cfeat__art img:nth-child(1) { inset-inline-start: 2%; transform: rotate(-8deg); z-index: 1; }
+.cfeat__art img:nth-child(2) { inset-inline-start: 22%; bottom: 14%; width: 56%; z-index: 2; }
+.cfeat__art img:nth-child(3) { inset-inline-end: 2%; transform: rotate(8deg); z-index: 1; }
 /* the grid: two rows, three cards in view, slides sideways */
 .cfeat__rail.rail { display: grid !important; grid-auto-flow: column; grid-template-rows: repeat(2, auto); grid-auto-columns: calc((100% - 2 * clamp(12px, 1.4vw, 20px)) / 3); gap: clamp(12px, 1.4vw, 20px); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 0; margin: 0; }
 .cfeat__rail.rail::-webkit-scrollbar { display: none; }
 .cfeat__rail > * { scroll-snap-align: start; min-width: 0; width: auto !important; }
 @media (max-width: 960px) {
   .cfeat { grid-template-columns: 1fr; }
-  .cfeat__art { height: 200px; }
+  .cfeat__banner { min-height: 0; }
+  .cfeat__art { height: 240px; max-width: 420px; }
   .cfeat__rail.rail { grid-auto-columns: calc((100% - 12px) / 2); }
 }
 @media (max-width: 560px) {

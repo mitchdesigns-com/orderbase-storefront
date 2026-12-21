@@ -158,12 +158,12 @@
       var frail = "rail-col-" + fc.id;
       var cuts = fids.map(function (id) { return window.OB && OB.cutoutOf ? OB.cutoutOf(byId[id]) : ""; }).filter(Boolean).slice(0, 3);
       feature.setAttribute("data-collection", fc.slug || fc.id);
-      feature.innerHTML = '<div class="container cfeat"><div class="cfeat__banner"><div class="cfeat__copy"><span class="eyebrow">Collection</span><h2>' + esc(fc.name) + "</h2>" +
-        (fc.description ? "<p>" + esc(fc.description) + "</p>" : "") +
-        '</div>' +
-        '<div class="cfeat__art" aria-hidden="true">' + cuts.map(function (src, i) { return '<img src="' + esc(src) + '" alt="" loading="lazy" style="--k:' + i + '">'; }).join("") + "</div></div>" +
-        '<div class="cfeat__side"><div class="rail cfeat__rail" id="' + frail + '" data-shelf="' + esc(fids.join(",")) + ',"' + ' data-limit="' + fids.length + '"></div>' +
-        '<div class="cfeat__nav"><button type="button" data-rail-prev="#' + frail + '" aria-label="Previous"><span data-i="left" class="i-18"></span></button><button type="button" data-rail-next="#' + frail + '" aria-label="Next"><span data-i="right" class="i-18"></span></button></div></div></div>';
+      var nav = '<div class="cfeat__nav"><button type="button" data-rail-prev="#' + frail + '" aria-label="Previous"><span data-i="left" class="i-18"></span></button><button type="button" data-rail-next="#' + frail + '" aria-label="Next"><span data-i="right" class="i-18"></span></button></div>';
+      // the title and arrows in one row above; the picture banner on the left and the grid on the right below
+      feature.innerHTML = '<div class="container"><div class="cfeat__head"><div class="cfeat__copy"><span class="eyebrow">Collection</span><h2>' + esc(fc.name) + "</h2>" +
+        (fc.description ? "<p>" + esc(fc.description) + "</p>" : "") + "</div>" + nav + "</div>" +
+        '<div class="cfeat"><div class="cfeat__banner"><div class="cfeat__art" aria-hidden="true">' + cuts.map(function (src, i) { return '<img src="' + esc(src) + '" alt="" loading="lazy" style="--k:' + i + '">'; }).join("") + "</div></div>" +
+        '<div class="rail cfeat__rail" id="' + frail + '" data-shelf="' + esc(fids.join(",")) + ',"' + ' data-limit="' + fids.length + '"></div></div></div>';
       return;
     }
     D.COLLECTIONS.forEach(function (c) {
