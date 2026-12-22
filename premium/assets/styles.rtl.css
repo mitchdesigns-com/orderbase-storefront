@@ -5161,3 +5161,10 @@ html body .highlights__grid .highlight small { white-space: normal; }
 
 /* Product page: Recently viewed follows You may also like at one section gap */
 .section.pdp-viewed { padding-top: 0; }
+
+/* Checkout: the wallet card gets a light hairline, so its edges line up with the cards beside it */
+html body .summary .toggle-card.wallet-use { background: #fff; border: 1px solid var(--line); padding: 12px 14px; }
+html body .summary .toggle-card.wallet-use.is-on { border-color: var(--heading); }
+
+/* Sticky cart button: rounded corners, not a circle */
+html body .cart-dock, html body .cart-dock.is-shown { border-radius: 16px !important; }

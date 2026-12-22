@@ -5725,3 +5725,22 @@ html body .pcard.pcard.pcard .pcard__badge.pcard__badge.callout.callout.callout.
 html body .pcard.pcard.pcard .pcard__badge.pcard__badge.callout.callout.callout.callout--giftready { background: #FDEBF1 !important; color: #A3234F !important; }
 html body .pcard.pcard.pcard .pcard__badge.pcard__badge.callout.callout.callout.callout--limited { background: #EEEEF2 !important; color: var(--ink) !important; }
 html body .pcard.pcard.pcard:hover .pcard__badge.pcard__badge.callout.callout.callout { transform: none !important; }
+
+/* Thank-you (Standard): a plain order card, no printer or printing effect */
+.receipt-wrap .printer { display: none; }
+html body .receipt-feed, html body .receipt-feed.is-printing { margin: 0; padding: 0; filter: none; overflow: visible; }
+html body .receipt-feed *, html body .receipt-feed { animation: none !important; }
+html body .receipt-feed .receipt { transform: none !important; clip-path: none !important; background: var(--paper, #fff); border: 1px solid var(--line); border-radius: 18px; padding: 24px; box-shadow: none; }
+html body .receipt::after, html body .receipt::before { content: none !important; }
+html body .receipt__head { font-family: inherit; font-size: 13px; letter-spacing: 0; text-transform: none; }
+html body .receipt .totals, html body .receipt .totals .grand { border-top-style: solid; border-top-width: 1px; }
+html body .receipt__foot { display: none; }
+
+/* Checkout: the wallet card gets a light hairline, so its edges line up with the cards beside it */
+html body .summary .toggle-card.wallet-use { background: #fff; border: 1px solid var(--line); padding: 12px 14px; }
+html body .summary .toggle-card.wallet-use.is-on { border-color: var(--heading); }
+
+/* Sticky cart button: rounded corners, not a circle */
+html body .cart-dock, html body .cart-dock.is-shown { border-radius: 16px !important; }
+html body .receipt__info small, html body .receipt__info > div > :first-child { font-family: inherit; text-transform: none; letter-spacing: 0; font-size: 13px; color: var(--muted); margin: 0; }
+html body .ty__grid.receipt__info { border-bottom: 1px solid var(--line); }

@@ -2907,7 +2907,7 @@ TortaLive.ready(function () {
       // One way to pay (checkout-orders.md): the wallet or a gift card only when it is the method chosen
       var pay = selected("payment");
       if (pay === "gift-card" && state.cards.length) b.giftCardCodes = state.cards.slice();
-      if (state.useWallet && LIVE.signedIn()) b.wallet = true;
+      if (state.useWallet && LIVE.signedIn() && !(LIVE.isPreview && LIVE.isPreview())) b.wallet = true;
       if (giftPriced()) b.gift = { wrap: state.giftWrap, cardId: state.giftCard };
       return b;
     }
@@ -2915,19 +2915,33 @@ TortaLive.ready(function () {
       if (selected("shiptype") === "pickup") return state.branchId ? { type: "pickup", branchId: state.branchId } : null;
       return delivLoc ? { type: "delivery", lat: delivLoc.lat, lng: delivLoc.lng } : null;
     }
+    // PREVIEW ONLY: a sample price for a preview shopper, so nothing it does is checked against the
+    // dashboard (stock, zones, branches) and the purchase always goes through
+    function previewOn() { return !!(LIVE.isPreview && LIVE.isPreview()); }
+    function localQuote() {
+      var sub = cartSubtotal(), fee = selected("shiptype") === "pickup" || !delivLoc ? 0 : sub >= 1500 ? 0 : 60, total = sub + fee;
+      var use = state.useWallet ? Math.min(Store.wallet(), total) : 0;
+      return { subtotal: sub, shippingFee: fee, shippingSaved: fee ? 0 : 60, discount: 0, total: total, wallet: use, due: total - use, points: cartPoints(), giftCards: [], lines: [], gifts: [], preview: true };
+    }
     function requestQuote(then) {
       clearTimeout(quoteTimer);
       quoteTimer = setTimeout(function () {
         var d = deliveryOf(), seq = ++quoteSeq, bk = basket(false);
-        if (!d || (!bk.lines.length && !bk.bundles && !bk.cakes && !bk.builds)) { quote = null; paintSummary(); if (then) then(null); return; }
+        var empty = !bk.lines.length && !bk.bundles && !bk.cakes && !bk.builds;
+        if (previewOn() && !empty && !d) { quote = localQuote(); state.quoteError = null; paintSummary(); if (then) then(quote); return; }
+        if (!d || empty) { quote = null; paintSummary(); if (then) then(null); return; }
         var body = Object.assign({ channel: "web", delivery: d }, bk);
         if (state.promo) body.couponCode = state.promo;
         $("[data-summary-total]").classList.add("is-busy");
         LIVE.api("POST", "checkout/quote", body).then(function (r) {
           if (seq !== quoteSeq) return;
-          quote = r.data; state.quoteError = null; cakeTimes(madeToOrder(quote)); paintSummary(); if (then) then(quote);
+          quote = r.data; state.quoteError = null;
+          // A preview shopper has no account on the server: its sample wallet comes off the total here
+          if (LIVE.isPreview && LIVE.isPreview()) { var base = quote.due != null ? quote.due : quote.total, use = state.useWallet ? Math.min(Store.wallet(), base) : 0; quote.wallet = use; quote.due = base - use; }
+          cakeTimes(madeToOrder(quote)); paintSummary(); if (then) then(quote);
         }, function (e) {
           if (seq !== quoteSeq) return;
+          if (previewOn()) { quote = localQuote(); state.quoteError = null; paintSummary(); if (then) then(quote); return; }
           if (state.useWallet && !then) { state.useWallet = false; var wt = $("[data-wallet-toggle]"); if (wt) wt.checked = false; toast(e.message, "error"); requestQuote(); return; }
           quote = null; state.quoteError = whyOf(e.message); paintSummary(); if (then) then(null, e);
         });
@@ -2939,7 +2953,7 @@ TortaLive.ready(function () {
     var stockFor = null;
     function checkStock() {
       var d = deliveryOf(), key = d ? JSON.stringify(d) : null;
-      if (!d || key === stockFor) return;
+      if (!d || key === stockFor || previewOn()) return;
       stockFor = key;
       TortaSlots.check(d.type === "pickup" ? { branchId: d.branchId } : d).then(renderLines, renderLines);
     }
@@ -3645,7 +3659,30 @@ TortaLive.ready(function () {
     return (g && g.wrap ? "<div><span>Gift wrap</span><span>" + money(g.wrapFee) + "</span></div>" : "") +
       (g && g.card ? "<div><span>Greeting card</span><span>" + money(g.card.price) + "</span></div>" : "");
   }
+  // PREVIEW ONLY: a preview shopper (no account on the server) completes the purchase in this
+  // browser session: the order shows in My orders, the wallet pays what it covered, points are added
+  function placePreviewOrder(o) {
+    var t = o.totals, n = String(10500 + Math.floor(Math.random() * 450));
+    var placed = {
+      id: n, apiId: n, date: today(), status: "Placed", step: 0, cancelled: false, placedAt: Date.now(), pointsEarned: earnOn(t.total) || 0,
+      items: (o.lines || []).map(function (l) {
+        var pr = byId(l.id) || {}, unit = pr.price || 0;
+        return [l.id, l.qty, l.v || "", { name: pr.name || "", image: pr.img || "", unitPrice: unit, total: unit * l.qty, build: null, x: (l.x || []).map(function (e) { return e && (e.n || e.name) || String(e); }) }];
+      }),
+      payment: t.walletUsed && !t.due ? "Wallet" : (o.method === "card" && o.cardLast4 ? "Card •••• " + o.cardLast4 + " · paid" : PAY_LABELS[o.method] || o.method),
+      ship: o.ship, when: o.when,
+      totals: { sub: t.sub, delivery: t.delivery, discount: t.discount, walletUsed: t.walletUsed || 0, gift: null, total: t.total, points: t.points || 0, giftCards: t.giftCards || [], gifts: t.gifts || [], due: t.due != null ? t.due : t.total }
+    };
+    placed.lines = o.lines; placed.bundles = o.bundles || []; placed.cakes = o.cakes || []; placed.builds = o.builds || []; placed.giftcards = o.giftcards || []; placed.email = o.email;
+    return LIVE.previewOrder(JSON.parse(JSON.stringify(placed))).then(function () {
+      Store.setLastOrder(placed);
+      Store.setPendingOrder(null);
+      persist("cart", []); persist("bundles", []); persist("cakes", []); persist("builds", []); persist("giftcards", []);
+      setTimeout(function () { location.href = "thank-you.html"; }, 500);
+    });
+  }
   function placeOrder(o) {
+    if (LIVE.isPreview && LIVE.isPreview()) return placePreviewOrder(o);
     return LIVE.api("POST", "checkout/orders", o.body).then(function (r) {
       var placed = LIVE.orderView(r.data);
       placed.lines = o.lines; placed.bundles = o.bundles || []; placed.cakes = o.cakes || []; placed.builds = o.builds || []; placed.giftcards = o.giftcards || []; placed.email = o.email; placed.when = o.when; placed.placedAt = Date.now();
@@ -3730,7 +3767,8 @@ TortaLive.ready(function () {
     var d = o && o.placedAt ? new Date(o.placedAt) : new Date();
     $$("[data-receipt-brand]").forEach(function (el) { el.textContent = CONFIG.brand; });
     $("[data-receipt-time]").textContent = d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) + " · " + d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
-    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) { feed.classList.add("is-printed"); return; }
+    // Standard shows the order as a plain card: no printing (Premium keeps the receipt feed)
+    feed.classList.add("is-printed"); return;
     $$(".receipt > *", feed).forEach(function (k, i) { k.style.setProperty("--ri", i); });
     var paper = $(".receipt", feed);
     paper.addEventListener("animationend", function (e) {

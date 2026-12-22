@@ -95,6 +95,14 @@
   // the shopper is kept on this browser only, by number, so the flow and My account can be shown.
   // A real sign-in (signIn) always replaces it.
   var PREVIEW = "ob-torta-preview-me", PEOPLE = "ob-torta-preview-people";
+  // PREVIEW ONLY: orders a preview shopper places are kept for this browser session, not sent anywhere
+  var PSESSION = "ob-torta-preview-session";
+  function previewSession() { try { return JSON.parse(sessionStorage.getItem(PSESSION)) || { orders: [] }; } catch (e) { return { orders: [] }; } }
+  function previewOrder(view) {
+    var ses = previewSession(); ses.orders.push(view);
+    try { sessionStorage.setItem(PSESSION, JSON.stringify(ses)); } catch (e) {}
+    return reloadAccount();
+  }
   function previewPhone() { try { return localStorage.getItem(PREVIEW); } catch (e) { return null; } }
   function people() { try { return JSON.parse(localStorage.getItem(PEOPLE)) || {}; } catch (e) { return {}; } }
   function previewSave(patch) {
@@ -525,7 +533,26 @@
       var ph = previewPhone();
       if (ph) {
         account.me = Object.assign({ phone: ph, name: "", lastName: "" }, people()[ph] || {});
-        account.addresses = []; account.favourites = []; account.wallet = { balance: 0 }; account.points = null; account.vouchers = []; account.orders = [];
+        account.addresses = []; account.favourites = []; account.vouchers = []; account.orders = [];
+        // PREVIEW SAMPLE: a preview shopper has a wallet balance and points by default, so the wallet
+        // switch at checkout, the points page and the tiers all show. A real account reads its own.
+        var LOY = (window.TortaData && window.TortaData.LOYALTY) || {}, tiers = LOY.tiers || [], ago = function (d) { return new Date(Date.now() - d * 864e5).toISOString(); };
+        account.wallet = { balance: 350, history: [
+          { type: "credit", reason: "Refund for a late delivery", amount: 150, date: ago(6) },
+          { type: "credit", reason: "Gift from Torta", amount: 200, date: ago(20) }
+        ] };
+        account.points = { model: LOY.model || "points_price", points: 4200, lifetimePoints: 4200, tier: tiers[0] || null, tiers: tiers, history: [
+          { type: "earn", reason: "Order #10482", points: 2650, date: ago(9) },
+          { type: "earn", reason: "Order #10377", points: 1550, date: ago(31) }
+        ] };
+        // What this shopper bought in this session (previewOrder): orders, wallet spent, points earned
+        var ses = previewSession();
+        ses.orders.forEach(function (o) {
+          var w = o.totals.walletUsed || 0, pts = o.pointsEarned || 0, when = new Date(o.placedAt || Date.now()).toISOString();
+          if (w) { account.wallet.balance = Math.max(0, account.wallet.balance - w); account.wallet.history.unshift({ type: "debit", reason: "Order #" + o.id, amount: -w, date: when }); }
+          if (pts) { account.points.points += pts; account.points.lifetimePoints += pts; account.points.history.unshift({ type: "earn", reason: "Order #" + o.id, points: pts, date: when }); }
+        });
+        account.orders = ses.orders.slice().reverse();
       }
       return Promise.resolve();
     }
@@ -766,7 +793,7 @@
     });
 
   window.TortaLive = {
-    ready: ready, api: api, categoryTabs: categoryTabs, account: account, signedIn: signedIn, signIn: signIn, signOut: signOut, previewSignIn: previewSignIn, previewSave: previewSave, isPreview: function () { return !token() && !!previewPhone(); },
+    ready: ready, api: api, categoryTabs: categoryTabs, account: account, signedIn: signedIn, signIn: signIn, signOut: signOut, previewSignIn: previewSignIn, previewSave: previewSave, previewOrder: previewOrder, isPreview: function () { return !token() && !!previewPhone(); },
     reloadAccount: reloadAccount, places: loadPlaces, placesFor: placesFor, placeLabels: placeLabels, placeKey: placeKey, orderView: orderView, feedCart: feedCart,
     newCartRef: newCartRef, cartRef: cartRef, converted: converted, lineOf: lineOf, sizeId: sizeId, attribute: attribute,
     addressFromApi: addressFromApi, addressToApi: addressToApi, storeId: storeId,
