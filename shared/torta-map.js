@@ -236,7 +236,7 @@
   function paintOk(street) {
     if (!picked) return;
     status("ok", "<b>We deliver here · " + esc(picked.district) + ", " + esc(picked.area) + "</b><small>" + esc(street) + "</small>" +
-      '<span class="tmap__fee">' + I.truck + (picked.fee != null ? "Delivery " + money(picked.fee) + " · " : "") + "within 1 hour</span>");
+      '<span class="tmap__fee">' + I.truck + (picked.fee != null ? "Delivery " + money(picked.fee) : "Delivery") + "</span>");
   }
 
   function open(o) {

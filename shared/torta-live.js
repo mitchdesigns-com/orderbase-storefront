@@ -318,7 +318,7 @@
     D.CATEGORIES = r.categories.data.map(function (c) {
       var d = CAT_DESIGN[c.slug] || {};
       return {
-        slug: c.slug, id: c.id, name: c.name, line: c.description || d.line || "", tone: d.tone || "", tint: d.tint || "", img: c.image || d.img || "",
+        slug: c.slug, id: c.id, name: c.name, line: c.description || d.line || "", image: c.image || "", desc: c.description || "", tone: d.tone || "", tint: d.tint || "", img: c.image || d.img || "",
         subs: (c.subcategories || []).map(function (s) { return s.name; }), n: c.productCount || 0,
         subList: (c.subcategories || []).map(function (s) { return { name: s.name, slug: s.slug, n: s.productCount || 0 }; })
       };
@@ -327,6 +327,16 @@
     D.BRANCHES = branchTree(r.branches.data);
     var live = banners(r.banners.data || []);
     if (live.length) D.BANNERS = live;
+    // Exactly what Marketing → Banners → Homepage holds (Standard draws only these): title, picture, link
+    D.HOME_BANNERS = (r.banners.data || []).map(function (spot) {
+      return { spot: spot.spot, layout: spot.layout, banners: (spot.banners || []).filter(function (b) { return b && b.image; }).map(function (b) {
+        return { id: b.id, title: b.title || "", image: b.image, mobileImage: b.mobileImage || b.image, link: linkOf(b.link), kind: b.link ? b.link.type : "" };
+      }) };
+    });
+    // Branches as the admin lists them (Branches & Delivery), for counts and the home page
+    D.BRANCH_LIST = (r.branches.data || []).map(function (b) {
+      return { id: b.id, name: b.name, addr: b.address || "", city: b.city || "", area: b.area || "", hours: hoursToday(b), isMain: !!b.isMain, pickup: !!b.pickup, delivery: !!b.delivery, map: b.mapLink || "" };
+    });
     D.FLASH = r.flash.data;
     // Without the admin's word the store shows no quotes of its own: the home page reads the
     // approved UGC reviews (testimonials), a product page its approved reviews

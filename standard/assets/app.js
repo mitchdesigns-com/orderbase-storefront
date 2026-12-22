@@ -1976,7 +1976,86 @@ TortaLive.ready(function () {
     }).join("");
     band.hidden = false;
   }
+  // Standard home: only what the admin holds. Hero slides are Marketing → Banners → Homepage
+  // "Top slider" (title, picture, link); the side tiles and the promo band are its "Offers grid".
+  // The highlights, About us and branches come from Store settings, Payments and Branches.
+  function liveHome() {
+    var D = window.TortaData || {}, spots = D.HOME_BANNERS || [];
+    var drop = function (el) { if (el && el.parentNode) el.parentNode.removeChild(el); };
+    var spot = function (k) { var x = spots.filter(function (s) { return s.spot === k; })[0]; return x ? x.banners : []; };
+    var H = spot("hero_slider"), P = spot("promo_grid");
+    var cta = function (b) { return b.kind === "product" ? "View product" : "Shop now"; };
+    var pic = function (b, lazy, cls) { return '<picture' + (cls ? ' class="' + cls + '"' : "") + '><source media="(max-width: 767px)" srcset="' + esc(b.mobileImage) + '"><img class="tb-photo" src="' + esc(b.image) + '" alt="' + esc(b.title) + '"' + (lazy ? ' loading="lazy"' : ' fetchpriority="high"') + "></picture>"; };
+    var go = function (b, cls) { return b.link ? '<a href="' + esc(b.link) + '" class="' + cls + '">' + cta(b) + ' <span data-i="arrow" class="i-18"></span></a>' : ""; };
+    var head = function (b, tag) { return b.title ? "<" + tag + ">" + esc(b.title) + "</" + tag + ">" : ""; };
+    var tile = function (b) { return '<a class="promo-tile tb-tile" href="' + esc(b.link || "shop.html") + '"><div class="promo-tile__body">' + head(b, "h3") + '<span class="link">' + cta(b) + "</span></div>" + pic(b, true, "promo-tile__pic") + "</a>"; };
+    var ovSlide = function (b, i) { return '<div class="ov-slide' + (i ? "" : " is-active") + '" data-slide><div class="ov-slide__body">' + head(b, "h2") + go(b, "btn btn--primary btn--lg") + "</div>" + pic(b, i) + "</div>"; };
+    $$("[data-hero-v]").forEach(function (sec) {
+      var v = sec.dataset.heroV;
+      if (!H.length) { drop(sec); return; }
+      if (v === "full") $(".hero__slides", sec).innerHTML = H.map(function (b, i) { return '<div class="hero__slide' + (i ? "" : " is-active") + '" role="group" aria-roledescription="slide" data-slide><div class="hero__bg">' + pic(b, i) + '</div><div class="container hero__content">' + head(b, "h2") + '<div class="row wrap">' + go(b, "btn btn--primary btn--lg") + "</div></div></div>"; }).join("");
+      if (v === "peek") $("[data-track]", sec).innerHTML = H.concat(P).map(function (b, i) { return '<div class="peek__slide' + (i ? "" : " is-active") + '" data-slide><div class="ov-slide__bg">' + pic(b, i) + '</div><div class="ov-slide__body">' + head(b, "h2") + go(b, "btn btn--primary btn--lg") + "</div></div>"; }).join("");
+      if (v === "stacked" || v === "split") {
+        var main = $("[data-slider]", sec);
+        $$("[data-slide]", main).forEach(drop);
+        main.insertAdjacentHTML("afterbegin", H.map(ovSlide).join(""));
+        var holder = v === "stacked" ? $(".hero-stacked__row", sec) : $(".hero-split__grid", sec);
+        $$(".promo-tile", holder).forEach(drop);
+        if (P.length) holder.insertAdjacentHTML("beforeend", P.slice(0, 2).map(tile).join(""));
+        else sec.classList.add("is-solo");
+      }
+      if (H.length < 2) $$("[data-prev], [data-next], [data-dots]", sec).forEach(function (x) { x.hidden = true; });
+    });
+    // The Offers grid under the categories (left out where the hero already shows it as side tiles)
+    var band = $(".promo-band"), heroV = $$("[data-hero-v]").filter(function (x) { return x.getClientRects().length; })[0];
+    if (band) {
+      if (!P.length || (heroV && /stacked|split/.test(heroV.dataset.heroV))) drop(band.closest("section"));
+      else band.innerHTML = P.map(function (b) { return '<a class="promo-tile promo-tile--light" href="' + esc(b.link || "shop.html") + '">' + pic(b, true, "promo-tile__pic") + '<div class="promo-tile__body">' + head(b, "h3") + '<span class="btn btn--primary btn--sm">' + cta(b) + "</span></div></a>"; }).join("");
+    }
+    // Highlights: delivery (Store settings), ways to pay (Payments), pickup (Branches); loyalty and
+    // gifting stay behind their own switches
+    var hl = $("[data-highlights]");
+    if (hl) {
+      var B = D.BRANCH_LIST || [], pickups = B.filter(function (b) { return b.pickup; }).length, pays = (D.PAYMENTS || []).map(function (m) { return m.name; });
+      var free = isFinite(CONFIG.freeShippingAt) && CONFIG.freeShippingAt > 0;
+      var items = [
+        CONFIG.deliveryFee != null ? ["truck", free ? "Free delivery over " + money(CONFIG.freeShippingAt) : "Delivery " + money(CONFIG.deliveryFee), free ? money(CONFIG.deliveryFee) + " below that" : ""] : null,
+        pickups ? ["pin", "Pickup from " + pickups + " branches", "Order online, collect in store"] : null,
+        pays.length ? ["shield", "Ways to pay", pays.join(" · ")] : null
+      ].filter(Boolean);
+      $$(".highlight:not([data-feat])", hl).forEach(drop);
+      hl.insertAdjacentHTML("afterbegin", items.map(function (h) { return '<div class="highlight"><span class="highlight__icon">' + icon(h[0], "i-24") + "</span><span><b>" + esc(h[1]) + "</b>" + (h[2] ? "<small>" + esc(h[2]) + "</small>" : "") + "</span></div>"; }).join(""));
+    }
+    // About us: the store's own line (Settings → General → footer "about"), with counts from the catalogue
+    var ab = $("[data-home-about]");
+    if (ab) {
+      var about = ((D.CONFIG || {}).footer || {}).about || "";
+      if (!about) drop(ab);
+      else {
+        $("[data-about-title]", ab).textContent = CONFIG.brand + (CONFIG.tagline ? " · " + CONFIG.tagline : "");
+        $("[data-about-text]", ab).textContent = about;
+        var nB = (D.BRANCH_LIST || []).length, nC = CATEGORIES.filter(function (c) { return PRODUCTS.some(function (p) { return p.cat === c.slug; }); }).length;
+        $("[data-about-stats]", ab).innerHTML = [[nB, nB === 1 ? "Branch" : "Branches"], [PRODUCTS.length, "Products"], [nC, "Categories"]].filter(function (x) { return x[0]; })
+          .map(function (x) { return "<div><dt>" + x[0] + "</dt><dd>" + x[1] + "</dd></div>"; }).join("");
+      }
+    }
+    // Our branches: the main one first, then the next two as the admin lists them
+    var hb = $("[data-home-branches]");
+    if (hb) {
+      var all = (D.BRANCH_LIST || []).slice().sort(function (a, b) { return b.isMain - a.isMain; });
+      if (!all.length) drop(hb);
+      else {
+        $("[data-home-branch-list]", hb).innerHTML = all.slice(0, 3).map(function (b) {
+          var place = [b.area, b.city].filter(function (x, i, a) { return x && a.indexOf(x) === i; }).join(" · ");
+          return '<article class="home-branch"><span class="home-branch__ico">' + icon("pin", "i-20") + '</span><div class="home-branch__body"><b>' + esc(b.name) + "</b>" +
+            '<span class="home-branch__city">' + esc(place) + "</span><p>" + esc(b.addr) + (b.hours ? "<br>" + esc(/Closed/.test(b.hours) ? b.hours : "Today " + b.hours) : "") + "</p></div></article>";
+        }).join("");
+        $("[data-home-branch-all]", hb).textContent = "View all " + all.length + " branches";
+      }
+    }
+  }
   Pages.home = function () {
+    liveHome();
     buildBand();
     // Flash sale band (dashboard "flashSale"): its category, percent and products
     var fb = $("[data-home-flash]"), fl = flashInfo();
@@ -4454,40 +4533,28 @@ TortaLive.ready(function () {
         else new IntersectionObserver(function (es, io) { es.forEach(function (e) { if (e.isIntersecting) { band.classList.add("is-in"); io.disconnect(); } }); }, { threshold: .35 }).observe(band);
       }
     }
-    // Contact form: the subject chips show the field that topic needs (order number / company name)
+    // Contact form (forms/contact): name, email, mobile and the message, nothing the API does not take
     var cForm = $("[data-contact-form]");
     if (cForm) {
-      var syncTopic = function () {
-        var t = (cForm.querySelector('[name="topic"]:checked') || {}).value || "general";
-        $$("[data-topic-field]", cForm).forEach(function (fld) {
-          var on = fld.dataset.topicField === t;
-          fld.hidden = !on;
-          $$("input, textarea", fld).forEach(function (i) { i.disabled = !on; });
-        });
-        $$("[data-topics] .chip", cForm).forEach(function (c) { c.classList.toggle("is-active", c.querySelector("input").checked); });
-      };
-      cForm.addEventListener("change", function (e) { if (e.target.name === "topic") syncTopic(); });
-      cForm.addEventListener("reset", function () { setTimeout(syncTopic, 0); });
-      syncTopic();
       cForm.removeAttribute("data-demo-form");
       cForm.addEventListener("submit", function (e) {
         e.preventDefault();
         if (!cForm.checkValidity()) { cForm.reportValidity(); return; }
         var el = cForm.elements, v = function (n) { return el[n] && !el[n].disabled ? String(el[n].value || "").trim() : ""; };
-        var topic = (cForm.querySelector('[name="topic"]:checked') || {}).value || "general";
-        var extra = v("order-number") ? "Order: " + v("order-number") + "\n" : v("company") ? "Company: " + v("company") + "\n" : "";
         var btn = $("button[type=submit], button:not([type])", cForm); if (btn) btn.disabled = true;
-        LIVE.api("POST", "forms/contact", { name: [v("first-name"), v("last-name")].filter(Boolean).join(" "), email: v("email"), phone: v("phone") || undefined, message: "[" + topic + "] " + extra + v("message"), lang: document.documentElement.lang === "ar" ? "ar" : "en" })
+        LIVE.api("POST", "forms/contact", { name: v("name"), email: v("email"), phone: v("phone") || undefined, message: v("message"), lang: document.documentElement.lang === "ar" ? "ar" : "en" })
           .then(function () { if (btn) btn.disabled = false; cForm.reset(); toast("Message sent — we’ll be in touch soon"); }, function (err) { if (btn) btn.disabled = false; toast(err.message, "error"); });
       });
     }
-    // Contact page: "Visit us" shows the first own branch from the store list
+    // Contact page: the phone and email of Settings → General, the main branch and the branch count of Branches
     var cAddr = $("[data-contact-address]");
     if (cAddr) {
-      outer: for (var cc in STORE_TREE) for (var ca in STORE_TREE[cc]) for (var ci = 0; ci < STORE_TREE[cc][ca].length; ci++) {
-        var cs = STORE_TREE[cc][ca][ci];
-        if (cs.type !== "retailer") { cAddr.textContent = cs.addr + ", " + ca + ", " + cc; break outer; }
-      }
+      var TD = window.TortaData || {}, BL = (TD.BRANCH_LIST || []).slice().sort(function (x, y) { return y.isMain - x.isMain; });
+      var cPh = $("[data-contact-phone]"), cEm = $("[data-contact-email]"), cSay = $("[data-contact-branches]");
+      if (cPh) { if (CONFIG.phone) { cPh.href = "tel:" + CONFIG.phone.replace(/[^+\d]/g, ""); $("b", cPh).textContent = CONFIG.phone; } else cPh.hidden = true; }
+      if (cEm) { if (CONFIG.email) { cEm.href = "mailto:" + CONFIG.email; $("b", cEm).textContent = CONFIG.email; } else cEm.hidden = true; }
+      if (BL.length) cAddr.textContent = [BL[0].addr, BL[0].city].filter(Boolean).join(", "); else cAddr.closest("a").hidden = true;
+      if (cSay) cSay.textContent = BL.length ? (BL.length === 1 ? "Visit our branch, or order online." : "Visit one of our " + BL.length + " branches, or order online.") : "";
     }
     renderOverlays();
     hydratePlaceholders();

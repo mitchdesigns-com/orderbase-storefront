@@ -789,7 +789,7 @@ window.TortaAR = {
 "Verifying with 3-D Secure…": "جارٍ التحقق عبر 3-D Secure…",
 "View": "عرض",
 "View all": "عرض الكل",
-"View all 5 branches": "عرض كل الفروع الخمسة",
+"View all 5 branches": "عرض كل الفروع (5)",
 "View cart": "عرض السلة",
 "Visa, Mastercard and Meeza cards online": "بطاقات Visa وMastercard وميزة أونلاين",
 "Visit a branch": "زُر أحد فروعنا",
@@ -1268,3 +1268,11 @@ Object.assign(window.TortaAR, {
 Object.assign(window.TortaAR, { "or": "أو", ", ": "، " });
 Object.assign(window.TortaAR, { "Personalise it": "خصّصها على ذوقك", "Message": "رسالة", "1 added": "أُضيف 1", "2 added": "أُضيف 2", "3 added": "أُضيف 3" });
 Object.assign(window.TortaAR, { "Done": "تم" });
+Object.assign(window.TortaAR, {
+  "Free delivery over EGP 1,500": "توصيل مجاني للطلبات فوق 1,500 ج.م", "EGP 60 below that": "60 ج.م للطلبات الأقل",
+  "Delivery EGP 60": "التوصيل 60 ج.م", "Pickup from 23 branches": "استلام من 23 فرع", "Order online, collect in store": "اطلب أونلاين واستلم من الفرع",
+  "Ways to pay": "طرق الدفع", "Products": "المنتجات", "Categories": "الأقسام", "Branch": "فرع", "View product": "عرض المنتج",
+  "Visit one of our 23 branches, or order online.": "زورنا في أي فرع من فروعنا الـ 23، أو اطلب أونلاين.", "Visit our branch, or order online.": "زورنا في الفرع، أو اطلب أونلاين.",
+  "Today 10:00 – 15:00, 16:00 – 22:00": "اليوم 10:00 – 15:00، 16:00 – 22:00", "Today 08:00 – 00:00": "اليوم 08:00 – 00:00", "Closed today": "مغلق اليوم"
+});
+Object.assign(window.TortaAR, { "Delivery": "التوصيل", "free over": "مجاني فوق" });

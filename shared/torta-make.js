@@ -171,6 +171,9 @@
   function cake(box) {
     var OB = window.OB, LIVE = window.TortaLive, money = OB.money, icon = OB.icon;
     var O = null, d = { themeIds: [] }, priced = null, priceErr = null, seq = 0, timer = null, qty = 1, wz = null;
+    // An empty lede takes the line the hub card gives (shapes and lowest price, from the API)
+    var lede0 = $("[data-page-lede]"), ct = (OB.makeTypes ? OB.makeTypes() : []).filter(function (t) { return t.key === "cake"; })[0];
+    if (lede0 && !lede0.textContent.trim() && ct) lede0.textContent = ct.intro || "";
     // The API's refusals (custom-cake.md §5), said plainly
     var WHY = {
       Custom_cake_option_unavailable: "One of your picks is no longer available. Choose again.",

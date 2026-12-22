@@ -72,8 +72,9 @@ TortaLive.ready(function () {
   hero.concat(promo).forEach(function (b) { if (b && typeof b === "object" && (b.link || b.alt)) info.push({ src: src(b), link: b.link || "", alt: b.alt || "", art: !!b.art }); });
   var banners = srcs(hero), promos = srcs(promo), brandImages = srcs(D.BRAND_IMAGES);
   if (!brandImages.length) brandImages = promos.length ? promos : banners;
+  // Standard: the category's own picture from the admin, else its first product's photo
   function catImg(c) {
-    var own = src(c.img || c.image);
+    var own = src(c.image);
     if (own) return own;
     for (var i = 0; i < products.length; i++) if (products[i].cat === c.slug && products[i].img) return products[i].img;
     return "";
@@ -106,7 +107,7 @@ TortaLive.ready(function () {
       askLocation: true
     },
     categories: D.CATEGORIES.map(function (c) {
-      return { slug: c.slug, name: c.name, line: c.line, subs: c.subs.slice(), subList: (c.subList || []).slice(), n: c.n || 0, menu: c.subs.length > 1, icon: ICONS[c.slug] || "tag", img: catImg(c) };
+      return { slug: c.slug, name: c.name, line: c.desc, subs: c.subs.slice(), subList: (c.subList || []).slice(), n: c.n || 0, menu: c.subs.length > 1, icon: ICONS[c.slug] || "tag", img: catImg(c) };
     }),
     products: products,
     promoCodes: D.PROMO_CODES,

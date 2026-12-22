@@ -5270,3 +5270,17 @@ html[dir="rtl"] .navdrop--make .navdrop__list a:hover .i { transform: scaleX(-1)
 .pdp-chip:has(input:focus-visible) { outline: 2px solid var(--brand); outline-offset: 2px; }
 .pdp-chip:has(input:disabled) { opacity: .45; cursor: not-allowed; }
 @media (prefers-reduced-motion: reduce) { .pdp-more, .pdp-chip { transition: none; } }
+
+/* Home, drawn from the admin: About us has no picture of its own, so the line sits beside the counts;
+   banner pictures fill their tile */
+.home-about--text .home-about__inner { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+.home-about--text .home-about__copy .btn { margin-top: 22px; }
+.home-about--text .home-about__stats { margin: 0; justify-content: space-around; padding: 26px 0; }
+.home-about--text .home-about__stats dt { font-size: 34px; }
+@media (max-width: 767px) { .home-about--text .home-about__inner { grid-template-columns: 1fr; gap: 28px; } }
+.promo-tile__pic { position: absolute; inset: 0; z-index: 0; }
+.promo-tile__pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.promo-tile:hover .promo-tile__pic img { transform: scale(1.04); }
+.hero-v.is-solo .hero-stacked__row { display: none; }
+.hero-split.is-solo .hero-split__grid { grid-template-columns: 1fr; }
+[data-page-lede]:empty { display: none; }
