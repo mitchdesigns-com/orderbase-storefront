@@ -629,3 +629,28 @@ html[dir="rtl"] .navmega .i { transform: scaleX(-1); }
   .tp-add__total { padding: 0 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .pdp .pdp__buy .btn--primary.tp-add { transition: none; } }
+
+
+/* About this treat: the dessert stays put on the left while its story, layers, allergens and
+   nutrition scroll past on the right */
+.tp-pd { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; }
+.tp-pd__media { position: sticky; top: calc(var(--header-stack, 120px) + 24px); }
+.tp-pd__media .tp-pd__visual { aspect-ratio: 1; min-height: 0; border-radius: 32px; background: radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--tone, #FF4F81) 22%, #fff) 0 38%, color-mix(in srgb, var(--tone, #FF4F81) 9%, #fff) 38.3%); }
+.tp-pd__media .tp-pd__visual img { width: 74%; max-height: none; }
+.tp-pd__media .tp-pd__visual.is-photo { overflow: hidden; }
+.tp-pd__media .tp-pd__visual.is-photo img { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; filter: none; }
+.tp-pd--noimg { grid-template-columns: minmax(0, 1fr); }
+.tp-pd--noimg .tp-pd__media { display: none; }
+.tp-pd__content { display: grid; gap: clamp(24px, 3vw, 36px); }
+.tp-pd__content .tp-pd__story { position: static; }
+.tp-pd__content .tp-pd__inside { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "layers alg" "nf nf" "kcal kcal"; }
+.tp-pd__content .tp-pd__inside--nolayers { grid-template-areas: "alg alg" "nf nf" "kcal kcal"; }
+.tp-pd__inside .tp-b-nf { grid-area: nf; max-width: none; padding: 22px 24px; border: 2px solid #2A1030; border-radius: 22px; }
+html[data-f-nutrition="off"] .tp-pd { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+@media (max-width: 900px) {
+  .tp-pd { grid-template-columns: minmax(0, 1fr); }
+  .tp-pd__media { position: static; }
+  .tp-pd__media .tp-pd__visual { aspect-ratio: 4 / 3; }
+  .tp-pd__content .tp-pd__inside, .tp-pd__content .tp-pd__inside--nolayers { grid-template-columns: minmax(0, 1fr); grid-template-areas: "layers" "alg" "nf" "kcal"; }
+  .tp-pd__content .tp-pd__inside--nolayers { grid-template-areas: "alg" "nf" "kcal"; }
+}

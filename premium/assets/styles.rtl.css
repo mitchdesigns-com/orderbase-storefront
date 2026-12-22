@@ -4795,3 +4795,25 @@ html[dir="rtl"] .navdrop--make .navdrop__list a:hover .i { transform: scaleX(-1)
 .wallet-use.is-on { border-color: var(--ink); background: var(--paper); }
 .optrow-group.is-covered { opacity: .5; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .promo--badge .promo__box { animation: none; } .promo-badge { transition: none; } }
+
+
+/* Nutrition Facts label: heavy rules, ink on white, the calories large */
+.nf { padding: 18px 20px 16px; border: 2px solid var(--ink); border-radius: 12px; background: var(--paper); color: var(--ink); font-size: 14.5px; }
+.nf__title { margin: 0 0 4px; font-family: var(--font-display, inherit); font-weight: 800; font-size: 30px; line-height: 1.05; letter-spacing: -.02em; padding-bottom: 6px; border-bottom: 1px solid var(--ink); }
+.nf__per { margin: 6px 0 2px; color: var(--ink); }
+.nf__row { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid var(--ink); }
+.nf__row b { font-weight: 800; }
+.nf__row span:first-child b { margin-inline-end: 2px; }
+.nf__row--sub { padding-inline-start: 18px; }
+.nf__row--sub span:first-child b { font-weight: 500; }
+.nf__row--size { border-top: 0; font-size: 17px; }
+.nf__row--dv { font-size: 12.5px; }
+.nf__rule { height: 4px; background: var(--ink); }
+.nf__rule--thick { height: 10px; }
+.nf__rule + .nf__row, .nf__rule + .nf__small { border-top: 0; }
+.nf__small { margin: 6px 0 0; font-size: 12.5px; font-weight: 800; }
+.nf__cal { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 4px; }
+.nf__cal b:first-child { font-family: var(--font-display, inherit); font-size: 26px; font-weight: 800; }
+.nf__cal b:last-child { font-family: var(--font-display, inherit); font-size: 42px; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+.nf__foot { margin: 8px 0 0; padding-top: 8px; border-top: 1px solid var(--ink); font-size: 11.5px; line-height: 1.5; color: var(--ink-2, var(--ink)); }
+.tn__grid .nf { grid-column: 1 / -1; max-width: 460px; }

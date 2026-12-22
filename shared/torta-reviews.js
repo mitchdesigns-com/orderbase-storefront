@@ -119,6 +119,50 @@
 
   /* ---------------- product: dietary flags and nutrition ---------------- */
   function figure(v, unit) { return v == null ? "" : (Math.round(v * 10) / 10).toLocaleString("en-US") + " " + unit; }
+  // A Nutrition Facts label drawn from the dashboard's nutrition panel (Food labels plugin): only the
+  // rows the admin typed. % Daily Value is worked out from the amount against the 2,000-calorie
+  // reference intakes, for the nutrients that have one.
+  var DV = [
+    [/saturat/i, 20, "g"], [/trans/i, 0, "g"], [/(^|-)fat|lipid/i, 78, "g"], [/cholest/i, 300, "mg"], [/sodium/i, 2300, "mg"],
+    [/fib(re|er)/i, 28, "g"], [/added-sugar|added sugar/i, 50, "g"], [/sugar/i, 0, "g"], [/carb/i, 275, "g"], [/protein/i, 50, "g"],
+    [/calcium/i, 1300, "mg"], [/iron/i, 18, "mg"], [/potassium/i, 4700, "mg"], [/vitamin-?d/i, 20, "mcg"]
+  ];
+  var SUB = /saturat|trans|fib(re|er)|sugar/i, MINERAL = /calcium|iron|potassium|vitamin/i;
+  function dvOf(r, v) {
+    var key = (r.slug || "") + " " + (r.name || "");
+    for (var i = 0; i < DV.length; i++) if (DV[i][0].test(key)) {
+      if (!DV[i][1]) return null;
+      var amt = v; if (r.unit === "g" && DV[i][2] === "mg") amt = v * 1000; else if (r.unit === "mg" && DV[i][2] === "g") amt = v / 1000; else if (r.unit !== DV[i][2]) return null;
+      return Math.round(amt / DV[i][1] * 100);
+    }
+    return null;
+  }
+  function factsLabel(n, p) {
+    var serv = n.rows.some(function (r) { return r.perServing != null; });
+    var val = function (r) { return serv ? r.perServing : r.per100; };
+    var energy = n.rows.filter(function (r) { return /energy.*kcal|^kcal|calor/i.test((r.slug || "") + " " + (r.name || "")) && val(r) != null; })[0];
+    var kcal = energy ? val(energy) : p.kcal;
+    var rows = n.rows.filter(function (r) { return !/energy|calor|kcal/i.test((r.slug || "") + " " + (r.name || "")) && val(r) != null; });
+    var main = rows.filter(function (r) { return !MINERAL.test(r.slug + " " + r.name); }), mins = rows.filter(function (r) { return MINERAL.test(r.slug + " " + r.name); });
+    var anyDv = rows.some(function (r) { return dvOf(r, val(r)) != null; });
+    var line = function (r) {
+      var dv = dvOf(r, val(r)), sub = SUB.test(r.slug + " " + r.name) && !MINERAL.test(r.slug + " " + r.name);
+      return '<div class="nf__row' + (sub ? " nf__row--sub" : "") + '"><span><b>' + esc(r.name) + "</b> " + esc(figure(val(r), r.unit)) + "</span><span>" + (dv != null ? "<b>" + dv + "%</b>" : "") + "</span></div>";
+    };
+    return '<div class="tn__block nf" aria-label="Nutrition facts"><h3 class="nf__title">Nutrition Facts</h3>' +
+      (n.servingsPerPack ? '<p class="nf__per">' + n.servingsPerPack + " servings per container</p>" : "") +
+      (n.servingSizeG ? '<div class="nf__row nf__row--size"><b>Serving size</b><b>' + n.servingSizeG + " g</b></div>" : "") +
+      '<div class="nf__rule nf__rule--thick"></div>' +
+      '<p class="nf__small">' + (serv ? "Amount per serving" : "Amount per 100 g") + "</p>" +
+      (kcal != null ? '<div class="nf__cal"><b>Calories</b><b>' + Math.round(kcal) + "</b></div>" : "") +
+      '<div class="nf__rule nf__rule--mid"></div>' +
+      (anyDv ? '<div class="nf__row nf__row--dv"><span></span><b>% Daily Value*</b></div>' : "") +
+      main.map(line).join("") +
+      (mins.length ? '<div class="nf__rule nf__rule--thick"></div>' + mins.map(line).join("") : "") +
+      (anyDv ? '<p class="nf__foot">* The % Daily Value tells you how much a nutrient in a serving contributes to a daily diet. 2,000 calories a day is used for general nutrition advice.</p>' : "") +
+      (n.complete ? '<p class="nf__foot">Checked against the pack</p>' : "") +
+      "</div>";
+  }
   function labels(box, p) {
     if (!box) return;
     var html = "";
@@ -127,19 +171,10 @@
         p.dietary.map(function (f) { return '<span class="tn__chip">' + icon("check", "i-16") + esc(f.name) + "</span>"; }).join("") + "</div></div>";
     }
     var n = p.nutrition;
-    if (n && n.rows.length) {
-      var has100 = n.rows.some(function (r) { return r.per100 != null; }), hasServ = n.rows.some(function (r) { return r.perServing != null; });
-      var serving = "Per serving" + (n.servingSizeG ? " (" + n.servingSizeG + " g)" : "");
-      // One phrase per text node, so torta-i18n.js can put each into Arabic
-      var head = [has100 ? "Per 100 g" : "", hasServ ? serving : ""].filter(Boolean).map(function (t) { return "<span>" + esc(t) + "</span>"; }).join(" · ");
-      html += '<div class="tn__block"><h3 class="tn__h">Nutrition</h3><div class="totals">' +
-        n.rows.map(function (r) {
-          var vals = [has100 ? figure(r.per100, r.unit) || "–" : "", hasServ ? figure(r.perServing, r.unit) || "–" : ""].filter(Boolean).join(" · ");
-          return "<div><span>" + esc(r.name) + "</span><span>" + esc(vals) + "</span></div>";
-        }).join("") +
-        '</div><p class="tn__note">' + head + (n.complete ? " · <span>Checked against the pack</span>" : "") + "</p></div>";
-    }
+    if (n && n.rows.length) html += factsLabel(n, p);
     if (html) box.insertAdjacentHTML("beforeend", html);
+    // the label carries the calories, so the separate Energy card goes
+    if (n && n.rows.length) { var kc = box.querySelector(".tn__kcal"); if (kc) kc.parentNode.removeChild(kc); }
   }
 
   /* ---------------- home: collections and testimonials ---------------- */
