@@ -2381,23 +2381,33 @@ TortaLive.ready(function () {
       return '<fieldset class="pdp-extras__group" data-xg="' + gi + '"><legend class="opt-label">' + esc(c.name || "Extras") + ' <small class="muted">· ' + rule + "</small></legend><div class=\"pdp-extras__chips\">" +
         g.extras.map(function (e) { return '<label class="pdp-chip"><input type="checkbox" data-extra="' + e.id + '"><span>' + esc(e.name) + '</span><small>+ ' + money(e.price) + "</small></label>"; }).join("") + "</div></fieldset>";
     }).join("") + "</div>";
-    var mustPick = XG.some(function (g) { return ((g.category || {}).minPicks || 0) > 0; });
-    if (more) html += '<details class="pdp-more" data-pdp-more' + (mustPick ? " open" : "") + '><summary><span class="pdp-more__ico">' + icon("sparkle", "i-18") + '</span><span class="pdp-more__txt"><b>Personalise it</b><small>' + esc(moreNames.map(function (x) { return window.TortaI18n ? window.TortaI18n.t(x) : x; }).join(" · ")) + '</small></span><span class="pdp-more__got" data-pdp-more-got hidden></span>' + icon("down", "i-18") + "</summary><div class=\"pdp-more__body\">" + more + "</div></details>";
+    // The row opens a popup (a bottom sheet on phones) with the message and the extras
+    if (more) html += '<button type="button" class="pdp-more" data-pdp-more aria-haspopup="dialog"><span class="pdp-more__ico">' + icon("sparkle", "i-18") + '</span><span class="pdp-more__txt"><b>Personalise it</b><small>' + esc(moreNames.map(function (x) { return window.TortaI18n ? window.TortaI18n.t(x) : x; }).join(" · ")) + '</small></span><span class="pdp-more__got" data-pdp-more-got hidden></span>' + icon("arrow", "i-18") + "</button>";
     opts.innerHTML = html;
-    // What has been added shows on the folded row
+    var xbox = opts;
+    if (more) {
+      var oldPop = $('[data-modal="personalise"]'); if (oldPop) oldPop.remove();
+      document.body.insertAdjacentHTML("beforeend", '<div class="modal modal--sheet pdp-pop" data-modal="personalise" role="dialog" aria-modal="true" aria-labelledby="pdp-pop-title"><span class="sheet-handle" aria-hidden="true"></span>' +
+        '<div class="modal__head"><div><h3 id="pdp-pop-title">Personalise it</h3><p class="muted pdp-pop__sub">' + esc(p.name) + '</p></div><button type="button" class="icon-btn" data-close aria-label="Close">' + icon("close") + "</button></div>" +
+        '<div class="modal__body pdp-pop__body">' + more + '</div><div class="pdp-pop__foot"><button type="button" class="btn btn--primary btn--block" data-close>Done <span data-pdp-pop-total></span></button></div></div>');
+      xbox = $('[data-modal="personalise"]');
+      $("[data-pdp-more]", opts).addEventListener("click", function () { openOverlay("personalise"); });
+    }
+    // What has been added shows on the row
     function paintMore() {
       var got = $("[data-pdp-more-got]", opts); if (!got) return;
-      var xs = pickedExtras(), msg = $("[data-p-message]", opts), n = xs.length + (msg && msg.value.trim() ? 1 : 0), sum = extrasSum(xs);
+      var xs = pickedExtras(), msg = $("[data-p-message]", xbox), n = xs.length + (msg && msg.value.trim() ? 1 : 0), sum = extrasSum(xs);
       got.hidden = !n; got.textContent = n ? (sum ? "+ " + money(sum) : n + " added") : "";
+      var tot = $("[data-pdp-pop-total]", xbox); if (tot) tot.textContent = sum ? "· + " + money(sum) : "";
     }
-    opts.addEventListener("input", function (e) { if (e.target.matches("[data-p-message]")) paintMore(); });
+    xbox.addEventListener("input", function (e) { if (e.target.matches("[data-p-message]")) paintMore(); });
     function pickedExtras() {
       var out = [];
-      XG.forEach(function (g) { g.extras.forEach(function (e) { var b = $('[data-extra="' + e.id + '"]', opts); if (b && b.checked) out.push({ id: e.id, n: e.name, p: e.price }); }); });
+      XG.forEach(function (g) { g.extras.forEach(function (e) { var b = $('[data-extra="' + e.id + '"]', xbox); if (b && b.checked) out.push({ id: e.id, n: e.name, p: e.price }); }); });
       return out;
     }
     // The maximum stops more ticks; the minimum is checked when adding
-    opts.addEventListener("change", function (e) {
+    xbox.addEventListener("change", function (e) {
       var box = e.target.closest("[data-extra]"); if (!box) return;
       var fs = box.closest("[data-xg]"), mx = (XG[+fs.dataset.xg].category || {}).maxPicks || 0;
       var ticked = $$("[data-extra]:checked", fs).length;
@@ -2406,14 +2416,14 @@ TortaLive.ready(function () {
     });
     function extrasShort() {
       for (var gi = 0; gi < XG.length; gi++) {
-        var mn = (XG[gi].category || {}).minPicks || 0, fs = $('[data-xg="' + gi + '"]', opts);
-        if (mn && $$("[data-extra]:checked", fs).length < mn) { var mo = $("[data-pdp-more]", opts); if (mo) mo.open = true; return "Pick at least " + mn + " from " + ((XG[gi].category || {}).name || "the extras"); }
+        var mn = (XG[gi].category || {}).minPicks || 0, fs = $('[data-xg="' + gi + '"]', xbox);
+        if (mn && $$("[data-extra]:checked", fs).length < mn) { openOverlay("personalise"); return "Pick at least " + mn + " from " + ((XG[gi].category || {}).name || "the extras"); }
       }
       return "";
     }
     function variant() {
       var v = [sel.size, sel.color].filter(Boolean).join(" · ");
-      var m = $("[data-p-message]");
+      var m = $("[data-p-message]", xbox);
       var msg = m && window.TortaCtl && TortaCtl.feature("personalize") ? m.value.trim() : "";
       if (msg) v = (v ? v + " · " : "") + "Message: " + msg;
       return v;
