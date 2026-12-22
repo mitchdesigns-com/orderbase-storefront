@@ -661,6 +661,18 @@ TortaLive.ready(function () {
   document.addEventListener("click", function (e) { if (openDD && !openDD.contains(e.target)) closeDD(); });
   addEventListener("resize", closeDD);
 
+  /* Make Your Own: the admin's Build Your Own as it lists it, the Cake builder first, then each
+     builder in the admin's order. A type shows while it is on: the cake while it has shapes and
+     prices, a builder while it is offered and has a size. Its line and picture are its Settings'. */
+  function makeTypes() {
+    var D = window.TortaData || {}, out = [];
+    if (D.CAKE) out.push({ key: "cake", href: "build-cake.html", name: "Custom Cake", intro: "Pick the shape, the size, the flavour and the decoration, then add a message.",
+      image: D.CAKE.image || "", lead: D.CAKE.leadTimeHours || 0 });
+    (D.BUILDERS || []).forEach(function (b) {
+      out.push({ key: b.key, href: "builder.html?key=" + encodeURIComponent(b.key), name: b.name, intro: b.intro || "", image: b.image || "", lead: b.leadTimeHours || 0 });
+    });
+    return out;
+  }
   function renderHeader() {
     var mount = $("#site-header");
     if (!mount) return;
@@ -674,9 +686,10 @@ TortaLive.ready(function () {
     var tabs = catNav();
     // Make Your Own: a cake, or a box the shopper fills. It shows while there is something to make,
     // and takes one category's place in the row (that category stays under All products).
-    var TD = window.TortaData || {}, canCake = !!TD.CAKE, canBox = (TD.BUILDERS || []).length > 0, makeHere = /^(make|build-cake|builder)\.html/.test(here);
-    var makeTab = !(canCake || canBox) ? "" : '<div class="navdrop navdrop--make" data-navdrop><a href="make.html" class="navdrop__link navdrop__link--make' + (makeHere ? " is-active" : "") + '" aria-haspopup="true" aria-expanded="false"' + (makeHere ? ' aria-current="page"' : "") + ">" + icon("sparkle", "i-16") + "<span>Make Your Own</span>" + icon("down", "i-16") + "</a>" +
-      '<div class="navdrop__panel"><div class="navdrop__list">' + (canCake ? '<a href="build-cake.html">Make your own cake' + icon("arrow", "i-16") + "</a>" : "") + (canBox ? '<a href="builder.html">Make your own box' + icon("arrow", "i-16") + "</a>" : "") + "</div></div></div>";
+    var makeHere = /^(make|build-cake|builder)\.html/.test(here);
+    var makes = makeTypes();
+    var makeTab = !makes.length ? "" : '<div class="navdrop navdrop--make" data-navdrop><a href="make.html" class="navdrop__link navdrop__link--make' + (makeHere ? " is-active" : "") + '" aria-haspopup="true" aria-expanded="false"' + (makeHere ? ' aria-current="page"' : "") + ">" + icon("sparkle", "i-16") + "<span>Make Your Own</span>" + icon("down", "i-16") + "</a>" +
+      '<div class="navdrop__panel"><div class="navdrop__list">' + makes.map(function (t) { return '<a href="' + esc(t.href) + '">' + esc(t.name) + icon("arrow", "i-16") + "</a>"; }).join("") + "</div></div></div>";
     if (makeTab) tabs = tabs.filter(function (n) { return !/^(build-cake|builder)\.html/.test(n.href || ""); });
     var nav = tabs.map(function (n) {
       if (!n.href) return groupDrop(n, here);
@@ -923,7 +936,7 @@ TortaLive.ready(function () {
       "</div>" +
       '<button type="button" class="msheet__loc" data-open="location" data-mi style="--i:1">' + icon("truck", "i-20") + '<span class="msheet__loctext"><small>Deliver to</small><b><span data-loc-street>Street 9</span> <span data-loc-place>| New Cairo, Cairo</span></b></span>' + icon("right", "i-16") + "</button>" +
       '<nav class="msheet__nav" aria-label="Shop"><ul class="msheet__cats">' +
-      ((window.TortaData || {}).CAKE || ((window.TortaData || {}).BUILDERS || []).length ? '<li class="msheet__make" data-mi style="--i:2"><a href="make.html">' + icon("sparkle", "i-18") + "<span>Make Your Own</span>" + icon("arrow", "i-18") + "</a></li>" : "") +
+      (makeTypes().length ? '<li class="msheet__make" data-mi style="--i:2"><a href="make.html">' + icon("sparkle", "i-18") + "<span>Make Your Own</span>" + icon("arrow", "i-18") + "</a></li>" : "") +
       catNav().map(function (n, k) {
         if (!n.href) return '<li class="msheet__group" data-mi style="--i:' + (k + 2) + '"><span class="msheet__group-name">' + esc(n.label) + "</span><ul>" + n.children.map(function (c) { return '<li><a href="' + esc(c.href) + '">' + esc(c.label) + icon("arrow", "i-16") + "</a></li>"; }).join("") + "</ul></li>";
         return '<li data-mi style="--i:' + (k + 2) + '"><a href="' + esc(n.href) + '">' + esc(n.label) + icon("arrow", "i-18") + "</a></li>";
@@ -2439,6 +2452,7 @@ TortaLive.ready(function () {
   // (docs/api/builders.md). Both are one short step at a time, in shared/torta-make.js.
   Pages.cake = function () { window.TortaMake.cake($("[data-cake]")); };
   Pages.builder = function () { window.TortaMake.builder($("[data-builder]")); };
+  Pages.make = function () { window.TortaMake.hub($("[data-make]")); };
 
   // Bundles (Offers → Bundles, docs/api/bundles.md): the list, and one bundle with its picks.
   // A fixed set is its own items; a pick bundle needs exactly its number, each item within its limit.
@@ -4366,7 +4380,7 @@ TortaLive.ready(function () {
   })();
   // Claim pills scroll by -50%: repeat each row once so the loop is seamless
   $$("[data-claims]").forEach(function (r) { if (!r.dataset.looped) { r.dataset.looped = "1"; r.innerHTML += r.innerHTML; } });
-  window.OB = { CONFIG: CONFIG, PRODUCTS: PRODUCTS, Store: Store, money: money, toast: toast, icon: icon, openOverlay: openOverlay, closeOverlay: closeOverlay, cardHTML: cardHTML };
+  window.OB = { CONFIG: CONFIG, PRODUCTS: PRODUCTS, Store: Store, money: money, toast: toast, icon: icon, openOverlay: openOverlay, closeOverlay: closeOverlay, cardHTML: cardHTML, makeTypes: makeTypes };
   // For the shared modules drawn after this one (shared/torta-content.js)
   window.TortaUI = { toast: toast, hydrateIcons: hydrateIcons };
   function boot() {

@@ -1246,3 +1246,17 @@ Object.assign(window.TortaAR, {
   "Add 2 scoops more to see the price.": "أضف 2 بولة أخرى لترى السعر.", "Add 1 scoop more to see the price.": "أضف 1 بولة أخرى لترى السعر."
 });
 Object.assign(window.TortaAR, { "Build your boxes again to add them.": "اصنع علبك من جديد لإضافتها." });
+// Make Your Own, as the admin's Build Your Own lists it
+Object.assign(window.TortaAR, {
+  "Custom Cake": "تورتة على ذوقك", "Custom Cake — Torta Pâtisserie": "تورتة على ذوقك — Torta Pâtisserie",
+  "Design a cake, or fill a tray, a box, a platter or a cup, in a few short steps. We make it to order.": "صمّم تورتة، أو املأ صينية أو علبة أو طبقًا أو كوبًا، في خطوات قصيرة. ونحضّرها لك حسب الطلب.",
+  "Nothing to make right now": "لا يوجد ما يمكن صنعه الآن",
+  "Kinds": "الأنواع", "Flavours": "النكهات", "Ribbons": "الشرائط",
+  "Pick a shape": "اختر الشكل", "Pick a height": "اختر الارتفاع", "Add nuts": "أضف مكسرات", "Add fruits": "أضف فواكه",
+  "An extra: add some or leave them out.": "إضافة اختيارية: أضفها أو اتركها.",
+  "Pick a colour": "اختر اللون", "Pick a theme": "اختر الشخصية", "Pick the flavours": "اختر النكهات", "A flavour for every scoop.": "نكهة لكل بولة.",
+  "Order 24 hours ahead": "اطلب قبلها بـ 24 ساعة", "Order 2 days ahead": "اطلب قبلها بيومين",
+  "From EGP 1,200": "من 1,200 ج.م", "Serves 8 · From EGP 1,200": "تكفي 8 · من 1,200 ج.م",
+  "Step 1 of 11": "الخطوة 1 من 11"
+});
+Object.assign(window.TortaAR, { "Step by step: shape, type, size, height, flavour, extras, decoration and a message. We bake it to order.": "خطوة بخطوة: الشكل والنوع والحجم والارتفاع والنكهة والإضافات والتزيين والرسالة. ونخبزها لك حسب الطلب." });

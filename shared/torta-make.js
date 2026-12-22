@@ -110,6 +110,8 @@
       var all = w.steps();
       if (at > all.length - 1) at = all.length - 1;
       var s = all[at];
+      // Many short steps: numbers, with the name of the one you are on
+      rail.classList.toggle("mk-rail--many", all.length > 5);
       rail.innerHTML = all.map(function (x, i) {
         var done = !x.need && i < at, can = open(all, i);
         return '<li class="' + (i === at ? "is-current" : done ? "is-done" : "") + '"><button type="button" data-mk-go="' + i + '"' + (can ? "" : " disabled") + (i === at ? ' aria-current="step"' : "") + '><span class="mk-rail__n">' + (done ? icon("check", "i-16") : i + 1) + '</span><span class="mk-rail__t">' + esc(x.nav) + "</span></button></li>";
@@ -186,16 +188,16 @@
     function cell(x, sizeId, typeId, heightId) { return O.prices.filter(function (p) { return p.sizeId === sizeId && (typeId == null || p.typeId === typeId) && (heightId == null || p.heightId === heightId); }); }
     function stylePrice(st, sizeId) { var c = (st.prices || []).filter(function (p) { return p.sizeId === sizeId; })[0]; return c ? c.price : null; }
     // What each question may offer now, given the answers before it
-    function sizes(x) { return O.sizes.filter(function (s) { return s.shapeId === x.shapeId && cell(x, s.id).length; }); }
-    function types(x) { return x.sizeId ? O.types.filter(function (t) { return cell(x, x.sizeId, t.id).length; }) : []; }
+    function sizes(x) { return x.shapeId ? O.sizes.filter(function (s) { return s.shapeId === x.shapeId && cell(x, s.id, x.typeId || null).length; }) : []; }
+    function types(x) { return x.shapeId ? O.types.filter(function (t) { return O.sizes.some(function (s) { return s.shapeId === x.shapeId && cell(x, s.id, t.id).length; }); }) : []; }
     function heights(x) { return x.sizeId && x.typeId ? O.heights.filter(function (h) { return cell(x, x.sizeId, x.typeId, h.id).length; }) : []; }
     function styles(x) { return x.sizeId ? O.styles.filter(function (st) { return stylePrice(st, x.sizeId) != null; }) : []; }
     // A pick the answers before it no longer allow is taken back, never sent; a question with one answer answers itself
     function settle(x) {
-      if (x.sizeId && !sizes(x).some(function (s) { return s.id === x.sizeId; })) x.sizeId = null;
-      if (x.shapeId && !x.sizeId && sizes(x).length === 1) x.sizeId = sizes(x)[0].id;
       if (x.typeId && !types(x).some(function (t) { return t.id === x.typeId; })) x.typeId = null;
-      if (x.sizeId && !x.typeId && types(x).length === 1) x.typeId = types(x)[0].id;
+      if (x.shapeId && !x.typeId && types(x).length === 1) x.typeId = types(x)[0].id;
+      if (x.sizeId && !sizes(x).some(function (s) { return s.id === x.sizeId; })) x.sizeId = null;
+      if (x.typeId && !x.sizeId && sizes(x).length === 1) x.sizeId = sizes(x)[0].id;
       if (x.heightId && !heights(x).some(function (h) { return h.id === x.heightId; })) x.heightId = null;
       if (!x.heightId && heights(x).length === 1) x.heightId = heights(x)[0].id;
       if (x.styleId && !styles(x).some(function (st) { return st.id === x.styleId; })) x.styleId = null;
@@ -209,8 +211,8 @@
     function missing() {
       var st = byId(O.styles, d.styleId);
       if (!d.shapeId) return "Pick a shape";
-      if (!d.sizeId) return "Pick a size";
       if (!d.typeId) return "Pick the cake";
+      if (!d.sizeId) return "Pick a size";
       if (!d.heightId) return "Pick a height";
       if (!d.flavourId) return "Pick a flavour";
       if (st && st.usesColour && !d.colourId) return "Pick a colour";
@@ -251,31 +253,36 @@
     function base() { var c = d.sizeId ? cell(d, d.sizeId, d.typeId || null, d.heightId || null) : []; return c.length ? Math.min.apply(null, c.map(function (p) { return p.price; })) : null; }
     function steps() {
       var st = byId(O.styles, d.styleId), sz = byId(O.sizes, d.sizeId), mp = sz ? sz.messagePrice : 0, max = O.messageMax || 30, sts = styles(d);
-      var s1 = group("Shape", opts("mk-opts--3", O.shapes.map(function (x) { return tile('data-mk-pick="shapeId" data-id', x.id, { title: x.name, on: d.shapeId === x.id, art: shapeArt(x.code), thumb: thumb({ shapeId: x.id, sizeId: null }), cls: "mk-opt--tall" }); }))) +
-        (d.shapeId ? group("Size", opts("mk-opts--2", sizes(d).map(function (x) { return tile('data-mk-pick="sizeId" data-id', x.id, { title: x.name, sub: x.serves ? esc("Serves " + x.serves) : "", on: d.sizeId === x.id }); }))) : "");
-      var s2 = group("Cake", opts("mk-opts--2", types(d).map(function (x) { return tile('data-mk-pick="typeId" data-id', x.id, { title: x.name, sub: x.subtitle ? esc(x.subtitle) : "", on: d.typeId === x.id, thumb: thumb({ typeId: x.id }), cls: wz && wz.three ? "mk-opt--tall" : "" }); }))) +
-        (d.typeId ? group("Height", opts("mk-opts--2", heights(d).map(function (x) { var c = cell(d, d.sizeId, d.typeId, x.id)[0]; return tile('data-mk-pick="heightId" data-id', x.id, { title: x.name, sub: c ? money(c.price) : "", on: d.heightId === x.id }); }))) : "");
-      var s3 = group("Flavour", opts("mk-opts--3", O.flavours.map(function (x, i) { return tile('data-mk-pick="flavourId" data-id', x.id, { title: x.name, sub: plus(x.price), on: d.flavourId === x.id, art: dot(tint(x.code + " " + x.name, i)), cls: "mk-opt--row" }); }))) +
-        (O.nuts.length ? group("Nuts", opts("mk-opts--3", [tile('data-mk-pick="nutsId" data-id', null, { title: "None", on: !d.nutsId, art: NONE, cls: "mk-opt--row" })].concat(O.nuts.map(function (x, i) { return tile('data-mk-pick="nutsId" data-id', x.id, { title: x.name, sub: plus(x.price), on: d.nutsId === x.id, art: dot(tint(x.name, i)), cls: "mk-opt--row" }); }))), "Optional") : "") +
-        (O.fruits.length ? group("Fruits", opts("mk-opts--3", [tile('data-mk-pick="fruitsId" data-id', null, { title: "None", on: !d.fruitsId, art: NONE, cls: "mk-opt--row" })].concat(O.fruits.map(function (x, i) { return tile('data-mk-pick="fruitsId" data-id', x.id, { title: x.name, sub: plus(x.price), on: d.fruitsId === x.id, art: dot(tint(x.name, i)), cls: "mk-opt--row" }); }))), "Optional") : "");
-      var s4 = group("Style", opts("mk-opts--3", [tile('data-mk-pick="styleId" data-id', null, { title: "Plain", sub: "Included", on: !d.styleId, thumb: thumb({ styleId: null, colourId: null, themeIds: [] }), cls: "mk-opt--tall" })].concat(sts.map(function (x) {
-          return tile('data-mk-pick="styleId" data-id', x.id, { title: x.name, sub: plus(stylePrice(x, d.sizeId)), on: d.styleId === x.id, art: x.image ? '<img src="' + esc(x.image) + '" alt="" loading="lazy">' : "", thumb: thumb({ styleId: x.id }), cls: "mk-opt--tall" });
-        })))) +
-        (st && st.usesColour ? group("Colour", opts("mk-opts--3", O.colours.map(function (x) {
-          return tile('data-mk-pick="colourId" data-id', x.id, { title: x.name, sub: plus(x.price), on: d.colourId === x.id, art: dot(/^#[0-9a-f]{3,8}$/i.test(x.hex || "") ? x.hex : "#ddd"), cls: "mk-opt--row" });
-        }))) : "") +
-        (st && st.usesThemes ? group("Theme", opts("mk-opts--3", O.themes.map(function (x) {
-          var on = (d.themeIds || []).indexOf(x.id) > -1;
-          return tile('data-mk-pick="themeIds" data-id', x.id, { title: x.name, sub: plus(x.price), on: on, art: x.image ? '<img src="' + esc(x.image) + '" alt="" loading="lazy">' : "", thumb: thumb({ themeIds: [x.id] }), cls: "mk-opt--tall" });
-        })), (O.themeMax || 1) > 1 ? "Up to " + O.themeMax : "") : "");
-      var s5 = '<label class="field mk-msg"><input class="input" type="text" data-mk-msg maxlength="' + max + '" value="' + esc(d.message || "") + '" placeholder="Happy birthday!" aria-label="Message on the cake"><small class="muted">' + esc("Up to " + max + " characters") + (mp ? " · + " + money(mp) : "") + "</small></label>";
-      return [
-        { nav: "Shape", title: "Pick a shape and a size", html: s1, need: !d.shapeId ? "Pick a shape" : !d.sizeId ? "Pick a size" : "" },
-        { nav: "Cake", title: "Choose the cake", html: s2, need: !d.typeId ? "Pick the cake" : !d.heightId ? "Pick a height" : "" },
-        { nav: "Flavour", title: "Choose the flavour", lede: "Nuts and fruits are extras: add them or leave them out.", html: s3, need: !d.flavourId ? "Pick a flavour" : "" },
-        { nav: "Decor", title: "Decorate it", lede: "Leave it plain, or pick a style.", html: s4, need: st && st.usesColour && !d.colourId ? "Pick a colour" : st && st.usesThemes && !(d.themeIds || []).length ? "Pick a theme" : "" },
-        { nav: "Message", title: "Add a message", lede: "Written on the cake by hand. Leave it empty for none.", html: s5, need: "" }
+      var shape = opts("mk-opts--3", O.shapes.map(function (x) { return tile('data-mk-pick="shapeId" data-id', x.id, { title: x.name, on: d.shapeId === x.id, art: x.image ? '<img src="' + esc(x.image) + '" alt="" loading="lazy">' : shapeArt(x.code), thumb: thumb({ shapeId: x.id, typeId: null, sizeId: null }), cls: "mk-opt--tall" }); }));
+      var type = opts("mk-opts--2", types(d).map(function (x) { return tile('data-mk-pick="typeId" data-id', x.id, { title: x.name, sub: x.subtitle ? esc(x.subtitle) : "", on: d.typeId === x.id, thumb: thumb({ typeId: x.id }), cls: wz && wz.three ? "mk-opt--tall" : "" }); }));
+      var size = opts("mk-opts--2", sizes(d).map(function (x) { var from = cell(d, x.id, d.typeId).map(function (c) { return c.price; }); return tile('data-mk-pick="sizeId" data-id', x.id, { title: x.name, sub: esc([x.serves ? "Serves " + x.serves : "", from.length ? "From " + money(Math.min.apply(null, from)) : ""].filter(Boolean).join(" · ")), on: d.sizeId === x.id, thumb: thumb({ sizeId: x.id }), cls: wz && wz.three ? "mk-opt--tall" : "" }); }));
+      var height = opts("mk-opts--2", heights(d).map(function (x) { var c = cell(d, d.sizeId, d.typeId, x.id)[0]; return tile('data-mk-pick="heightId" data-id', x.id, { title: x.name, sub: c ? money(c.price) : "", on: d.heightId === x.id, thumb: thumb({ heightId: x.id }), cls: wz && wz.three ? "mk-opt--tall" : "" }); }));
+      var flavour = opts("mk-opts--3", O.flavours.map(function (x, i) { return tile('data-mk-pick="flavourId" data-id', x.id, { title: x.name, sub: plus(x.price), on: d.flavourId === x.id, art: dot(tint(x.code + " " + x.name, i)), cls: "mk-opt--row" }); }));
+      function extra(k, list) { return opts("mk-opts--3", [tile('data-mk-pick="' + k + '" data-id', null, { title: "None", on: !d[k], art: NONE, cls: "mk-opt--row" })].concat(list.map(function (x, i) { return tile('data-mk-pick="' + k + '" data-id', x.id, { title: x.name, sub: plus(x.price), on: d[k] === x.id, art: dot(tint(x.name, i)), cls: "mk-opt--row" }); }))); }
+      var style = opts("mk-opts--3", [tile('data-mk-pick="styleId" data-id', null, { title: "Plain", sub: "Included", on: !d.styleId, thumb: thumb({ styleId: null, colourId: null, themeIds: [] }), cls: "mk-opt--tall" })].concat(sts.map(function (x) {
+        return tile('data-mk-pick="styleId" data-id', x.id, { title: x.name, sub: plus(stylePrice(x, d.sizeId)), on: d.styleId === x.id, art: x.image ? '<img src="' + esc(x.image) + '" alt="" loading="lazy">' : "", thumb: thumb({ styleId: x.id }), cls: "mk-opt--tall" });
+      })));
+      var colour = opts("mk-opts--3", O.colours.map(function (x) { return tile('data-mk-pick="colourId" data-id', x.id, { title: x.name, sub: plus(x.price), on: d.colourId === x.id, art: dot(/^#[0-9a-f]{3,8}$/i.test(x.hex || "") ? x.hex : "#ddd"), cls: "mk-opt--row" }); }));
+      var theme = opts("mk-opts--3", O.themes.map(function (x) {
+        return tile('data-mk-pick="themeIds" data-id', x.id, { title: x.name, sub: plus(x.price), on: (d.themeIds || []).indexOf(x.id) > -1, art: x.image ? '<img src="' + esc(x.image) + '" alt="" loading="lazy">' : "", thumb: thumb({ themeIds: [x.id] }), cls: "mk-opt--tall" });
+      }));
+      var message = '<label class="field mk-msg"><input class="input" type="text" data-mk-msg maxlength="' + max + '" value="' + esc(d.message || "") + '" placeholder="Happy birthday!" aria-label="Message on the cake"><small class="muted">' + esc("Up to " + max + " characters") + (mp ? " · + " + money(mp) : "") + "</small></label>";
+      // One question a step, in the order and under the names of the admin's Cake builder:
+      // Shapes, Types, Sizes, Heights, Flavours, Nuts, Fruits, Styles, Colours, Themes, then the message
+      var all = [
+        { nav: "Shape", title: "Pick a shape", html: shape, need: d.shapeId ? "" : "Pick a shape" },
+        { nav: "Type", title: "Choose the cake", html: type, need: d.typeId ? "" : "Pick the cake" },
+        { nav: "Size", title: "Pick a size", html: size, need: d.sizeId ? "" : "Pick a size" },
+        { nav: "Height", title: "Pick a height", html: height, need: d.heightId ? "" : "Pick a height" },
+        { nav: "Flavour", title: "Choose the flavour", html: flavour, need: d.flavourId ? "" : "Pick a flavour" }
       ];
+      if (O.nuts.length) all.push({ nav: "Nuts", title: "Add nuts", lede: "An extra: add some or leave them out.", html: extra("nutsId", O.nuts), need: "" });
+      if (O.fruits.length) all.push({ nav: "Fruits", title: "Add fruits", lede: "An extra: add some or leave them out.", html: extra("fruitsId", O.fruits), need: "" });
+      all.push({ nav: "Style", title: "Decorate it", lede: "Leave it plain, or pick a style.", html: style, need: "" });
+      if (st && st.usesColour) all.push({ nav: "Colour", title: "Pick a colour", html: colour, need: d.colourId ? "" : "Pick a colour" });
+      if (st && st.usesThemes) all.push({ nav: "Theme", title: "Pick a theme", lede: (O.themeMax || 1) > 1 ? "Up to " + O.themeMax : "", html: theme, need: (d.themeIds || []).length ? "" : "Pick a theme" });
+      all.push({ nav: "Message", title: "Add a message", lede: "Written on the cake by hand. Leave it empty for none.", html: message, need: "" });
+      return all;
     }
     function local() {
       var rows = [], sh = byId(O.shapes, d.shapeId), sz = byId(O.sizes, d.sizeId), ty = byId(O.types, d.typeId), hg = byId(O.heights, d.heightId), fl = byId(O.flavours, d.flavourId);
@@ -376,11 +383,10 @@
       document.title = b.name + " — " + OB.CONFIG.brand;
       var title = $("[data-page-title]"), here = $("[data-crumb-here]"), lede = $("[data-page-lede]");
       if (title) title.textContent = b.name;
-      if (here) { here.insertAdjacentHTML("beforebegin", '<a href="builder.html">Make your own box</a><span>' + icon("right") + "</span>"); here.textContent = b.name; }
+      if (here) here.textContent = b.name;
       if (lede) lede.textContent = b.intro || "";
       if (!b.sizes.length || !b.items.length) { closed(); return; }
       var st = { sizeId: b.sizes.length === 1 ? b.sizes[0].id : null, picks: {}, ribbonId: null, card: "", note: "" }, priced = null, pricedDesign = null, priceErr = null, seq = 0, timer = null, qty = 1, wz = null;
-      var extras = b.ribbons.length || b.card || b.note;
       function size() { return byId(b.sizes, st.sizeId); }
       function filled() { var n = 0; Object.keys(st.picks).forEach(function (k) { n += st.picks[k]; }); return n; }
       function need() {
@@ -423,7 +429,7 @@
         return '<div class="ship-meter bld-meter mk-meter' + (n >= cap ? " is-done" : "") + '"><span class="ship-meter__icon">' + icon(n >= cap ? "check" : "box", "i-16") + '</span><div class="ship-meter__main"><span class="ship-meter__text">' + esc(amount(b, n) + " of " + amount(b, cap)) + '</span><div class="ship-meter__bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + cap + '" aria-valuenow="' + n + '"><span style="width:' + Math.min(100, Math.round(n / cap * 100)) + '%"></span></div></div></div>';
       }
       function steps() {
-        var s = size(), n = filled(), cap = s ? s.capacity : 0, groups = [], by = {};
+        var s = size(), n = filled(), cap = s ? s.capacity : 0, groups = [], by = {}, scoops = b.unit === "scoop";
         b.items.forEach(function (it) { var g = it.group || ""; if (!by[g]) { by[g] = []; groups.push(g); } by[g].push(it); });
         var s1 = opts("mk-opts--3", b.sizes.map(function (x) {
           return tile("data-b-size", x.id, { title: x.name, sub: esc((b.guests && x.guests ? "For " + x.guests + " guests · " : "") + amount(b, x.capacity)) + " · " + money(x.price), on: x.id === st.sizeId, art: x.image ? '<img src="' + esc(x.image) + '" alt="" loading="lazy">' : "", cls: "mk-opt--tall" });
@@ -435,14 +441,14 @@
               '<span class="qty qty--sm"><button type="button" data-b-dec="' + it.id + '" aria-label="' + esc("Less " + it.name) + '"' + (have ? "" : " disabled") + ">" + icon("minus", "i-16") + "</button><span>" + esc(have ? amount(b, have) : "0") + '</span><button type="button" data-b-inc="' + it.id + '" aria-label="' + esc("More " + it.name) + '"' + (n + b.step <= cap ? "" : " disabled") + ">" + icon("plus", "i-16") + "</button></span></div>";
           }).join("") + "</div>";
         }).join("");
-        var s3 = (b.ribbons.length ? group("Ribbon", opts("mk-opts--2", b.ribbons.map(function (x, i) { return tile("data-b-ribbon", x.id, { title: x.name, sub: x.price ? "+ " + money(x.price) : "Included", on: x.id === st.ribbonId, art: dot(tint(x.name, i)), cls: "mk-opt--row" }); }))) : "") +
+        var s3 = (b.ribbons.length ? group("Ribbons", opts("mk-opts--2", b.ribbons.map(function (x, i) { return tile("data-b-ribbon", x.id, { title: x.name, sub: x.price ? "+ " + money(x.price) : "Included", on: x.id === st.ribbonId, art: dot(tint(x.name, i)), cls: "mk-opt--row" }); }))) : "") +
           (b.card ? group("Card message", '<label class="field"><textarea class="input" rows="2" maxlength="200" data-b-text="card" aria-label="Card message" placeholder="Happy Eid!">' + esc(st.card) + "</textarea></label>", "Optional") : "") +
           (b.note ? group("A note for us", '<label class="field"><textarea class="input" rows="2" maxlength="200" data-b-text="note" aria-label="A note for us" placeholder="Less syrup, please">' + esc(st.note) + "</textarea></label>", "Optional") : "");
         var all = [
           { nav: "Size", title: "Pick a size", html: s1, need: s ? "" : "Pick a size" },
-          { nav: "Fill it", title: "Fill it", lede: "Mix as you like until it is full.", html: s2, need: s && n < cap ? "Add " + amount(b, cap - n) + " more" : "" }
+          { nav: scoops ? "Flavours" : "Kinds", title: scoops ? "Pick the flavours" : "Fill it", lede: scoops ? "A flavour for every scoop." : "Mix as you like until it is full.", html: s2 + (b.ribbons.length ? "" : s3), need: s && n < cap ? "Add " + amount(b, cap - n) + " more" : "" }
         ];
-        if (extras) all.push({ nav: "Finish", title: "Finishing touches", html: s3, need: b.ribbons.length && !st.ribbonId ? "Pick a ribbon" : "" });
+        if (b.ribbons.length) all.push({ nav: "Ribbon", title: "Pick a ribbon", html: s3, need: st.ribbonId ? "" : "Pick a ribbon" });
         return all;
       }
       function summary() {
@@ -492,6 +498,8 @@
       });
     }
     function go() {
+      // Every type has its own page; the list of them is Make Your Own
+      if (!key) { location.replace("make.html"); return; }
       waiting(box, "Loading…");
       LIVE.api("GET", "public/builders" + (key ? "/" + encodeURIComponent(key) : "") + q()).then(function (r) {
         if (key) { var b = r.data; b.sizes = b.sizes || []; b.items = b.items || []; b.ribbons = b.ribbons || []; one(b); } else list(r.data || []);
@@ -500,5 +508,24 @@
     go();
   }
 
-  window.TortaMake = { cake: cake, builder: builder };
+  /* ---------------- what can be made ----------------
+     The admin's Build Your Own, as it lists it: the Cake builder first, then each
+     builder in the admin's order. A type shows while it is on (the cake while it has
+     shapes and prices, a builder while it is offered and has a size). Each card
+     carries the builder's own line and picture from its Settings, and how far ahead
+     it must be ordered. */
+  function types() { return window.OB && window.OB.makeTypes ? window.OB.makeTypes() : []; }
+  function hub(box) {
+    if (!box) return;
+    var all = types(), icon = window.OB.icon;
+    if (!all.length) { empty(box, "box", "Nothing to make right now", "Have a look at the shop meanwhile.", "shop.html", "Shop all products"); return; }
+    box.innerHTML = '<div class="mk-hub mk-types">' + all.map(function (t, i) {
+      return '<a class="mk-card mk-card--' + esc(t.key) + '" href="' + esc(t.href) + '" style="--i:' + i + '"><span class="mk-card__pic">' + (t.image ? '<img src="' + esc(t.image) + '" alt="" loading="lazy" decoding="async">' : icon("sparkle", "i-28")) + "</span>" +
+        '<span class="mk-card__body"><b>' + esc(t.name) + "</b>" + (t.intro ? "<small>" + esc(t.intro) + "</small>" : "") +
+        '<span class="mk-card__foot"><span class="mk-card__cta"><span>Start</span>' + icon("arrow", "i-16") + "</span>" +
+        (t.lead ? '<span class="mk-card__lead">' + icon("clock", "i-16") + "<span>" + esc(t.lead >= 48 && t.lead % 24 === 0 ? "Order " + (t.lead / 24) + " days ahead" : "Order " + t.lead + " hours ahead") + "</span></span>" : "") + "</span></span></a>";
+    }).join("") + "</div>";
+  }
+
+  window.TortaMake = { cake: cake, builder: builder, hub: hub, types: types };
 })();

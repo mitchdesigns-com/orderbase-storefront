@@ -93,3 +93,20 @@
 .mkb-slot.is-void { visibility: hidden; }
 .mkb__bow { position: absolute; top: -18px; right: -14px; width: clamp(56px, 18%, 92px); height: auto; filter: drop-shadow(0 6px 8px rgba(43, 22, 51, .35)); transform: rotate(12deg); }
 @media (prefers-reduced-motion: reduce) { .mkb-slot.is-new { animation: none; } .mk-stage__view { transition: none; } }
+
+/* Make Your Own: every type the admin offers, each on its own tone */
+.mk-types { gap: 24px; }
+.mk-types .mk-card { border: 0; border-radius: 28px; background: #FFF5EA; }
+.mk-types .mk-card__pic { margin: 10px 10px 0; border-radius: 20px; aspect-ratio: 4 / 3; background: #FFD0DE; }
+.mk-types .mk-card:nth-child(6n+2) .mk-card__pic { background: #FFE09A; }
+.mk-types .mk-card:nth-child(6n+3) .mk-card__pic { background: #CFEFDF; }
+.mk-types .mk-card:nth-child(6n+4) .mk-card__pic { background: #E4DCFF; }
+.mk-types .mk-card:nth-child(6n+5) .mk-card__pic { background: #FFD9C2; }
+.mk-types .mk-card:nth-child(6n+6) .mk-card__pic { background: #D6ECFF; }
+.mk-types .mk-card__pic img { transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+.mk-types .mk-card:hover { transform: translateY(-4px); box-shadow: 0 24px 44px -28px rgba(43, 22, 51, .45); }
+.mk-types .mk-card:hover .mk-card__pic img { transform: scale(1.05); }
+.mk-types .mk-card__body { padding: 18px 22px 22px; }
+.mk-types .mk-card__body b { font-size: 24px; letter-spacing: -.02em; }
+.mk-types .mk-card__cta { padding: 0 18px; height: 42px; border-radius: 999px; background: #E2125B; color: #fff; }
+@media (prefers-reduced-motion: reduce) { .mk-types .mk-card__pic img { transition: none; } }
