@@ -5339,3 +5339,27 @@ html body .pdetails-band .ptabs button.is-active { background: var(--ink); color
 .nf__cal b:last-child { font-family: var(--font-display, inherit); font-size: 42px; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
 .nf__foot { margin: 8px 0 0; padding-top: 8px; border-top: 1px solid var(--ink); font-size: 11.5px; line-height: 1.5; color: var(--ink-2, var(--ink)); }
 .tn__grid .nf { grid-column: 1 / -1; max-width: 460px; }
+
+
+/* Standard's Nutrition Facts: the same label, drawn lighter (hairlines, no heavy bars) */
+.pdetails .nf { border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px 16px; box-shadow: none; }
+.pdetails .nf__title { font-size: 20px; font-weight: 700; letter-spacing: -.01em; border-bottom-color: var(--line); padding-bottom: 10px; }
+.pdetails .nf__row { border-top-color: var(--line); padding: 8px 0; font-size: 14px; }
+.pdetails .nf__row b { font-weight: 600; }
+.pdetails .nf__row--sub span:first-child b { font-weight: 400; color: var(--ink-2); }
+.pdetails .nf__row span:last-child b { font-weight: 600; color: var(--ink-2); }
+.pdetails .nf__row--size { font-size: 15px; }
+.pdetails .nf__rule { height: 1px; background: var(--line-strong, var(--line)); }
+.pdetails .nf__rule--thick { height: 2px; }
+.pdetails .nf__small { font-weight: 600; color: var(--muted); }
+.pdetails .nf__cal b:first-child { font-size: 18px; font-weight: 700; }
+.pdetails .nf__cal b:last-child { font-size: 30px; font-weight: 700; }
+.pdetails .nf__foot { border-top-color: var(--line); color: var(--muted); }
+
+.pdetails #nutrition .tn__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+.pdetails #nutrition .tn__grid > .tn__block { grid-column: 1; }
+.pdetails #nutrition .tn__grid > .nf { grid-column: 2; grid-row: 1 / span 6; max-width: none; }
+@media (max-width: 900px) {
+  .pdetails #nutrition .tn__grid { grid-template-columns: minmax(0, 1fr); }
+  .pdetails #nutrition .tn__grid > .nf { grid-column: 1; grid-row: auto; }
+}
