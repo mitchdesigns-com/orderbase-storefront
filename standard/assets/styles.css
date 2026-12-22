@@ -5526,3 +5526,7 @@ body.pdp-in-cart .pdp__buy .qty__note { position: static; transform: none; font-
 body.pdp-in-cart .pdp__buy .qty { justify-content: space-between; padding: 0 6px; box-sizing: border-box; }
 body.pdp-in-cart .pdp__buy .qty > button { flex: none; width: 40px; }
 body.pdp-in-cart .pdp__buy [data-p-qty] { flex: 1 1 auto; min-width: 0; }
+
+/* Cart dock count: a white ring separates it from the brand-coloured button */
+.cart-dock .badge-count, .cart-dock .badge-hot, .cart-dock:hover .badge-count { box-shadow: 0 0 0 2px #fff; }
+.cartbtn .badge-count.badge-hot { box-shadow: 0 0 0 2px #fff; }
