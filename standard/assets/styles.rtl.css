@@ -5667,3 +5667,12 @@ html body .header__nav :is(.nav > a, .navdrop__link, .mega__btn):hover::after, h
 /* Item labels under a product name (size, add-ons, qty, each): smaller */
 html body .line__meta, html body .line__meta .vtag { font-size: 12px; line-height: 1.45; }
 html body .line__meta .vtag:not(:last-child)::after { margin: 0 5px; }
+
+/* Secure badge sits 10px under the Place order button */
+.co-sec:has(> .secure-badge) { row-gap: 10px; }
+.co-sec > .secure-badge { margin-top: 0; }
+.gw__pay + .secure-badge { margin-top: 10px; }
+
+/* No divider above Place order: the button follows the Terms line */
+.co-sec:has(+ .co-sec > .secure-badge) { border-bottom: 0; padding-bottom: 0; }
+.co-sec:has(> .secure-badge) { padding-top: 22px; }
