@@ -188,7 +188,7 @@ TortaLive.ready(function () {
   }
   // Benefits under the buy buttons: icon, title and tagline, in the admin's order
   function benefits(p) {
-    var buy = document.querySelector("[data-p-buy]");
+    var buy = document.querySelector(".pdp__buy");
     if (!buy || !p.benefits.length) return;
     var after = buy.parentNode.querySelector(".pdp-deliver, .tp-deliver") || buy;
     var ul = el("ul", "pbenefits");

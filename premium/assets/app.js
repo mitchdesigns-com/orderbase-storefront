@@ -2447,13 +2447,12 @@ TortaLive.ready(function () {
     // Sold out (dashboard): every add button is disabled and says so
     if (p.soldOut) {
       document.body.classList.add("is-soldout");
-      $$("[data-p-add], [data-p-buy]").forEach(function (b) { b.disabled = true; b.setAttribute("aria-disabled", "true"); b.innerHTML = "Sold out"; });
+      $$("[data-p-add]").forEach(function (b) { b.disabled = true; b.setAttribute("aria-disabled", "true"); b.innerHTML = "Sold out"; });
       var so = $("[data-p-soldout]"); if (so) so.hidden = false;
     }
     $$("[data-p-add]").forEach(function (b) {
       b.addEventListener("click", function () { var s = extrasShort(); if (s) { toast(s, "error"); return; } addToCart(p.id, qty, variant(), false, pickedExtras()); });
     });
-    $("[data-p-buy]").addEventListener("click", function () { if (p.soldOut) return; var s = extrasShort(); if (s) { toast(s, "error"); return; } addToCart(p.id, qty, variant(), true, pickedExtras()); location.href = "checkout.html"; });
 
     // Tabs
     var tabs = $$("[data-ptab]");
