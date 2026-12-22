@@ -99,7 +99,7 @@
     host.className = "cz-chip";
     host.setAttribute("data-cz-group", groups.join(" "));
     var sh = host.attachShadow({ mode: "open" });
-    sh.innerHTML = "<style>:host{position:absolute;top:" + (hero ? "34px" : "18px") + ";inset-inline-end:calc((100% - min(var(--container, 1280px), 100%)) / 2 + var(--gutter, 20px)" + (hero ? " + 14px" : "") + ");z-index:40;display:flex;gap:8px;" + FONT + "}" +
+    sh.innerHTML = "<style>:host{position:absolute;top:" + (hero ? "34px" : "18px") + ";inset-inline-end:calc((100% - min(var(--container, 1280px), 100%)) / 2 + var(--gutter, 20px)" + (hero ? " + 14px" : "") + ");z-index:30;display:flex;gap:8px;" + FONT + "}" +
       "button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 10px 0 10px;border-radius:999px;background:" + INK + ";color:#3F3F46;backdrop-filter:blur(12px) saturate(1.4);-webkit-backdrop-filter:blur(12px) saturate(1.4);box-shadow:0 4px 14px rgba(24,24,27,.10),0 0 0 1px rgba(24,24,27,.08);font-weight:600;font-size:12px;white-space:nowrap;transition:transform .15s,background .15s}" +
       "button:hover{transform:translateY(-1px);background:#fff;color:#18181B}button:focus-visible{outline:2px solid #A1A1AA;outline-offset:2px}" +
       "svg{width:15px;height:15px;flex:none;color:#71717A}.l{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#F1F1F3;color:#27272A;font-size:10.5px;font-weight:700;box-shadow:0 0 0 1px #E4E4E7 inset}" +
