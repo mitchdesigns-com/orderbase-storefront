@@ -25,7 +25,10 @@
    ===================================================================== */
 (function () {
   "use strict";
-  if (!window.TortaLive) return;
+  // Switched off at the client's request (2026-12-22): the storefront shows no popup, whatever the
+  // dashboard has running. Set SHOW_POPUP to true to bring the admin's popups back.
+  var SHOW_POPUP = false;
+  if (!SHOW_POPUP || !window.TortaLive) return;
   var OPEN_AFTER = 5000, QUIET_DAYS = 7;
   var SEEN = "ob-torta-popup-seen", DONE = "ob-torta-popup-";
   var NOT_HERE = { checkout: 1, payment: 1, thankyou: 1, auth: 1 };
