@@ -1299,3 +1299,4 @@ Object.assign(window.TortaAR, { "Proceed to cart": "المتابعة إلى ال
 Object.assign(window.TortaAR, { "None yet": "لا شيء بعد" });
 Object.assign(window.TortaAR, { "Added to cart": "تمت الإضافة إلى السلة", "Tap to add them to this item": "اضغط لإضافتها إلى هذا المنتج", "One less": "واحد أقل", "One more": "واحد زيادة", "Up to 3": "حتى 3" });
 Object.assign(window.TortaAR, { "Without": "بدون" });
+Object.assign(window.TortaAR, { "Added to cart": "تمت الإضافة إلى السلة", "Tap to add them to this item": "اضغط لإضافتها إلى هذا المنتج", "Pick what you like, then add to cart": "اختر ما تحب ثم أضف إلى السلة", "One less": "واحد أقل", "One more": "واحد زيادة" });
