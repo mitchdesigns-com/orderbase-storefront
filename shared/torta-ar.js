@@ -1245,3 +1245,4 @@ Object.assign(window.TortaAR, {
   "Add 2 scoops more to continue.": "أضف 2 بولة أخرى للمتابعة.", "Add 1 scoop more to continue.": "أضف 1 بولة أخرى للمتابعة.",
   "Add 2 scoops more to see the price.": "أضف 2 بولة أخرى لترى السعر.", "Add 1 scoop more to see the price.": "أضف 1 بولة أخرى لترى السعر."
 });
+Object.assign(window.TortaAR, { "Build your boxes again to add them.": "اصنع علبك من جديد لإضافتها." });

@@ -308,7 +308,7 @@
         tags: priced.data.lines.map(function (l) { return l.step === "message" ? "“" + l.value + "”" : l.value; }) };
       if (same) { same.qty = Math.min(20, same.qty + qty); same.price = line.price; } else all.push(line);
       OB.Store.setCakes(all);
-      OB.toast("Your custom cake is in the cart"); OB.openOverlay("cart");
+      OB.openOverlay("cart");
     }
     function build(o) {
       O = o;
@@ -463,7 +463,7 @@
           tags: priced.lines.map(function (l) { return tagAmount(b, l.amount) + " " + l.name; }).concat(priced.ribbon ? [priced.ribbon.name] : [], priced.card ? ["“" + priced.card + "”"] : []) };
         if (same) { same.qty = Math.min(20, same.qty + qty); same.price = line.price; } else all.push(line);
         OB.Store.setBuilds(all);
-        OB.toast(esc(b.name) + " added to cart"); OB.openOverlay("cart");
+        OB.openOverlay("cart");
       }
       wz = wizard(box, { cls: "mk--box", steps: steps, summary: summary, total: total, look: look,
         canAdd: function () { return !!(priced && pricedDesign); }, add: add, qty: function () { return qty; }, setQty: function (n) { qty = n; } });

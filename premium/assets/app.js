@@ -1315,7 +1315,7 @@ TortaLive.ready(function () {
     c.forEach(function (l) { if (l.id === id && (l.v || "") === (v || "") && extrasKey(l.x) === extrasKey(x)) found = l; });
     if (found) found.qty += qty; else c.push(x && x.length ? { id: id, qty: qty, v: v || "", x: x } : { id: id, qty: qty, v: v || "" });
     Store.setCart(c);
-    if (!silent) { toast(esc(byId(id).name) + " added to cart"); openOverlay("cart"); }
+    if (!silent) openOverlay("cart");
   }
   function setQty(index, qty) {
     var c = Store.cart();
@@ -1431,7 +1431,7 @@ TortaLive.ready(function () {
   function initCart() {
     document.addEventListener("click", function (e) {
       var up = e.target.closest("[data-upsell-add]");
-      if (up) { addToCart(up.dataset.upsellAdd, 1, "", true); toast(esc(byId(up.dataset.upsellAdd).name) + " added to cart"); return; }
+      if (up) { addToCart(up.dataset.upsellAdd, 1, "", true); return; }
       var inc = e.target.closest("[data-qty-inc]"), dec = e.target.closest("[data-qty-dec]"), rm = e.target.closest("[data-qty-remove]");
       var c = Store.cart();
       var oi = e.target.closest("[data-other-inc]"), od = e.target.closest("[data-other-dec]"), orm = e.target.closest("[data-other-remove]");
@@ -2519,7 +2519,7 @@ TortaLive.ready(function () {
           var all = Store.bundles(), key = JSON.stringify(chosen), same = all.filter(function (x) { return x.bundleId === b.id && JSON.stringify(x.picks) === key; })[0];
           if (same) same.qty++; else all.push({ bundleId: b.id, slug: b.slug, name: name, price: priceOf(b, picks), img: b.image || "", qty: 1, picks: chosen });
           Store.setBundles(all);
-          toast(esc(name) + " added to cart"); openOverlay("cart");
+          openOverlay("cart");
           if (!fixed) { picks = {}; paint(); }
         }
       });
@@ -2580,7 +2580,7 @@ TortaLive.ready(function () {
         var g = Store.giftCards();
         g.push({ designId: d.id, name: T(d.name), img: d.imageUrl || "", amount: amount, recipientName: el.recipientName.value.trim(), recipientEmail: email || null, recipientPhone: phone ? "0" + phone : null, message: el.message.value.trim() || null });
         Store.setGiftCards(g);
-        toast("Gift card added to cart"); openOverlay("cart");
+        openOverlay("cart");
         amount = null; paint();
       });
       paint();
@@ -3957,7 +3957,7 @@ TortaLive.ready(function () {
       $("[data-o-reorder]").addEventListener("click", function () {
         o.items.forEach(function (it) { if (byId(it[0])) addToCart(it[0], it[1], it[2], true); });
         // a box built is kept as it was made, not as a design the builder can take again
-        toast(o.items.some(function (it) { return it[3] && it[3].build; }) ? "Items added to your cart. Build your boxes again to add them." : "Items added to your cart"); openOverlay("cart");
+        if (o.items.some(function (it) { return it[3] && it[3].build; })) toast("Build your boxes again to add them."); openOverlay("cart");
       });
 
     },
