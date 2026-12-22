@@ -246,6 +246,10 @@ TortaLive.ready(function () {
     user: '<circle class="t" cx="12" cy="8.5" r="3.75"/><circle cx="12" cy="8.5" r="3.75"/><path d="M4.75 20.25c.9-3.7 3.7-5.75 7.25-5.75s6.35 2.05 7.25 5.75"/>',
     heart: '<path class="t" d="M12 19.75s-7.25-4.4-8.75-8.9C2.3 7.9 4.3 5 7.3 5c1.95 0 3.4 1.05 4.7 2.75C13.3 6.05 14.75 5 16.7 5c3 0 5 2.9 4.05 5.85-1.5 4.5-8.75 8.9-8.75 8.9z"/><path d="M12 19.75s-7.25-4.4-8.75-8.9C2.3 7.9 4.3 5 7.3 5c1.95 0 3.4 1.05 4.7 2.75C13.3 6.05 14.75 5 16.7 5c3 0 5 2.9 4.05 5.85-1.5 4.5-8.75 8.9-8.75 8.9z"/>',
     menu: '<path d="M4 8.5h16M4 15.5h10"/>',
+    spoon: '<ellipse class="t" cx="8" cy="7.25" rx="2.75" ry="3.5"/><ellipse cx="8" cy="7.25" rx="2.75" ry="3.5"/><path d="M8 10.75v9.5M14 3.75v4.5a2 2 0 0 0 4 0v-4.5M16 3.75v4.5M16 10.25v10"/>',
+    sauce: '<path class="t" d="M7 10h10v8.25a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z"/><path d="M7 10h10v8.25a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2zM6.25 10h11.5M8.5 10V8.25h7V10"/><path d="M12 2.75c-1 1.35-1.5 2.2-1.5 2.9a1.5 1.5 0 0 0 3 0c0-.7-.5-1.55-1.5-2.9z"/>',
+    candle: '<rect class="t" x="9" y="10" width="6" height="10.25" rx="1"/><rect x="9" y="10" width="6" height="10.25" rx="1"/><path d="M12 10V8.25M6 20.25h12"/><path d="M12 2.75c-1.2 1.6-1.75 2.6-1.75 3.4a1.75 1.75 0 0 0 3.5 0c0-.8-.55-1.8-1.75-3.4z"/>',
+    cake: '<path class="t" d="M4.75 13h14.5v7.25H4.75z"/><path d="M4.75 13h14.5v7.25H4.75zM4.75 16.5c1.2 0 1.8-1 3-1s1.8 1 3 1 1.8-1 3-1 1.8 1 3 1 1.8-1 2.5-1M7 13v-2.25h10V13M12 10.75V8.75"/><circle cx="12" cy="6.75" r="1.5"/>',
     close: '<path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/>',
     right: '<path d="m10 6.5 5.5 5.5-5.5 5.5"/>',
     left: '<path d="M14 6.5 8.5 12l5.5 5.5"/>',
@@ -2440,11 +2444,20 @@ TortaLive.ready(function () {
       '<input class="input" maxlength="40" data-p-message placeholder="e.g. Happy birthday, Salma!" autocomplete="off"><small class="muted">Piped in chocolate on top · up to 40 characters · free</small></label>';
     // Add-ons, as on Exception: a tile per group (its picture, name, lowest price, a count once picked)
     // opening one popup with a tab for every group, so all add-ons are chosen in one go
-    function xImg(e, cls) { return e && e.image ? '<img class="' + cls + '" src="' + esc(e.image) + '" alt="" loading="lazy" decoding="async">' : '<span class="' + cls + ' is-ph" aria-hidden="true">' + icon("gift", "i-20") + "</span>"; }
+    // Each add-on group gets its own icon, picked by its name; a name no rule knows takes the next
+    // icon nobody on this page uses yet, so two groups never share one
+    var GICON = {}, usedIc = {};
+    var ICON_RULES = [[/gift|wrap|card|message/i, "gift"], [/serv|spoon|cutler|plate/i, "spoon"], [/topping|sauce|drizzl|syrup/i, "sauce"], [/candle/i, "candle"], [/cake|finish|decor|berr/i, "cake"], [/cold|cool|ice/i, "leaf"]];
+    OPT.forEach(function (gi) {
+      var n = (XG[gi].category || {}).name || "", hit = ICON_RULES.filter(function (r) { return r[0].test(n) && !usedIc[r[1]]; })[0];
+      var ic = hit ? hit[1] : ["sparkle", "star", "heart", "tag", "box", "leaf", "bolt"].filter(function (x) { return !usedIc[x]; })[0] || "sparkle";
+      usedIc[ic] = 1; GICON[gi] = ic;
+    });
+    function xImg(e, cls, gi) { return e && e.image ? '<img class="' + cls + '" src="' + esc(e.image) + '" alt="" loading="lazy" decoding="async">' : '<span class="' + cls + ' is-ph" aria-hidden="true">' + icon(GICON[gi] || "sparkle", "i-20") + "</span>"; }
     if (OPT.length) html += '<div class="pdp-addons"><div class="pdp-addons__head"><b>Add-ons</b><small class="muted">Optional</small></div><div class="pdp-addons__strip">' +
       OPT.map(function (gi) {
         var g = XG[gi], c = g.category || {}, low = Math.min.apply(null, g.extras.map(function (e) { return e.price; })), pic = g.extras.filter(function (e) { return e.image; })[0];
-        return '<button type="button" class="pdp-acat" data-pdp-more="' + gi + '" aria-haspopup="dialog">' + xImg(pic, "pdp-acat__img") + '<span class="pdp-acat__name">' + esc(c.name || "Extras") + '</span><span class="pdp-acat__from"><span>From</span> ' + money(low) + '</span><span class="pdp-acat__n" data-acat-n="' + gi + '" hidden></span></button>';
+        return '<button type="button" class="pdp-acat" data-pdp-more="' + gi + '" aria-haspopup="dialog">' + xImg(pic, "pdp-acat__img", gi) + '<span class="pdp-acat__name">' + esc(c.name || "Extras") + '</span><span class="pdp-acat__from"><span>From</span> ' + money(low) + '</span><span class="pdp-acat__n" data-acat-n="' + gi + '" hidden></span></button>';
       }).join("") + '</div><p class="pdp-addons__picked" data-addons-sub hidden></p></div>';
     opts.innerHTML = html;
     function xq(s) { return $(s, opts); }
@@ -2562,11 +2575,11 @@ TortaLive.ready(function () {
     if (OPT.length) {
       document.body.insertAdjacentHTML("beforeend", '<div class="modal modal--sheet pdp-xmodal" data-overlay="personalise" role="dialog" aria-modal="true" aria-labelledby="pdp-xd-title"><span class="sheet-handle" aria-hidden="true"></span>' +
         '<div class="modal__head"><div><h3 id="pdp-xd-title">Add-ons</h3><p class="modal__sub"><span>Pick what you like with your</span> ' + esc(p.name) + '</p></div><button type="button" class="icon-btn" data-close aria-label="Close">' + icon("close") + "</button></div>" +
-        '<div class="pdp-xtabs" role="tablist">' + OPT.map(function (gi) { return '<button type="button" role="tab" class="pdp-xtab" data-xtab="' + gi + '"><span>' + esc((XG[gi].category || {}).name || "Extras") + '</span><span class="pdp-xtab__n" data-xtab-n="' + gi + '" hidden></span></button>'; }).join("") + "</div>" +
+        '<div class="pdp-xtabs" role="tablist">' + OPT.map(function (gi) { return '<button type="button" role="tab" class="pdp-xtab" data-xtab="' + gi + '">' + icon(GICON[gi] || "sparkle", "i-16") + '<span>' + esc((XG[gi].category || {}).name || "Extras") + '</span><span class="pdp-xtab__n" data-xtab-n="' + gi + '" hidden></span></button>'; }).join("") + "</div>" +
         '<div class="modal__body">' + OPT.map(function (gi) {
           var g = XG[gi], mx = (g.category || {}).maxPicks || 0;
           return '<div class="pdp-xpanel" data-xg="' + gi + '" role="tabpanel" hidden><p class="pdp-xpanel__rule"><span>' + (mx ? "Up to " + mx : "Optional") + '</span></p><div class="pdp-xgrid">' +
-            g.extras.map(function (e) { return '<div class="pdp-xcard">' + xImg(e, "pdp-xcard__img") + '<b class="pdp-xcard__name">' + esc(e.name) + '</b><span class="pdp-xcard__price">+ ' + money(e.price) + '</span><button type="button" class="pdp-xcard__btn" data-xcard></button><input type="checkbox" data-xo="' + e.id + '" hidden></div>'; }).join("") + "</div></div>";
+            g.extras.map(function (e) { return '<div class="pdp-xcard">' + xImg(e, "pdp-xcard__img", gi) + '<b class="pdp-xcard__name">' + esc(e.name) + '</b><span class="pdp-xcard__price">+ ' + money(e.price) + '</span><button type="button" class="pdp-xcard__btn" data-xcard></button><input type="checkbox" data-xo="' + e.id + '" hidden></div>'; }).join("") + "</div></div>";
         }).join("") + "</div>" +
         '<div class="modal__foot"><button type="button" class="btn btn--primary btn--lg btn--block" data-xd-done></button></div></div>');
       pop = $('[data-overlay="personalise"]');
