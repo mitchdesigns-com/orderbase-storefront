@@ -4997,3 +4997,23 @@ body.pdp-in-cart .pdp__buy [data-p-qty] { flex: 1 1 auto; min-width: 0; }
 
 /* RTL: the notch cut for the cart count follows the badge to the top-left corner */
 [dir="rtl"] .cartbtn:has(.badge-count:not(:empty))::before { -webkit-mask: radial-gradient(circle at 4px 4px, transparent 12px, #000 12.5px); mask: radial-gradient(circle at 4px 4px, transparent 12px, #000 12.5px); }
+
+/* First screen: the price and the points badge share a row; add-on tiles are compact chips; tighter
+   gaps, so the buy button shows on load */
+.pdp__pricerow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 12px 0 14px; }
+.pdp__pricerow .pdp__price { margin: 0; }
+.pdp__pricerow .points-badge { margin: 0; padding: 3px 10px 3px 3px; gap: 6px; font-size: 12.5px; }
+.pdp__pricerow .points-badge__ico { width: 22px; height: 22px; }
+.pdp__pricerow .points-badge__ico .i { width: 14px; height: 14px; }
+.pdp__opts { gap: 16px; padding: 16px 0; }
+.pdp__buy { margin: 16px 0; }
+.pdp__desc { margin-bottom: 0; }
+.pdp-addons { gap: 8px; }
+.pdp-addons__strip { gap: 8px; flex-wrap: wrap; overflow: visible; }
+.pdp-acat { width: auto; grid-template-columns: 32px auto; justify-items: start; align-items: center; column-gap: 10px; row-gap: 0; padding: 7px 14px 7px 7px; border-radius: 14px; text-align: start; }
+.pdp-acat__img { grid-row: span 2; width: 32px; height: 32px; border-radius: 9px; }
+.pdp-acat__img .i { width: 16px; height: 16px; }
+.pdp-acat__name { font-size: 13.5px; line-height: 1.2; }
+.pdp-acat__from { font-size: 11.5px; line-height: 1.3; }
+.pdp-acat__n { top: -7px; inset-inline-end: -7px; box-shadow: 0 0 0 2px #fff; }
+.pdp-xpanel .pdp__msg { margin: 0; }
