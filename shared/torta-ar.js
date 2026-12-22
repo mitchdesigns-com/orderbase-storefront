@@ -1297,3 +1297,5 @@ Object.assign(window.TortaAR, { "Pick 1": "اختر 1", "Pick 1–2": "اختر 
 Object.assign(window.TortaAR, { "Box:": "العلبة:", "Size:": "الحجم:" });
 Object.assign(window.TortaAR, { "Proceed to cart": "المتابعة إلى السلة", "in cart": "في السلة" });
 Object.assign(window.TortaAR, { "None yet": "لا شيء بعد" });
+Object.assign(window.TortaAR, { "Added to cart": "تمت الإضافة إلى السلة", "Tap to add them to this item": "اضغط لإضافتها إلى هذا المنتج", "One less": "واحد أقل", "One more": "واحد زيادة", "Up to 3": "حتى 3" });
+Object.assign(window.TortaAR, { "Without": "بدون" });
