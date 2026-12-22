@@ -5383,3 +5383,7 @@ body.pdp-in-cart .pdp__buy [data-p-qty] b { font-size: 17px; }
 [data-open="cart"].is-bump { animation: cartBump .45s ease-out; }
 @keyframes cartBump { 0% { transform: none; } 40% { transform: scale(1.12); } 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) { [data-p-add].is-pop, [data-open="cart"].is-bump { animation: none; } }
+
+/* The quantity counter appears only after the first Add to cart */
+body:not(.pdp-in-cart) .pdp__buy .qty { display: none; }
+body:not(.pdp-in-cart) .pdp__buy [data-p-add] { flex: 1 1 100%; }

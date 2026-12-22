@@ -2420,6 +2420,9 @@ TortaLive.ready(function () {
     var XG = p.extras || [], more = "", moreNames = [], need = "";
     function groupHTML(g, gi) {
       var c = g.category || {}, mn = c.minPicks || 0, mx = c.maxPicks || 0;
+      // A required group looks like the size boxes, its first pick(s) already chosen
+      if (mn) return '<div class="pdp-xreq" data-xg="' + gi + '"><div class="opt-label row between">' + esc(c.name || "Extras") + ': <span data-xg-sel>' + esc(g.extras.slice(0, mn).map(function (e) { return e.name; }).join(", ")) + '</span></div><div class="seg seg--sizes">' +
+        g.extras.map(function (e, i) { var on = i < mn; return '<button type="button" class="' + (on ? "is-active" : "") + '" data-xpick aria-pressed="' + on + '"><span>' + esc(e.name) + "</span><small>+ " + money(e.price) + '</small><input type="checkbox" data-extra="' + e.id + '" hidden' + (on ? " checked" : "") + "></button>"; }).join("") + "</div></div>";
       var rule = mn && mx ? (mn === mx ? "Pick " + mn : "Pick " + mn + "–" + mx) : mn ? "Pick at least " + mn : mx ? "Up to " + mx : "Optional";
       return '<fieldset class="pdp-extras__group" data-xg="' + gi + '"><legend class="opt-label">' + esc(c.name || "Extras") + ' <small class="muted">· <span>' + rule + "</span></small>" + (mn ? ' <small class="pdp-need">Required</small>' : "") + "</legend><div class=\"pdp-extras__chips\">" +
         g.extras.map(function (e) { return '<label class="pdp-chip"><input type="checkbox" data-extra="' + e.id + '"><span>' + esc(e.name) + '</span><small>+ ' + money(e.price) + "</small></label>"; }).join("") + "</div>" +
@@ -2473,6 +2476,20 @@ TortaLive.ready(function () {
       if (fs.classList.contains("is-short")) extrasShort(true);
       paintPrice(); paintMore(); paintBuy();
     }); });
+    // A box in a required group: one-pick groups switch like the sizes; a pick never drops below the minimum
+    opts.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-xpick]"); if (!b) return;
+      var box = b.closest("[data-xg]"), c = XG[+box.dataset.xg].category || {}, mn = c.minPicks || 0, mx = c.maxPicks || 0;
+      var inp = $("[data-extra]", b), on = $$("[data-extra]:checked", box);
+      if (inp.checked) { if (on.length <= mn) return; inp.checked = false; }
+      else if (mx === 1) { on.forEach(function (x) { x.checked = false; }); inp.checked = true; }
+      else if (mx && on.length >= mx) return;
+      else inp.checked = true;
+      var names = [];
+      $$("[data-xpick]", box).forEach(function (x) { var y = $("[data-extra]", x).checked; x.classList.toggle("is-active", y); x.setAttribute("aria-pressed", y); if (y) names.push($("span", x).textContent); });
+      $("[data-xg-sel]", box).textContent = names.join(", ");
+      paintPrice(); paintMore(); paintBuy();
+    });
     // A required group left empty: say so under it and bring it into view (no popup, no toast)
     function extrasShort(quiet) {
       var first = null;
