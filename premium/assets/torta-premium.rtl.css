@@ -654,3 +654,16 @@ html[data-f-nutrition="off"] .tp-pd { grid-template-columns: minmax(0, 5fr) minm
   .tp-pd__content .tp-pd__inside, .tp-pd__content .tp-pd__inside--nolayers { grid-template-columns: minmax(0, 1fr); grid-template-areas: "layers" "alg" "nf" "kcal"; }
   .tp-pd__content .tp-pd__inside--nolayers { grid-template-areas: "alg" "nf" "kcal"; }
 }
+
+/* About this treat sits under the buy area, so the main gallery stays sticky beside it */
+.tp-pd.tp-pd--inline { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; margin-top: 36px; padding-top: 32px; border-top: 1px solid var(--line); }
+.tp-pd--inline .tp-pd__story { position: static; }
+.tp-pd--inline .tp-pd__kicker { margin-bottom: 10px; }
+.tp-pd--inline .tp-pd__desc { max-width: none; font-size: 16.5px; }
+.tp-pd--inline .tp-pd__inside { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "layers alg" "nf nf" "kcal kcal"; }
+.tp-pd--inline .tp-pd__inside--nolayers { grid-template-areas: "alg alg" "nf nf" "kcal kcal"; }
+@media (max-width: 767px) {
+  .tp-pd--inline .tp-pd__inside, .tp-pd--inline .tp-pd__inside--nolayers { grid-template-columns: minmax(0, 1fr); grid-template-areas: "layers" "alg" "nf" "kcal"; }
+  .tp-pd--inline .tp-pd__inside--nolayers { grid-template-areas: "alg" "nf" "kcal"; }
+}
+.tp-toned .pdp { padding-bottom: clamp(56px, 6vw, 88px); }

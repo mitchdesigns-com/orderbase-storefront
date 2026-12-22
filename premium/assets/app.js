@@ -2330,8 +2330,8 @@ TortaLive.ready(function () {
     if (ingBox) {
       var layers = p.layers || [], alg = p.allergens || [];
       ingBox.innerHTML =
-        (layers.length ? '<div class="tn__block"><h3 class="tn__h">' + (p.cat === "cakes" || p.cat === "jars" ? "Layer by layer" : "In every bite") + '</h3><ol class="tn__layers">' + layers.map(function (l, i) { return '<li><span class="tn__n">' + (i + 1) + "</span>" + esc(l) + "</li>"; }).join("") + "</ol></div>"
-          : '<div class="tn__block"><h3 class="tn__h">In every bite</h3><p class="muted">' + esc(p.desc || p.short || "") + "</p></div>") +
+        (layers.length ? '<div class="tn__block"><h3 class="tn__h">' + "Ingredients" + '</h3><ol class="tn__layers">' + layers.map(function (l, i) { return '<li><span class="tn__n">' + (i + 1) + "</span>" + esc(l) + "</li>"; }).join("") + "</ol></div>"
+          : '<div class="tn__block"><h3 class="tn__h">Ingredients</h3><p class="muted">' + esc(p.desc || p.short || "") + "</p></div>") +
         '<div class="tn__block"><h3 class="tn__h">Allergens</h3>' + (alg.length ? '<div class="tn__chips">' + alg.map(function (a) { return '<span class="tn__chip">' + icon("alert", "i-16") + esc(a) + "</span>"; }).join("") + "</div>" : '<p class="muted">No major allergens.</p>') +
         '<p class="tn__note">Made in a kitchen that also handles nuts, milk, eggs, soy and wheat.</p></div>' +
         '<div class="tn__block tn__kcal"><h3 class="tn__h">Energy</h3>' + (p.kcal ? "<b>" + p.kcal + '</b><span>kcal per serving</span>' : '<span class="muted">Varies with the treats in the box</span>') + "</div>";
