@@ -2526,14 +2526,14 @@ TortaLive.ready(function () {
       if (p.soldOut) return;
       var i = lineIndex(), inCart = i >= 0 ? Store.cart()[i].qty : 0;
       document.body.classList.toggle("pdp-in-cart", !!inCart);
-      qtyEl.textContent = inCart || qty;
+      qtyEl.innerHTML = inCart ? "<b>" + inCart + '</b><small class="qty__note">in cart</small>' : String(qty);
       $("[data-p-dec]").setAttribute("aria-label", inCart ? "One less in the cart" : "Decrease");
       $("[data-p-inc]").setAttribute("aria-label", inCart ? "One more in the cart" : "Increase");
       addBtns.forEach(function (b, k) {
         var was = b.classList.contains("is-in-cart");
         if (!!inCart === was && !justAdded) return;
         b.classList.toggle("is-in-cart", !!inCart);
-        b.innerHTML = inCart ? '<span class="pdp-added">' + icon("check", "i-18") + "<span>In your cart</span></span><span class=\"pdp-added__go\">View cart</span>" : addHTML[k];
+        b.innerHTML = inCart ? '<span class="pdp-added">Proceed to cart</span>' + icon("arrow", "i-18") : addHTML[k];
         if (justAdded) { b.classList.remove("is-pop"); void b.offsetWidth; b.classList.add("is-pop"); }
       });
       if (!inCart && typeof paintTotal === "function") paintTotal();
