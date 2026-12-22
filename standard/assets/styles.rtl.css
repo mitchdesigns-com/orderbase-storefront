@@ -5582,3 +5582,7 @@ html body .header__nav :is(.nav > a, .navdrop__link, .mega__btn):focus-visible {
 .qty .is-trash { color: var(--muted); }
 .qty .is-trash:hover { color: var(--error, #c0392b); }
 .line__remove--icon { width: 28px; height: 28px; justify-content: center; }
+
+/* Nav hover: the text takes the brand colour too; its bar stays lighter than the current page's */
+html body .header__nav :is(.nav > a, .navdrop__link, .mega__btn):hover, html body .header__nav .navdrop.is-open .navdrop__link, html body .header__nav .mega.is-open .mega__btn { color: var(--brand-text, var(--brand)) !important; }
+html body .header__nav :is(.nav > a, .navdrop__link, .mega__btn):hover::after, html body .header__nav .navdrop.is-open .navdrop__link::after, html body .header__nav .mega.is-open .mega__btn::after { background: var(--brand); opacity: .35; }
