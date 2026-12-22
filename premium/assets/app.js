@@ -727,7 +727,8 @@ TortaLive.ready(function () {
     // Make Your Own sits right after All products
     nav.splice(1, 0, makeTab); nav = nav.join("");
     // The admin's header links; a link with links under it opens them as a small list
-    var info = MENU.map(function (m) {
+    // The shop already has its own bar of categories below, so the header's Shop link is left out here
+    var info = MENU.filter(function (m) { return safeUrl(m.url) !== "shop.html"; }).map(function (m) {
       var on = isHere(m.url, here) || (safeUrl(m.url) === "blog.html" && here.indexOf("blog-post.html") === 0);
       var top = navLink(m, on ? ' class="is-active" aria-current="page"' : "");
       if (!m.children.length) return top;

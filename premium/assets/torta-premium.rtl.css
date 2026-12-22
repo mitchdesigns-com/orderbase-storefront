@@ -667,3 +667,13 @@ html[data-f-nutrition="off"] .tp-pd { grid-template-columns: minmax(0, 5fr) minm
   .tp-pd--inline .tp-pd__inside--nolayers { grid-template-areas: "alg" "nf" "kcal"; }
 }
 .tp-toned .pdp { padding-bottom: clamp(56px, 6vw, 88px); }
+
+/* Product FAQs: one centred column, compact */
+.pfaq.section { padding-block: clamp(40px, 5vw, 64px); }
+.pfaq .pfaq__grid { grid-template-columns: minmax(0, 1fr); gap: 20px; max-width: 760px; margin-inline: auto; }
+.pfaq .pfaq__intro { position: static; text-align: center; }
+.pfaq .pfaq__intro .eyebrow { display: block; }
+.pfaq .pfaq__intro h2 { margin: 4px 0 0; }
+.pfaq .pfaq__intro p { margin: 6px 0 0; }
+.pfaq .pfaq__list { display: grid; gap: 8px; }
+.pfaq .pfaq__list .acc { margin: 0; }
