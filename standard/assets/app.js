@@ -3141,6 +3141,9 @@ TortaLive.ready(function () {
       var g = l.dataset.shipTo ? "shiptype" : "date", k = l.dataset.shipTo || l.dataset.dateTo, row = $('[data-optgroup="' + g + '"] [data-opt="' + k + '"]');
       if (!row) return;
       if (row.classList.contains("is-disabled")) { var mm = $('[data-opt-meta="' + k + '"]'); toast(mm ? mm.textContent : "Not available", "error"); return; }
+      // Pickup and a scheduled time only take over once confirmed in their popup: closing it without a
+      // branch or a slot leaves delivery / instant as they were
+      if (row.dataset.opens && !(k === "pickup" && state.branchId) && !(k === "later" && state.slot)) { openOverlay(row.dataset.opens); return; }
       row.click();
     });
     form.addEventListener("opt:change", function (e) {
@@ -3232,7 +3235,7 @@ TortaLive.ready(function () {
       pickedStore = PICK_TREE[spCity.value][spArea.value][+b.dataset.spStore];
       spConfirm.disabled = false;
     });
-    spConfirm.addEventListener("click", function () { if (!pickedStore) return; setMeta("pickup", pickedStore.name.replace("Branch Name — ", "") + " branch"); state.storeName = pickedStore.name; state.branchId = pickedStore.id; closeOverlay(); syncSummary(); pickupTimes(); });
+    spConfirm.addEventListener("click", function () { if (!pickedStore) return; setMeta("pickup", pickedStore.name.replace("Branch Name — ", "") + " branch"); state.storeName = pickedStore.name; state.branchId = pickedStore.id; closeOverlay(); if (selected("shiptype") !== "pickup") select("shiptype", "pickup"); syncSummary(); pickupTimes(); });
     function spFill() {
       var cities = Object.keys(PICK_TREE);
       spCity.innerHTML = cities.map(function (c) { return "<option>" + c + "</option>"; }).join("");
@@ -3316,7 +3319,7 @@ TortaLive.ready(function () {
       if (!pickSlot) return;
       var text = TortaSlots.when(shown.days[pickDay], pickSlot, shown.timeZone);
       if (selected("shiptype") === "pickup") { state.pickupAt = pickSlot.start; setMeta("pickup", storeLabel() + " · " + text); }
-      else { state.slot = { start: pickSlot.start, end: pickSlot.end }; setMeta("later", text); }
+      else { state.slot = { start: pickSlot.start, end: pickSlot.end }; setMeta("later", text); if (selected("date") !== "later") select("date", "later"); }
       closeOverlay();
     });
     // A branch that takes pickups at set times asks for one; one that does not keeps "ready in 30 minutes"
