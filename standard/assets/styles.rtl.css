@@ -5542,3 +5542,6 @@ body.pdp-in-cart .pdp__buy [data-p-qty] { flex: 1 1 auto; min-width: 0; }
 .line__meta .vtag { display: inline; }
 .line__meta .vtag + .vtag::before { content: none; }
 .line__meta .vtag:not(:last-child)::after { content: "·"; margin: 0 6px; color: var(--muted); }
+
+/* RTL: the notch cut for the cart count follows the badge to the top-left corner */
+[dir="rtl"] .cartbtn:has(.badge-count:not(:empty))::before { -webkit-mask: radial-gradient(circle at 4px 4px, transparent 12px, #000 12.5px); mask: radial-gradient(circle at 4px 4px, transparent 12px, #000 12.5px); }
