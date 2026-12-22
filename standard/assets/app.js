@@ -664,9 +664,17 @@ TortaLive.ready(function () {
   /* Make Your Own: the admin's Build Your Own as it lists it, the Cake builder first, then each
      builder in the admin's order. A type shows while it is on: the cake while it has shapes and
      prices, a builder while it is offered and has a size. Its line and picture are its Settings'. */
+  function cakeLine(c) {
+    // Written in the page's language here, since it is built from the API's (already translated) names
+    var T = function (x) { return window.TortaI18n ? window.TortaI18n.t(x) : x; };
+    var sh = c.shapes || [], names = sh.length > 1 ? sh.slice(0, -1).join(T(", ")) + " " + T("or") + " " + sh[sh.length - 1] : sh.join("");
+    return [names, isFinite(c.from) ? T("From " + money(c.from)) : ""].filter(Boolean).join(" · ");
+  }
   function makeTypes() {
     var D = window.TortaData || {}, out = [];
-    if (D.CAKE) out.push({ key: "cake", href: "build-cake.html", name: "Custom Cake", intro: "Pick the shape, the size, the flavour and the decoration, then add a message.",
+    // The cake builder has no name, line or picture of its own in the admin: its card says what
+    // the builder offers (its shapes and lowest price) and shows its first decoration's picture
+    if (D.CAKE) out.push({ key: "cake", href: "build-cake.html", name: "Cake Builder", intro: cakeLine(D.CAKE),
       image: D.CAKE.image || "", lead: D.CAKE.leadTimeHours || 0 });
     (D.BUILDERS || []).forEach(function (b) {
       out.push({ key: b.key, href: "builder.html?key=" + encodeURIComponent(b.key), name: b.name, intro: b.intro || "", image: b.image || "", lead: b.leadTimeHours || 0 });

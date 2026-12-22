@@ -1260,3 +1260,9 @@ Object.assign(window.TortaAR, {
   "Step 1 of 11": "الخطوة 1 من 11"
 });
 Object.assign(window.TortaAR, { "Step by step: shape, type, size, height, flavour, extras, decoration and a message. We bake it to order.": "خطوة بخطوة: الشكل والنوع والحجم والارتفاع والنكهة والإضافات والتزيين والرسالة. ونخبزها لك حسب الطلب." });
+Object.assign(window.TortaAR, {
+  "Cake Builder": "صانع التورتة", "Cake Builder — Torta Pâtisserie": "صانع التورتة — Torta Pâtisserie",
+  "Round, Square or Rectangle · From EGP 800": "دائري أو مربع أو مستطيل · من 800 ج.م",
+  "100 g · + EGP 150": "100 جم · + 150 ج.م", "Large · + EGP 250": "كبير · + 250 ج.م", "Small · + EGP 100": "صغير · + 100 ج.م"
+});
+Object.assign(window.TortaAR, { "or": "أو", ", ": "، " });

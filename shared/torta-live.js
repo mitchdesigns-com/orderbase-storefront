@@ -400,7 +400,8 @@
       D.POPUPS = x[10] ? x[10].data || [] : [];
       D.BUILDERS = x[12] ? (x[12].data || []).filter(function (b) { return b && b.key && b.sizeCount; }) : [];
       var cake = x[11] && x[11].data;
-      D.CAKE = cake && (cake.shapes || []).length && (cake.prices || []).length ? { leadTimeHours: cake.leadTimeHours, image: ((cake.styles || []).filter(function (s) { return s.image; })[0] || {}).image || null } : null;
+      D.CAKE = cake && (cake.shapes || []).length && (cake.prices || []).length ? { leadTimeHours: cake.leadTimeHours, image: ((cake.styles || []).filter(function (s) { return s.image; })[0] || {}).image || null,
+        shapes: cake.shapes.map(function (s) { return s.name; }), from: Math.min.apply(null, cake.prices.map(function (p) { return p.price; })) } : null;
       D.POINTS = {};
       // Under "Products priced in points", the products with a points price (docs/api/loyalty.md)
       if (!D.LOYALTY || D.LOYALTY.model !== "points_price") return;
