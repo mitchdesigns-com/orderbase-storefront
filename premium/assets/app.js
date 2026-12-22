@@ -2401,11 +2401,20 @@ TortaLive.ready(function () {
     opts.innerHTML = html;
     var pop = null;
     if (more) {
-      var oldPop = $('[data-modal="personalise"]'); if (oldPop) oldPop.remove();
-      document.body.insertAdjacentHTML("beforeend", '<div class="modal modal--sheet pdp-pop" data-modal="personalise" role="dialog" aria-modal="true" aria-labelledby="pdp-pop-title"><span class="sheet-handle" aria-hidden="true"></span>' +
-        '<div class="modal__head"><div><h3 id="pdp-pop-title">Add-ons</h3><p class="muted pdp-pop__sub">' + esc(p.name) + '</p></div><button type="button" class="icon-btn" data-close aria-label="Close">' + icon("close") + "</button></div>" +
-        '<div class="modal__body pdp-pop__body">' + more + '</div><div class="pdp-pop__foot"><button type="button" class="btn btn--primary btn--block" data-close>Done <span data-pdp-pop-total></span></button></div></div>');
-      pop = $('[data-modal="personalise"]');
+      // A side drawer (from the end edge; a sheet on phones) with every add-on as a row to tick, and
+      // its own Add to cart, so the shopper picks and adds without going back to the page
+      var oldPop = $('[data-overlay="personalise"]'); if (oldPop) oldPop.remove();
+      document.body.insertAdjacentHTML("beforeend", '<aside class="drawer pdp-xdrawer" data-overlay="personalise" role="dialog" aria-modal="true" aria-labelledby="pdp-pop-title">' +
+        '<div class="drawer__head"><div class="pdp-xdrawer__title">' + (p.img ? '<img src="' + esc(p.img) + '" alt="">' : "") + '<div><h3 id="pdp-pop-title">Add-ons</h3><p class="muted">' + esc(p.name) + '</p></div></div><button type="button" class="icon-btn" data-close aria-label="Close">' + icon("close") + "</button></div>" +
+        '<div class="drawer__body pdp-xdrawer__body">' + more + "</div>" +
+        '<div class="drawer__foot pdp-xdrawer__foot"><div class="pdp-xdrawer__sum"><span>Add-ons</span><b data-xd-extras>None yet</b></div>' +
+        '<button type="button" class="btn btn--primary btn--lg btn--block" data-xd-add></button></div></aside>');
+      pop = $('[data-overlay="personalise"]');
+      $("[data-xd-add]", pop).addEventListener("click", function () {
+        var b = $(".pdp__buy [data-p-add]"); if (!b) return;
+        closeOverlay();
+        setTimeout(function () { b.click(); }, 0); // in the cart already: Proceed to cart opens the cart
+      });
       $("[data-pdp-more]", opts).addEventListener("click", function () { openOverlay("personalise"); });
     }
     // The page and the popup both hold choices
@@ -2416,7 +2425,7 @@ TortaLive.ready(function () {
       var got = $("[data-pdp-more-got]", opts); if (!got || !pop) return;
       var xs = pickedExtras().filter(function (e) { return $('[data-extra="' + e.id + '"]', pop); }), msg = $("[data-p-message]", pop), n = xs.length + (msg && msg.value.trim() ? 1 : 0), sum = extrasSum(xs);
       got.hidden = !n; got.textContent = n ? (sum ? "+ " + money(sum) : n + " added") : "";
-      var tot = $("[data-pdp-pop-total]", pop); if (tot) tot.textContent = sum ? "· + " + money(sum) : "";
+      paintDrawer();
     }
     boxes.forEach(function (bx) { bx.addEventListener("input", function (e) { if (e.target.matches("[data-p-message]")) { paintMore(); paintBuy(); } }); });
     function pickedExtras() {
@@ -2554,8 +2563,17 @@ TortaLive.ready(function () {
         if (justAdded) { b.classList.remove("is-pop"); void b.offsetWidth; b.classList.add("is-pop"); }
       });
       if (!inCart && typeof paintTotal === "function") paintTotal();
+      paintDrawer();
     }
-    on("cart", function () { paintBuy(); });
+    function paintDrawer() {
+      if (!pop) return;
+      var xs = pickedExtras(), sum = extrasSum(xs.filter(function (e) { return $('[data-extra="' + e.id + '"]', pop); }));
+      var ex = $("[data-xd-extras]", pop); if (ex) ex.textContent = sum ? "+ " + money(sum) : "None yet";
+      var btn = $("[data-xd-add]", pop); if (!btn) return;
+      if (lineIndex() >= 0) btn.innerHTML = "<span>Proceed to cart</span>" + icon("arrow", "i-18");
+      else btn.innerHTML = icon("plus", "i-18") + "<span>Add to cart</span><span>·</span><span>" + money((unitPrice(p, sel.size) + extrasSum(xs)) * qty) + "</span>";
+    }
+    on("cart", function () { paintBuy(); paintDrawer(); });
     addBtns.forEach(function (b) {
       b.addEventListener("click", function () {
         if (b.classList.contains("is-in-cart")) { openOverlay("cart"); return; }
