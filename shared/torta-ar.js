@@ -1305,3 +1305,5 @@ Object.assign(window.TortaAR, { "Add to product": "أضف إلى المنتج" }
 Object.assign(window.TortaAR, { "Message on the cake": "الرسالة على الكيكة", "Free": "مجاني", "Earn": "اكسب", "points": "نقطة" });
 Object.assign(window.TortaAR, { "Schedule order": "جدولة الطلب", "Deliver now": "التوصيل الآن", "Delivery time": "وقت التوصيل", "Within 60–75 minutes": "خلال 60–75 دقيقة" });
 Object.assign(window.TortaAR, { "Add promo code": "أضف كود الخصم", "Enter your code": "اكتب الكود" });
+Object.assign(window.TortaAR, { "Your free gift": "هديتك المجانية", "Choose one": "اختر واحدة" });
+Object.assign(window.TortaAR, { "100% secure checkout": "إتمام طلب آمن 100%" });

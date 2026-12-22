@@ -2986,14 +2986,33 @@ TortaLive.ready(function () {
       // A gift product the branch cannot give says why; free delivery on a pickup needs no note
       var off = quote ? (quote.gifts || []).filter(function (g) { return !g.given && g.reason && g.kind !== "free_shipping"; }) : [];
       box.hidden = !gl.length && !picks.length && !off.length;
-      box.innerHTML = gl.map(function (l) {
-        return '<div class="co-gift">' + icon("gift", "i-18") + "<span><b>" + esc(giftName(l)) + "</b> × " + l.quantity + '</span><span class="pill pill--success">Gift</span></div>';
-      }).join("") + picks.map(function (g) {
+      // One card per gift offer: a head (gift icon, "Your free gift", the offer's name, Free) and the gift
+      // itself as photo tiles; an offer that lets the shopper choose makes the tiles selectable
+      function gProd(id) { for (var i = 0; i < PRODUCTS.length; i++) if (PRODUCTS[i].apiId === id) return PRODUCTS[i]; return null; }
+      function gTile(name, id, qty, input, chosen) {
+        var pr = gProd(id), img = pr && pr.img;
+        return '<label class="gtile' + (chosen ? " is-on" : "") + (input ? "" : " is-static") + '">' + (input || "") +
+          '<span class="gtile__img">' + (img ? '<img src="' + esc(img) + '" alt="" loading="lazy">' : icon("gift", "i-24")) + '</span>' +
+          '<span class="gtile__name">' + esc(name) + (qty > 1 ? " × " + qty : "") + '</span>' +
+          (pr && pr.price ? '<s class="gtile__was">' + money(pr.price * (qty || 1)) + '</s>' : "") +
+          (input ? '<span class="gtile__tick" aria-hidden="true">' + icon("check", "") + '</span>' : "") + "</label>";
+      }
+      function gHead(sub, hint) {
+        return '<div class="gcard__head"><span class="gcard__icon">' + icon("gift", "i-20") + '</span><span class="gcard__txt"><b><span>Your free gift</span></b>' +
+          (sub ? "<small>" + esc(sub) + "</small>" : "") + '</span><span class="gcard__free">' + (hint || "<span>Free</span>") + "</span></div>";
+      }
+      var pickIds = picks.map(function (g) { return String(g.id); });
+      var loose = gl.filter(function (l) { return pickIds.indexOf(String(l.giftId)) < 0; });
+      box.innerHTML = (loose.length ? '<div class="gcard">' + gHead("", "") + '<div class="gcard__tiles">' + loose.map(function (l) {
+        return gTile(giftName(l), l.productId, l.quantity, "", true);
+      }).join("") + "</div></div>" : "") + picks.map(function (g) {
         var n = g.pickCount || 1, mine = state.giftPicks[g.id];
-        return '<fieldset class="co-gift-pick" data-pick-n="' + n + '"><legend>' + esc(giftName(g)) + ": pick " + (n > 1 ? n + " gifts" : "your gift") + "</legend>" + g.choices.map(function (c, k) {
+        return '<fieldset class="gcard" data-pick-n="' + n + '"><legend class="sr-only">' + esc(giftName(g)) + "</legend>" +
+          gHead(giftName(g), n > 1 ? "<span>Choose " + n + "</span>" : "<span>Choose one</span>") + '<div class="gcard__tiles">' + g.choices.map(function (c, k) {
           var id = c.productId != null ? c.productId : c.id, chosen = mine ? mine.indexOf(id) > -1 : k < n;
-          return '<label class="check"><input type="' + (n > 1 ? "checkbox" : "radio") + '" name="gp-' + g.id + '" data-gift-pick="' + g.id + '" value="' + id + '"' + (chosen ? " checked" : "") + "><span>" + esc(giftName(c) || ("Product " + id)) + "</span></label>";
-        }).join("") + "</fieldset>";
+          var inp = '<input class="sr-only" type="' + (n > 1 ? "checkbox" : "radio") + '" name="gp-' + g.id + '" data-gift-pick="' + g.id + '" value="' + id + '"' + (chosen ? " checked" : "") + ">";
+          return gTile(giftName(c) || ("Product " + id), id, 1, inp, chosen);
+        }).join("") + "</div></fieldset>";
       }).join("") + off.map(function (g) { return '<p class="muted co-gift-off">' + esc(giftName(g)) + ": " + esc(g.reason) + "</p>"; }).join("");
     }
     $("[data-summary-gifts]").addEventListener("change", function (e) {
