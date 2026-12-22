@@ -2016,7 +2016,7 @@ TortaLive.ready(function () {
     // gifting stay behind their own switches
     var hl = $("[data-highlights]");
     if (hl) {
-      var B = D.BRANCH_LIST || [], pickups = B.filter(function (b) { return b.pickup; }).length, pays = (D.PAYMENTS || []).map(function (m) { return m.name; });
+      var B = D.BRANCH_LIST || [], pickups = B.filter(function (b) { return b.pickup; }).length, pays = (D.PAYMENTS || []).filter(function (m) { return m.code === "cod" || m.code === "card"; }).map(function (m) { return m.name; });
       var free = isFinite(CONFIG.freeShippingAt) && CONFIG.freeShippingAt > 0;
       var items = [
         CONFIG.deliveryFee != null ? ["truck", free ? "Free delivery over " + money(CONFIG.freeShippingAt) : "Delivery " + money(CONFIG.deliveryFee), free ? money(CONFIG.deliveryFee) + " below that" : ""] : null,
@@ -2761,7 +2761,7 @@ TortaLive.ready(function () {
       // One way to pay (checkout-orders.md): the wallet or a gift card only when it is the method chosen
       var pay = selected("payment");
       if (pay === "gift-card" && state.cards.length) b.giftCardCodes = state.cards.slice();
-      if (pay === "wallet" && LIVE.signedIn()) b.wallet = true;
+      if (state.useWallet && LIVE.signedIn()) b.wallet = true;
       if (giftPriced()) b.gift = { wrap: state.giftWrap, cardId: state.giftCard };
       return b;
     }
@@ -2782,6 +2782,7 @@ TortaLive.ready(function () {
           quote = r.data; state.quoteError = null; cakeTimes(madeToOrder(quote)); paintSummary(); if (then) then(quote);
         }, function (e) {
           if (seq !== quoteSeq) return;
+          if (state.useWallet && !then) { state.useWallet = false; var wt = $("[data-wallet-toggle]"); if (wt) wt.checked = false; toast(e.message, "error"); requestQuote(); return; }
           quote = null; state.quoteError = whyOf(e.message); paintSummary(); if (then) then(null, e);
         });
       }, then ? 0 : 250);
@@ -2863,6 +2864,7 @@ TortaLive.ready(function () {
       $("[data-summary-sub]").textContent = money(sub);
       $("[data-summary-delivery]").innerHTML = selected("shiptype") === "pickup" ? '<b class="text-success">Free</b>' : !delivLoc ? '<span class="muted">Pin your location</span>' : !quote ? '<span class="muted">' + (state.quoteError ? esc(state.quoteError) : "Working it out…") + "</span>" : delivery ? money(delivery) : '<b class="text-success">Free</b>';
       $("[data-summary-discount-row]").hidden = !discount;
+      if (state.promo && typeof paintBadge === "function" && quote) paintBadge(discount);
       $("[data-summary-discount]").textContent = "− " + money(discount);
       var gq = quote && quote.gift;
       $("[data-summary-wrap-row]").hidden = !(gq && gq.wrap);
@@ -2920,14 +2922,25 @@ TortaLive.ready(function () {
     // (checkout-orders.md § Payment and status). Each row shows while its method and feature are on.
     var payCodes = window.TortaData.PAYMENTS ? window.TortaData.PAYMENTS.map(function (m) { return m.code; }) : null;
     function payOn(code) { return !payCodes || payCodes.indexOf(code) > -1; }
-    var wRow = $("[data-pay-wallet]");
-    if (wRow) wRow.hidden = !payOn("wallet") || !on_("wallet") || !LIVE.signedIn() || !(Store.wallet() > 0);
-    function paintWalletRow(balance, total) {
-      if (!wRow || wRow.hidden) return;
-      var short = !!quote && balance < total;
-      wRow.classList.toggle("is-disabled", short);
-      setMeta("wallet", !quote ? "" : short ? "Doesn’t cover this order" : "Covers this order", short);
-      if (short && selected("payment") === "wallet") { var alt = $('[data-optgroup="payment"] .optrow:not(.is-disabled):not([hidden])'); select("payment", alt ? alt.dataset.opt : null); }
+    // The wallet is not a way to pay of its own: a switch in the summary takes its balance off the
+    // total, and cash or a card pays the rest. The rider collects a whole order, so cash cannot pay
+    // what the wallet leaves (checkout-orders.md): with the wallet on and something left, it is a card.
+    var wUse = $("[data-wallet-use]"), wTog = $("[data-wallet-toggle]");
+    if (wUse) {
+      wUse.hidden = !payOn("wallet") || !on_("wallet") || !LIVE.signedIn() || !(Store.wallet() > 0);
+      wTog.addEventListener("change", function () { state.useWallet = wTog.checked; wUse.classList.toggle("is-on", wTog.checked); syncSummary(); });
+    }
+    function paintWalletRow() {
+      var cod = $('[data-optgroup="payment"] [data-opt="cod"]'); if (!cod || state.gift) return;
+      var block = !!state.useWallet && !!quote && quote.due > 0;
+      if (block) {
+        cod.classList.add("is-disabled"); cod.dataset.why = "wallet"; setMeta("cod", "Not with wallet balance", true);
+        if (selected("payment") === "cod") { var alt = $('[data-optgroup="payment"] .optrow:not(.is-disabled):not([hidden])'); select("payment", alt ? alt.dataset.opt : null); }
+      } else if (cod.dataset.why === "wallet") {
+        delete cod.dataset.why; cod.classList.remove("is-disabled"); setMeta("cod", "Pay when it arrives", false);
+      }
+      var none = state.useWallet && quote && quote.due === 0;
+      $$('[data-optgroup="payment"]').forEach(function (g) { g.classList.toggle("is-covered", !!none); });
     }
     var gcBox = $("[data-gc-box]"), gcRow = $("[data-pay-gc]");
     if (gcRow && payOn("gift-card") && (window.TortaData.GIFT_CARDS || []).length) {
@@ -3228,8 +3241,22 @@ TortaLive.ready(function () {
 
     // ---- Promo ----
     var promo = $("[data-promo]"), pInput = $("[data-promo-input]", promo), pMsg = $("[data-promo-msg]", promo), pBtn = $("[data-promo-apply]", promo);
+    var pOpen = $("[data-promo-open]", promo), pBox = $("[data-promo-box]", promo), pLabel = $("[data-promo-badge]", promo), pEnd = $("[data-promo-end]", promo);
+    function paintBadge(saved) {
+      var on = !!state.promo;
+      promo.classList.toggle("is-applied", on);
+      pLabel.textContent = on ? state.promo + " · − " + money(saved || 0) : "Have a promo code?";
+      pEnd.innerHTML = icon(on ? "close" : (pBox.hidden ? "plus" : "minus"), "i-16");
+      pOpen.setAttribute("aria-label", on ? "Remove promo code " + state.promo : "Add a promo code");
+      pOpen.setAttribute("aria-expanded", String(!pBox.hidden));
+    }
+    pOpen.addEventListener("click", function () {
+      if (state.promo) { applyPromo(); return; }
+      pBox.hidden = !pBox.hidden; if (pBox.hidden) pMsg.hidden = true; paintBadge();
+      if (!pBox.hidden) setTimeout(function () { pInput.focus(); }, 30);
+    });
     function applyPromo() {
-      if (state.promo) { state.promo = null; promo.classList.remove("is-applied"); pInput.disabled = false; pInput.value = ""; pBtn.textContent = "Apply"; pMsg.hidden = true; syncSummary(); return; }
+      if (state.promo) { state.promo = null; pInput.disabled = false; pInput.value = ""; pBtn.textContent = "Apply"; pMsg.hidden = true; pBox.hidden = true; paintBadge(); syncSummary(); return; }
       var code = pInput.value.trim().toUpperCase();
       var refuse = function (msg) {
         state.promo = null;
@@ -3246,9 +3273,9 @@ TortaLive.ready(function () {
         if (!q) return refuse(esc(err ? err.message : "We couldn’t check that code."));
         if (!c) return refuse("“" + esc(code) + "” isn’t a valid code.");
         if (!c.met || !c.applied) { var why = c.reason || "This code doesn’t apply to this order."; refuse(esc(why)); requestQuote(); return; }
-        promo.classList.add("is-applied"); pInput.value = code; pInput.disabled = true; pBtn.textContent = "Remove";
+        pInput.value = ""; pBox.hidden = true; paintBadge(q.discount);
         pMsg.hidden = false; pMsg.className = "promo__msg text-success"; pMsg.textContent = "Code applied — you save " + money(q.discount) + ".";
-        var r = pBtn.getBoundingClientRect(); confetti(r.left + r.width / 2, r.top);
+        var r = pOpen.getBoundingClientRect(); confetti(r.left + r.width / 2, r.top);
       });
     }
     // Phones: tapping the promo box opens a bottom sheet with the field, instead of typing inline in the summary
@@ -3386,7 +3413,7 @@ TortaLive.ready(function () {
     function orderBody(ship, pay) {
       var el = form.elements, val = function (n) { return el[n] ? String(el[n].value || "").trim() : ""; };
       var body = {
-        channel: "web", paymentMethod: pay, deliveryType: ship === "pickup" ? "pickup" : "delivery"
+        channel: "web", paymentMethod: state.useWallet && state.totals && state.totals.due === 0 ? "wallet" : pay, deliveryType: ship === "pickup" ? "pickup" : "delivery"
       };
       Object.assign(body, basket(true));
       if (state.promo) body.couponCode = state.promo;

@@ -1276,3 +1276,5 @@ Object.assign(window.TortaAR, {
   "Today 10:00 – 15:00, 16:00 – 22:00": "اليوم 10:00 – 15:00، 16:00 – 22:00", "Today 08:00 – 00:00": "اليوم 08:00 – 00:00", "Closed today": "مغلق اليوم"
 });
 Object.assign(window.TortaAR, { "Delivery": "التوصيل", "free over": "مجاني فوق" });
+Object.assign(window.TortaAR, { "Have a promo code?": "عندك كود خصم؟", "Use wallet balance": "استخدم رصيد المحفظة", "Available:": "المتاح:", "Not with wallet balance": "غير متاح مع رصيد المحفظة", "Add a promo code": "أضف كود خصم" });
+Object.assign(window.TortaAR, { "· free over": "· مجاني فوق" });

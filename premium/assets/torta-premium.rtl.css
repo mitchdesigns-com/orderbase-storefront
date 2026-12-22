@@ -594,3 +594,38 @@ html[dir="rtl"] .navmega .i { transform: scaleX(-1); }
 .navdrop__panel .navmega__img, .navdrop__panel .navmega__img:hover { display: block; min-height: 240px; padding: 0 !important; margin: 0; border-radius: 0 !important; overflow: hidden; background: #F7EDE6 !important; }
 .navmega__img img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 60% 50%; transition: transform .8s cubic-bezier(.2, .8, .2, 1); }
 .navmega__img:hover img { transform: scale(1.04); }
+
+
+/* =====================================================================
+   PRODUCT PAGE · Premium's own: the dessert on a stage of its flavour colour,
+   a handwritten category kicker, a display title, and one buy dock with the live total
+   ===================================================================== */
+.tp-toned .pdp { gap: clamp(32px, 4vw, 72px); }
+.tp-toned .gallery__main .ph--photo { background: radial-gradient(circle at 50% 54%, color-mix(in srgb, var(--tone) 24%, #fff) 0 40%, color-mix(in srgb, var(--tone) 10%, #fff) 40.3% 54%, color-mix(in srgb, var(--tone) 5%, #fff) 54.3%) !important; border-radius: 32px; }
+.tp-toned .gallery__main .ph--photo > img { mix-blend-mode: multiply; }
+.tp-toned .gallery__thumbs .ph--photo { background: color-mix(in srgb, var(--tone) 8%, #fff) !important; border-radius: 16px; }
+.tp-toned .gallery__thumbs .ph--photo > img { mix-blend-mode: multiply; }
+.tp-pdp-kicker { display: inline-block; margin-top: 6px; font: 600 26px/1 var(--font-eyebrow, "Caveat", cursive); color: color-mix(in srgb, var(--tone, var(--brand)) 55%, #2A1030); }
+.tp-pdp-kicker:hover { text-decoration: underline; text-underline-offset: 4px; }
+.tp-toned .pdp h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(34px, 3.2vw, 50px); line-height: 1; letter-spacing: -.03em; margin: 6px 0 12px; text-wrap: balance; }
+.tp-toned .pdp__price { font-size: 30px; letter-spacing: -.02em; }
+
+/* the buy dock: quantity and the pill CTA in one soft tray */
+.pdp .pdp__buy { align-items: center; gap: 10px; padding: 8px; border-radius: 999px; background: color-mix(in srgb, var(--tone, var(--brand)) 9%, #fff); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone, var(--brand)) 18%, transparent); }
+.pdp .pdp__buy .qty { height: 56px; border-radius: 999px !important; background: #fff; border: 0; box-shadow: 0 1px 2px rgba(42, 16, 48, .08); }
+.pdp .pdp__buy .btn--primary.tp-add { height: 56px; border-radius: 999px !important; justify-content: space-between; gap: 12px; padding: 0 24px 0 8px; background: #2A1030; color: #fff; box-shadow: 0 10px 22px -10px rgba(42, 16, 48, .55); font-size: 16px; transition: background-color .2s ease, transform .15s ease; }
+.pdp .pdp__buy .btn--primary.tp-add:hover { background: var(--brand); }
+.pdp .pdp__buy .btn--primary.tp-add:active { transform: scale(.98); }
+.tp-add__label { display: inline-flex; align-items: center; gap: 10px; }
+.tp-add__total { display: inline-flex; align-items: center; height: 42px; padding: 0 16px; border-radius: 999px; background: rgba(255, 255, 255, .14); font-weight: 800; font-variant-numeric: tabular-nums; }
+.tp-add__total:empty { display: none; }
+.pdp .pdp__buy .btn--primary.tp-add:disabled { background: var(--line-strong); box-shadow: none; justify-content: center; }
+@media (max-width: 767px) {
+  .tp-toned .gallery__main .ph--photo { border-radius: 24px; }
+  .tp-toned .pdp { grid-template-columns: minmax(0, 1fr); }
+  .pdp .pdp__buy { gap: 6px; padding: 6px; }
+  .pdp .pdp__buy .btn--primary.tp-add { min-width: 0; padding-inline: 18px 6px; font-size: 15px; }
+  .tp-add__label .i { display: none; }
+  .tp-add__total { padding: 0 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .pdp .pdp__buy .btn--primary.tp-add { transition: none; } }

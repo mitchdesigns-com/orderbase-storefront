@@ -149,25 +149,6 @@
                 <span class="optrow__body"><span class="optrow__title">Credit / debit card</span><span class="optrow__sub">Secure payment page</span></span>
                 <span class="optrow__meta" data-opt-meta="card"><span class="pay-logos"><span>VISA</span><span>MC</span><span>MEEZA</span></span></span>
               </label>
-              <label class="optrow" data-opt="wallet" data-pay-wallet hidden>
-                <input type="radio" name="payment" value="wallet" class="sr-only">
-                <span class="optrow__radio"></span>
-                <span class="optrow__icon"><span data-i="wallet"></span></span>
-                <span class="optrow__body"><span class="optrow__title">Wallet</span><span class="optrow__sub">Balance: <b data-wallet-balance></b></span></span>
-                <span class="optrow__meta" data-opt-meta="wallet"></span>
-              </label>
-              <label class="optrow" data-opt="gift-card" data-pay-gc hidden>
-                <input type="radio" name="payment" value="gift-card" class="sr-only">
-                <span class="optrow__radio"></span>
-                <span class="optrow__icon"><span data-i="gift"></span></span>
-                <span class="optrow__body"><span class="optrow__title">Gift card</span><span class="optrow__sub">Pay with a gift card code</span></span>
-                <span class="optrow__meta" data-opt-meta="gift-card"></span>
-              </label>
-            </div>
-            <div class="promo" data-gc-box hidden style="margin-top:12px">
-              <div class="promo__box"><span data-i="gift" class="i-18"></span><input class="input" placeholder="Gift card code" data-gc-input aria-label="Gift card code" autocomplete="off" autocapitalize="characters"><button type="button" class="btn btn--ghost btn--sm" data-gc-apply>Apply</button></div>
-              <p class="promo__msg" data-gc-msg role="alert" hidden></p>
-              <div class="gc-codes" data-gc-list></div>
             </div>
             <p class="pay-none" data-pay-none role="status" hidden></p>
             <p class="pay-hint" data-pay-hint hidden><span data-i="lock" class="i-16"></span><span>You’ll enter your card details securely on the next page.</span></p>
@@ -187,9 +168,15 @@
           <div data-summary-lines></div>
           <div class="co-gifts" data-summary-gifts hidden></div>
           <div data-co-meter></div>
-          <div class="promo" data-promo data-feat="promo">
-            <div class="promo__box"><span data-i="tag" class="i-18"></span><input class="input" placeholder="Promo code" data-promo-input aria-label="Promo code" autocomplete="off"><button type="button" class="btn btn--ghost btn--sm" data-promo-apply>Apply</button></div>
+          <div class="promo promo--badge" data-promo data-feat="promo">
+            <button type="button" class="promo-badge" data-promo-open aria-expanded="false"><span data-i="tag" class="i-16"></span><span class="promo-badge__txt" data-promo-badge>Have a promo code?</span><span class="promo-badge__end" data-promo-end><span data-i="plus" class="i-16"></span></span></button>
+            <div class="promo__box" data-promo-box hidden><span data-i="tag" class="i-18"></span><input class="input" placeholder="Promo code" data-promo-input aria-label="Promo code" autocomplete="off"><button type="button" class="btn btn--ghost btn--sm" data-promo-apply>Apply</button></div>
             <p class="promo__msg" data-promo-msg hidden></p>
+          </div>
+          <div class="toggle-card wallet-use" data-wallet-use hidden>
+            <span class="toggle-card__icon"><span data-i="wallet"></span></span>
+            <div class="toggle-card__body"><div class="toggle-card__title">Use wallet balance</div><div class="toggle-card__sub">Available: <b data-wallet-balance></b></div></div>
+            <label class="switch"><input type="checkbox" data-wallet-toggle aria-label="Use wallet balance"><span class="switch__track"></span></label>
           </div>
           <div data-order-note></div>
           <div class="totals">
