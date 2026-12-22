@@ -5017,3 +5017,20 @@ body.pdp-in-cart .pdp__buy [data-p-qty] { flex: 1 1 auto; min-width: 0; }
 .pdp-acat__from { font-size: 11.5px; line-height: 1.3; }
 .pdp-acat__n { top: -7px; inset-inline-end: -7px; box-shadow: 0 0 0 2px #fff; }
 .pdp-xpanel .pdp__msg { margin: 0; }
+
+/* Nav bar states, one calm system: no pills or cards. Hover darkens the text and draws a soft bar
+   under it; the current page is brand-coloured with a full bar sitting on the nav's bottom line.
+   Same weight in every state, so nothing shifts. */
+html body .header__nav .nav > a, html body .header__nav .navdrop__link, html body .header__nav .mega__btn { position: relative; background: transparent !important; box-shadow: none !important; border: 0 !important; text-decoration: none !important; font-weight: 500 !important; color: var(--ink-2) !important; transition: color .2s ease; }
+html body .header__nav .nav > a::after, html body .header__nav .navdrop__link::after, html body .header__nav .mega__btn::after { content: "" !important; display: block !important; position: absolute; left: 10px; right: 10px; bottom: -6px; top: auto; height: 2px; border-radius: 2px 2px 0 0; background: var(--ink); opacity: 0; transform: scaleX(.4); transition: opacity .2s ease, transform .25s ease; pointer-events: none; }
+html body .header__nav :is(.nav > a, .navdrop__link, .mega__btn):hover, html body .header__nav .navdrop.is-open .navdrop__link, html body .header__nav .mega.is-open .mega__btn { color: var(--ink) !important; background: transparent !important; box-shadow: none !important; }
+html body .header__nav :is(.nav > a, .navdrop__link, .mega__btn):hover::after, html body .header__nav .navdrop.is-open .navdrop__link::after, html body .header__nav .mega.is-open .mega__btn::after { opacity: .25; transform: none; }
+html body .header__nav :is(a.is-current, .navdrop__link.is-current, .navdrop__link.is-active) { color: var(--brand-text, var(--brand)) !important; background: transparent !important; box-shadow: none !important; font-weight: 500 !important; }
+html body .header__nav :is(a.is-current, .navdrop__link.is-current, .navdrop__link.is-active)::after { background: var(--brand); opacity: 1; transform: none; }
+html body .header__nav :is(.nav > a, .navdrop__link, .mega__btn):focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 8px; }
+@media (prefers-reduced-motion: reduce) { html body .header__nav :is(.nav > a, .navdrop__link, .mega__btn)::after { transition: none; } }
+
+/* Cart counter: at 1 the minus is a trash icon that removes the line */
+.qty .is-trash { color: var(--muted); }
+.qty .is-trash:hover { color: var(--error, #c0392b); }
+.line__remove--icon { width: 28px; height: 28px; justify-content: center; }

@@ -1363,8 +1363,8 @@ TortaLive.ready(function () {
     var ref = o.kind + ":" + o.i;
     return '<div class="line line--' + o.kind + '">' + img + "<div>" +
       '<span class="line__name">' + esc(o.name) + '</span><div class="line__meta">' + o.tags.map(function (t) { return '<span class="vtag">' + esc(t) + "</span>"; }).join("") + '<span class="vtag">' + o.qty + " × " + o.price.toLocaleString("en-US") + "</span></div>" +
-      (o.kind === "bundle" || o.kind === "cake" || o.kind === "build" ? '<div class="qty qty--sm"><button data-other-dec="' + ref + '" aria-label="Decrease">' + icon("minus", "i-16") + "</button><span>" + o.qty + '</span><button data-other-inc="' + ref + '" aria-label="Increase">' + icon("plus", "i-16") + "</button></div>" : "") +
-      '</div><div class="line__price"><span class="price">' + money(o.price * o.qty) + '</span><div><button class="line__remove" data-other-remove="' + ref + '">' + icon("trash", "i-16") + "Remove</button></div></div></div>";
+      (o.kind === "bundle" || o.kind === "cake" || o.kind === "build" ? '<div class="qty qty--sm"><button data-other-dec="' + ref + '" aria-label="' + (o.qty > 1 ? "Decrease" : "Remove") + '"' + (o.qty > 1 ? "" : ' class="is-trash"') + '>' + icon(o.qty > 1 ? "minus" : "trash", "i-16") + "</button><span>" + o.qty + '</span><button data-other-inc="' + ref + '" aria-label="Increase">' + icon("plus", "i-16") + "</button></div>" : "") +
+      '</div><div class="line__price"><span class="price">' + money(o.price * o.qty) + "</span>" + (o.kind === "bundle" || o.kind === "cake" || o.kind === "build" ? "" : '<div><button class="line__remove line__remove--icon" data-other-remove="' + ref + '" aria-label="Remove">' + icon("trash", "i-16") + "</button></div>") + "</div></div>";
   }
   function otherQty(ref, d) {
     var k = ref.split(":"), i = +k[1];
@@ -1388,8 +1388,8 @@ TortaLive.ready(function () {
     var price = l.pts ? '<span class="price">' + (l.ptsEach * l.qty).toLocaleString("en-US") + " pts" + (l.price ? " + " + money(l.price * l.qty) : "") + "</span>" : l.old ? '<span class="price price--sale">' + money(l.price * l.qty) + '</span><div class="price__old" style="margin:0">' + money(l.old * l.qty) + "</div>" : '<span class="price">' + money(l.price * l.qty) + "</span>";
     return '<div class="line" data-line-id="' + l.p.id + '"><a href="product.html?id=' + l.p.id + '">' + ph(false, { ar: "1 / 1" }) + "</a><div>" +
       '<a class="line__name" href="product.html?id=' + l.p.id + '">' + esc(l.p.name) + '</a><div class="line__meta">' + tags + '<span class="vtag">' + l.qty + " × " + l.price.toLocaleString("en-US") + "</span></div>" +
-      '<div class="qty qty--sm"><button data-qty-dec="' + i + '" aria-label="Decrease">' + icon("minus", "i-16") + "</button><span>" + l.qty + '</span><button data-qty-inc="' + i + '" aria-label="Increase">' + icon("plus", "i-16") + "</button></div>" +
-      '</div><div class="line__price">' + price + '<div><button class="line__remove" data-qty-remove="' + i + '">' + icon("trash", "i-16") + "Remove</button></div></div></div>";
+      '<div class="qty qty--sm"><button data-qty-dec="' + i + '" aria-label="' + (l.qty > 1 ? "Decrease" : "Remove") + '"' + (l.qty > 1 ? "" : ' class="is-trash"') + '>' + icon(l.qty > 1 ? "minus" : "trash", "i-16") + "</button><span>" + l.qty + '</span><button data-qty-inc="' + i + '" aria-label="Increase">' + icon("plus", "i-16") + "</button></div>" +
+      '</div><div class="line__price">' + price + "</div></div>";
   }
   // Compact free-delivery meter. Lives in the drawer footer / cart summary,
   // directly above the subtotal, so it stays visible while the list scrolls.
