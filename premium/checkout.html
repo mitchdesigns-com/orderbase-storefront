@@ -169,8 +169,11 @@
           <div class="co-gifts" data-summary-gifts hidden></div>
           <div data-co-meter></div>
           <div class="promo promo--badge" data-promo data-feat="promo">
-            <button type="button" class="promo-badge" data-promo-open aria-expanded="false"><span data-i="tag" class="i-16"></span><span class="promo-badge__txt" data-promo-badge>Have a promo code?</span><span class="promo-badge__end" data-promo-end><span data-i="plus" class="i-16"></span></span></button>
-            <div class="promo__box" data-promo-box hidden><span data-i="tag" class="i-18"></span><input class="input" placeholder="Promo code" data-promo-input aria-label="Promo code" autocomplete="off"><button type="button" class="btn btn--ghost btn--sm" data-promo-apply>Apply</button></div>
+            <button type="button" class="promo-badge" data-promo-open aria-expanded="false"><span data-i="tag" class="i-16"></span><span class="promo-badge__txt" data-promo-badge>Have a promo code?</span><span class="promo-badge__end" data-promo-end hidden></span></button>
+            <div class="promo__open" data-promo-head hidden>
+              <div class="promo__top"><label class="promo__label" for="co-promo">Add promo code</label><button type="button" class="promo__x" data-promo-close aria-label="Close"><span data-i="close" class="i-16"></span></button></div>
+              <div class="promo__box" data-promo-box hidden><input class="input" id="co-promo" placeholder="Enter your code" data-promo-input aria-label="Promo code" autocomplete="off"><button type="button" class="promo__apply" data-promo-apply>Apply</button></div>
+            </div>
             <p class="promo__msg" data-promo-msg hidden></p>
           </div>
           <div class="toggle-card wallet-use" data-wallet-use hidden>

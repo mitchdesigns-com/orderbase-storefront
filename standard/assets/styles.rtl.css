@@ -5604,3 +5604,24 @@ html body .header__nav :is(.nav > a, .navdrop__link, .mega__btn):hover::after, h
 .header--minimal .header__bar--center { justify-content: center; }
 .secure-badge { display: flex; width: fit-content; align-items: center; gap: 8px; margin: 14px auto 0; padding: 7px 10px 7px 14px; border-radius: 999px; background: color-mix(in srgb, var(--success, #1f8a4c) 10%, #fff); color: color-mix(in srgb, var(--success, #1f8a4c) 80%, #000); font-size: 13px; font-weight: 600; }
 .secure-badge .i { width: 18px; height: 18px; flex: none; }
+
+/* Promo code: a small solid dark-purple button with a solid tag icon; opening it shows a labelled field
+   with an Apply link and an X to close */
+.promo--badge .promo-badge:not(.is-x) { min-height: 34px; padding: 0 11px 0 14px; gap: 7px; border: 0; border-radius: 10px; background: var(--heading, #2A1030); color: #fff; font-size: 13.5px; font-weight: 600; }
+.promo--badge:not(.is-applied) .promo-badge:hover { background: color-mix(in srgb, var(--heading, #2A1030) 86%, #fff); }
+.promo--badge:not(.is-applied) .promo-badge .i svg .t { fill: currentColor; fill-opacity: 1; }
+.promo--badge:not(.is-applied) .promo-badge .i svg circle { fill: var(--heading, #2A1030); stroke: var(--heading, #2A1030); }
+.promo--badge:not(.is-applied) .promo-badge:hover .i svg circle { fill: color-mix(in srgb, var(--heading, #2A1030) 86%, #fff); stroke: transparent; }
+.promo-badge__end[hidden] { display: none !important; }
+.promo--badge.is-applied .promo-badge { border-radius: 10px; }
+.promo__open { display: grid; gap: 8px; width: 100%; }
+.promo__open[hidden] { display: none; }
+.promo__top { display: flex; align-items: center; justify-content: space-between; }
+.promo__label { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+.promo__x { display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; }
+.promo__x:hover { background: var(--surface-2, #eee); color: var(--ink); }
+.promo--badge .promo__box { height: 46px; padding: 0 4px 0 6px; border-radius: 12px; background: var(--paper, #fff); }
+.promo--badge .promo__box .input { height: 100%; font-weight: 600; letter-spacing: .04em; }
+.promo__apply { flex: none; height: 34px; padding: 0 12px; border: 0; border-radius: 8px; background: none; color: var(--brand-text, var(--brand)); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.promo__apply:hover { text-decoration: underline; text-underline-offset: 3px; }
+.promo__apply:disabled { opacity: .5; cursor: default; }

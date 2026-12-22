@@ -3339,11 +3339,16 @@ TortaLive.ready(function () {
     // ---- Promo ----
     var promo = $("[data-promo]"), pInput = $("[data-promo-input]", promo), pMsg = $("[data-promo-msg]", promo), pBtn = $("[data-promo-apply]", promo);
     var pOpen = $("[data-promo-open]", promo), pBox = $("[data-promo-box]", promo), pLabel = $("[data-promo-badge]", promo), pEnd = $("[data-promo-end]", promo);
+    var pHead = $("[data-promo-head]", promo), pClose = $("[data-promo-close]", promo);
+    if (pClose) pClose.addEventListener("click", function () { pBox.hidden = true; pMsg.hidden = true; paintBadge(); pOpen.focus(); });
     function paintBadge(saved) {
       var on = !!state.promo;
       promo.classList.toggle("is-applied", on);
       pLabel.textContent = on ? state.promo + " · − " + money(saved || 0) : "Have a promo code?";
-      pEnd.innerHTML = icon(on ? "close" : (pBox.hidden ? "plus" : "minus"), "i-16");
+      // closed: a small solid button; open: the labelled field with Apply and a close X; applied: the green chip
+      pEnd.innerHTML = on ? icon("close", "i-16") : ""; pEnd.hidden = !on;
+      pOpen.hidden = !on && !pBox.hidden;
+      if (pHead) pHead.hidden = on || pBox.hidden;
       pOpen.setAttribute("aria-label", on ? "Remove promo code " + state.promo : "Add a promo code");
       pOpen.setAttribute("aria-expanded", String(!pBox.hidden));
     }
