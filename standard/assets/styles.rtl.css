@@ -5705,3 +5705,6 @@ html body .highlights__grid .highlight { padding: 16px 18px; border-radius: 16px
 html body .highlights__grid .highlight small { white-space: normal; }
 @media (max-width: 767px) { html body .highlights__grid { padding: 0 var(--gutter); grid-template-columns: 1fr 1fr; gap: 8px; } html body .highlights__grid .highlight { padding: 12px; gap: 8px; border-radius: 14px; flex-direction: column; align-items: flex-start; } html body .highlights__grid .highlight:last-child:nth-child(odd) { grid-column: auto; justify-self: stretch; } }
 @media (min-width: 1000px) { html body .highlights__grid .highlight { padding: 16px; gap: 12px; } html body .highlights__grid .highlight b { white-space: nowrap; } }
+
+/* Product page: Recently viewed follows You may also like at one section gap */
+.section.pdp-viewed { padding-top: 0; }

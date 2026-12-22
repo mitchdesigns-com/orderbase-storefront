@@ -1639,7 +1639,10 @@ TortaLive.ready(function () {
       if (pics) list = list.filter(function (p) { return p.img; });
       // Recently viewed: once something has been viewed, top the row up with photo products from the same
       // categories (then any with photos) so it never sits half-empty
-      if (key === "viewed" && list.length && list.length < limit) {
+      // On a product page: only what the shopper really viewed, minus the product open now
+      var only = el.hasAttribute("data-viewed-only");
+      if (only) list = list.filter(function (p) { return p.id !== param("id"); });
+      if (key === "viewed" && !only && list.length && list.length < limit) {
         var vcats = list.map(function (p) { return p.cat; });
         PRODUCTS.filter(function (p) { return p.img && vcats.indexOf(p.cat) > -1 && list.indexOf(p) < 0; })
           .concat(PRODUCTS.filter(function (p) { return p.img && vcats.indexOf(p.cat) < 0; }))
