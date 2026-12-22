@@ -103,7 +103,18 @@
     try { sessionStorage.setItem(PSESSION, JSON.stringify(ses)); } catch (e) {}
     return reloadAccount();
   }
-  function previewPhone() { try { return localStorage.getItem(PREVIEW); } catch (e) { return null; } }
+  // SAMPLE DATA: every visitor starts logged in as the sample shopper; logging out lasts this browser session
+  var SAMPLE = { phone: "01155556666", name: "Omar", lastName: "Said" }, LOGGED_OUT = "ob-torta-preview-out";
+  function previewPhone() {
+    try {
+      var ph = localStorage.getItem(PREVIEW);
+      if (ph) return ph;
+      if (localStorage.getItem(TOKEN) || sessionStorage.getItem(LOGGED_OUT)) return null;
+      var all = people(); if (!all[SAMPLE.phone]) { all[SAMPLE.phone] = Object.assign({}, SAMPLE); localStorage.setItem(PEOPLE, JSON.stringify(all)); }
+      localStorage.setItem(PREVIEW, SAMPLE.phone);
+      return SAMPLE.phone;
+    } catch (e) { return null; }
+  }
   function people() { try { return JSON.parse(localStorage.getItem(PEOPLE)) || {}; } catch (e) { return {}; } }
   function previewSave(patch) {
     var ph = (patch && patch.phone) || previewPhone(), all = people();
@@ -112,7 +123,7 @@
     return reloadAccount();
   }
   function previewSignIn(phone, profile) {
-    try { localStorage.removeItem(TOKEN); } catch (e) {}
+    try { localStorage.removeItem(TOKEN); sessionStorage.removeItem(LOGGED_OUT); } catch (e) {}
     return previewSave(Object.assign({}, profile || {}, { phone: phone }));
   }
   function signIn(res) {
@@ -120,7 +131,7 @@
     account.me = res.data.customer;
     return reloadAccount();
   }
-  function signOut() { clearSession(); }
+  function signOut() { try { sessionStorage.setItem(LOGGED_OUT, "1"); } catch (e) {} clearSession(); }
 
   /* ---------------- products ---------------- */
   var DESIGN = {}, CAT_DESIGN = {}, BANNER_DESIGN = {};

@@ -166,7 +166,9 @@
   }
   // What the admin switched off ({ cod: false, giftOrder: false, … }), from torta-live.js
   var admin = {};
-  function feature(k) { return !!state.features[k] && admin[k] !== false; }
+  // SAMPLE DATA: points and the wallet always show in this storefront, whatever the dashboard says
+  var ALWAYS = { points: true, wallet: true };
+  function feature(k) { return ALWAYS[k] || (!!state.features[k] && admin[k] !== false); }
 
   /* ---------------- applying to the page ---------------- */
   var styleEl = null;

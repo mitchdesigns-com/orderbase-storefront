@@ -148,6 +148,8 @@ TortaLive.ready(function () {
   // currencyPerPoint, as the admin earns them (docs/api/loyalty.md, "Earning")
   function earnOn(amount) {
     var tiers = (ACCT.points && ACCT.points.tiers) || (window.TortaData.LOYALTY && window.TortaData.LOYALTY.tiers) || [];
+    // SAMPLE DATA: no tiers from the dashboard still earns, at 1 point per EGP 0.665 (Silver)
+    if (!tiers.length) tiers = [{ name: "Silver", minPoints: 0, currencyPerPoint: 0.665, pointsPerCurrencyUnit: 50 }];
     var t = (ACCT.points && ACCT.points.tier) || tiers[0];
     return t && t.currencyPerPoint ? Math.floor(amount / t.currencyPerPoint) : 0;
   }
@@ -3057,8 +3059,11 @@ TortaLive.ready(function () {
     // what the wallet leaves (checkout-orders.md): with the wallet on and something left, it is a card.
     var wUse = $("[data-wallet-use]"), wTog = $("[data-wallet-toggle]");
     if (wUse) {
-      wUse.hidden = !payOn("wallet") || !on_("wallet") || !LIVE.signedIn() || !(Store.wallet() > 0);
-      wTog.addEventListener("change", function () { state.useWallet = wTog.checked; wUse.classList.toggle("is-on", wTog.checked); syncSummary(); });
+      // SAMPLE DATA: always shown; someone who logged out is asked to log in to use it
+      wUse.hidden = false;
+      wTog.addEventListener("change", function () {
+        if (!LIVE.signedIn()) { wTog.checked = false; openAuth("login"); return; }
+        state.useWallet = wTog.checked; wUse.classList.toggle("is-on", wTog.checked); syncSummary(); });
     }
     function paintWalletRow() {
       var cod = $('[data-optgroup="payment"] [data-opt="cod"]'); if (!cod || state.gift) return;
