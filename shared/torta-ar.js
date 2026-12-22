@@ -1283,3 +1283,15 @@ Object.assign(window.TortaAR, { "Total fat": "إجمالي الدهون", "Satur
 Object.assign(window.TortaAR, { "20 mg": "20 ملجم" });
 Object.assign(window.TortaAR, { "Ingredients": "المكونات", "Chocolate ganache": "جاناش الشوكولاتة", "70% cocoa sponge": "كيك كاكاو 70%", "Salted caramel": "كراميل مملح", "Whipped ganache": "جاناش مخفوق", "Pistachio buttercream": "كريمة زبدة بالفستق", "Pistachio sponge": "كيك الفستق", "Raspberry jam": "مربى التوت", "Rose chantilly": "شانتيه بالورد", "Biscoff mousse": "موس بسكوف", "Spiced sponge": "كيك بالتوابل", "Praline crunch": "برالين مقرمش", "Chantilly cream": "كريمة شانتيه", "Vanilla chiffon": "كيك شيفون بالفانيليا", "Strawberries & cream": "فراولة وكريمة", "Mango glaze": "صوص المانجو", "Mango mousse": "موس المانجو", "Coconut sponge": "كيك جوز الهند", "Passion-fruit curd": "كريمة الباشن فروت", "Whipped cream": "كريمة مخفوقة", "Cocoa sponge": "كيك الكاكاو", "Sour-cherry compote": "كومبوت الكرز", "Gianduja mousse": "موس جياندويا", "Milk chocolate sponge": "كيك شوكولاتة بالحليب", "Hazelnut praline": "برالين البندق", "Vanilla buttercream": "كريمة زبدة بالفانيليا", "Funfetti sponge": "كيك فانفتي", "Espresso ladyfingers": "بسكويت ليدي فينجرز بالإسبريسو", "Mascarpone cream": "كريمة ماسكاربوني", "Cocoa dust": "رشة كاكاو", "Biscoff crumb": "فتات بسكوف", "Vanilla cheesecake": "تشيز كيك بالفانيليا", "Lotus spread": "صوص اللوتس", "Red velvet crumb": "فتات ريد فيلفت", "Cream-cheese mousse": "موس الجبنة الكريمية", "Raspberry coulis": "صوص التوت", "Digestive crumb": "فتات بسكويت دايجستف", "Dulce de leche": "دولسي دي ليتشي", "Banana & cream": "موز وكريمة", "Fresh mango": "مانجو طازجة", "Passion glaze": "صوص الباشن فروت", "Brownie chunks": "قطع براونيز", "Nutella mousse": "موس النوتيلا", "Hazelnut crunch": "بندق مقرمش", "Chocolate pour": "صوص الشوكولاتة", "Berry compote": "كومبوت التوت", "Vanilla cream": "كريمة الفانيليا", "Crushed meringue": "مرينج مكسّر", "Golden kunafa": "كنافة ذهبية", "Ashta cream": "قشطة", "Pistachio cream": "كريمة الفستق" });
 Object.assign(window.TortaAR, { "Quick answers on delivery, freshness and ordering.": "إجابات سريعة عن التوصيل والطزاجة وطريقة الطلب." });
+Object.assign(window.TortaAR, {
+  "Add more add-ons": "أضف إضافات أخرى",
+  "Add-ons": "الإضافات",
+  "Required": "مطلوب",
+  "Choose one to continue": "اختر واحدًا للمتابعة",
+  "Choose 2 to continue": "اختر 2 للمتابعة",
+  "In your cart": "في سلتك",
+  "One less in the cart": "واحد أقل في السلة",
+  "One more in the cart": "واحد زيادة في السلة"
+});
+Object.assign(window.TortaAR, { "Pick 1": "اختر 1", "Pick 1–2": "اختر 1–2", "Pick at least 1": "اختر 1 على الأقل", "Up to 3": "حتى 3", "Box": "العلبة", "Size": "الحجم" });
+Object.assign(window.TortaAR, { "Box:": "العلبة:", "Size:": "الحجم:" });
