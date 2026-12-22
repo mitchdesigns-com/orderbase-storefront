@@ -5423,3 +5423,8 @@ body.no-scroll #torta-demo-bar, body.no-scroll .mdg-btn { visibility: hidden; }
 .pdp__buy .qty { align-items: center; }
 .pdp__buy .qty > button { display: grid; place-items: center; align-self: stretch; }
 body.pdp-in-cart .pdp__buy [data-p-qty] { align-self: center; }
+
+/* Counter: the number sits on the same line as - and +; "in cart" hangs just below it */
+body.pdp-in-cart .pdp__buy [data-p-qty] { position: relative; display: block; line-height: 1; text-align: center; }
+body.pdp-in-cart .pdp__buy [data-p-qty] b { display: block; line-height: 1; }
+body.pdp-in-cart .pdp__buy .qty__note { position: absolute; top: calc(100% + 3px); right: 50%; transform: translateX(50%); line-height: 1; font-size: 10.5px; }
