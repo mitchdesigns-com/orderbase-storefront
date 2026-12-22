@@ -2415,7 +2415,8 @@ TortaLive.ready(function () {
     if (p.colors) html += '<div><div class="opt-label">Colour: <span data-sel-color>' + sel.color + '</span></div><div class="swatches">' + p.colors.map(function (c, i) { return '<button class="swatch' + (i ? "" : " is-active") + '" style="background:' + c.hex + '" data-color="' + c.name + '" aria-label="' + c.name + '"></button>'; }).join("") + "</div></div>";
     if (p.sizes) html += '<div><div class="opt-label row between">' + (p.cat === "cakes" ? "Size" : "Box") + ': <span data-sel-size>' + esc(sel.size) + '</span></div><div class="seg seg--sizes">' + p.sizes.map(function (s, i) { return '<button type="button" class="' + (i ? "" : "is-active") + '" data-size="' + esc(s) + '"><span>' + esc(s) + "</span><small>" + money(Math.round(p.price * ((p.sizeX && p.sizeX[i]) || 1))) + "</small></button>"; }).join("") + "</div></div>";
     // Required choices (an extras group with a minimum) sit on the page as boxes, the first pick(s)
-    // already chosen. The optional add-ons are picked in a drawer that Add to cart opens (below).
+    // already chosen. The optional add-ons come after adding: Add to cart opens the "Added to cart"
+    // drawer with the item, its quantity and every add-on, which go onto that cart line.
     var XG = p.extras || [], need = "", OPT = [], OPT_IDS = {};
     function reqHTML(g, gi) {
       var c = g.category || {}, mn = c.minPicks || 0;
@@ -2531,8 +2532,9 @@ TortaLive.ready(function () {
       $$("[data-p-add]").forEach(function (b) { b.disabled = true; b.setAttribute("aria-disabled", "true"); b.innerHTML = "Sold out"; });
       var so = $("[data-p-soldout]"); if (so) so.hidden = false;
     }
-    // The page keeps no quantity: it lives in the add-ons drawer and the cart. Once the item is in the
-    // cart, the page's button is Proceed to cart.
+    // Add to cart adds one and opens the "Added to cart" drawer: the item with its quantity (the page
+    // keeps none), and every optional add-on as a row that goes onto that cart line. Once the item is
+    // in the cart, the page's button is Proceed to cart.
     var addBtns = $$("[data-p-add]"), addHTML = addBtns.map(function (b) { return b.innerHTML; });
     function isOpt(id) { return !!OPT_IDS[id]; }
     function lineIndex() {
@@ -2545,53 +2547,47 @@ TortaLive.ready(function () {
       return -1;
     }
     var oldPop = $('[data-overlay="personalise"]'); if (oldPop) oldPop.remove();
-    var pop = null, dq = 1;
-    // With add-ons to offer, Add to cart opens this drawer first: the item, a quantity, every add-on as a
-    // row to tick, and one Add to cart with the total that puts it all in the cart. Without add-ons the
-    // page's button adds straight away.
-    if (OPT.length) {
-      document.body.insertAdjacentHTML("beforeend", '<aside class="drawer pdp-xdrawer" data-overlay="personalise" role="dialog" aria-modal="true" aria-labelledby="pdp-xd-title">' +
-        '<div class="drawer__head"><h3 id="pdp-xd-title" class="pdp-xdrawer__ok"><span>Add-ons</span></h3>' + '<button type="button" class="icon-btn" data-close aria-label="Close">' + icon("close") + "</button></div>" +
-        '<div class="drawer__body pdp-xdrawer__body"><div class="pdp-xline">' + (p.img ? '<img src="' + esc(p.img) + '" alt="">' : '<span class="pdp-xline__ph"></span>') +
-        '<div class="pdp-xline__txt"><b>' + esc(p.name) + '</b><small data-xd-v></small><span class="pdp-xline__price" data-xd-price></span></div>' +
-        '<div class="qty qty--sm pdp-xline__qty"><button type="button" data-xd-dec aria-label="One less">' + icon("minus", "i-16") + '</button><span data-xd-qty>1</span><button type="button" data-xd-inc aria-label="One more">' + icon("plus", "i-16") + "</button></div></div>" +
-        '<div class="pdp-xdrawer__add"><div class="pdp-extras">' + OPT.map(function (gi) { return optHTML(XG[gi], gi); }).join("") + "</div></div>" +
-        '</div><div class="drawer__foot pdp-xdrawer__foot"><button type="button" class="btn btn--primary btn--lg btn--block" data-xd-add></button></div></aside>');
-      pop = $('[data-overlay="personalise"]');
-      pop.addEventListener("change", function (e) {
-        var b = e.target.closest("[data-xo]"); if (!b) return;
-        var fs = b.closest("[data-xg]"), mx = (XG[+fs.dataset.xg].category || {}).maxPicks || 0, n = $$("[data-xo]:checked", fs).length;
-        $$("[data-xo]", fs).forEach(function (x) { x.disabled = !!mx && !x.checked && n >= mx; });
-        paintDrawer();
-      });
-      pop.addEventListener("click", function (e) {
-        if (e.target.closest("[data-xd-dec]")) { dq = Math.max(1, dq - 1); paintDrawer(); }
-        else if (e.target.closest("[data-xd-inc]")) { dq++; paintDrawer(); }
-        else if (e.target.closest("[data-xd-add]")) { closeOverlay(); addNow(dq, drawerExtras()); }
-      });
-    }
-    function drawerExtras() {
-      if (!pop) return [];
-      return $$("[data-xo]:checked", pop).map(function (b) { var e = OPT_IDS[b.dataset.xo]; return { id: e.id, n: e.name, p: e.price }; });
-    }
+    document.body.insertAdjacentHTML("beforeend", '<aside class="drawer pdp-xdrawer" data-overlay="personalise" role="dialog" aria-modal="true" aria-labelledby="pdp-xd-title">' +
+      '<div class="drawer__head"><h3 id="pdp-xd-title" class="pdp-xdrawer__ok">' + icon("checkc", "i-20") + "<span>Added to cart</span></h3>" + '<button type="button" class="icon-btn" data-close aria-label="Close">' + icon("close") + "</button></div>" +
+      '<div class="drawer__body pdp-xdrawer__body"><div class="pdp-xline">' + (p.img ? '<img src="' + esc(p.img) + '" alt="">' : '<span class="pdp-xline__ph"></span>') +
+      '<div class="pdp-xline__txt"><b>' + esc(p.name) + '</b><small data-xd-v></small><span class="pdp-xline__price" data-xd-price></span></div>' +
+      '<div class="qty qty--sm pdp-xline__qty"><button type="button" data-xd-dec aria-label="One less">' + icon("minus", "i-16") + '</button><span data-xd-qty>1</span><button type="button" data-xd-inc aria-label="One more">' + icon("plus", "i-16") + "</button></div></div>" +
+      (OPT.length ? '<div class="pdp-xdrawer__add"><h4>Add-ons</h4><p class="muted">Tap to add them to this item</p><div class="pdp-extras">' + OPT.map(function (gi) { return optHTML(XG[gi], gi); }).join("") + "</div></div>" : "") +
+      '</div><div class="drawer__foot pdp-xdrawer__foot"><button type="button" class="btn btn--primary btn--lg btn--block" data-xd-go><span>Proceed to cart</span>' + icon("arrow", "i-18") + '</button><button type="button" class="btn btn--secondary btn--block" data-close>Continue shopping</button></div></aside>');
+    var pop = $('[data-overlay="personalise"]');
+    // The drawer follows the cart line: its quantity, price and add-ons
     function paintDrawer() {
-      if (!pop) return;
-      var req = pickedExtras(), unit = unitPrice(p, sel.size) + extrasSum(req.concat(drawerExtras())), total = money(unit * dq);
-      $("[data-xd-qty]", pop).textContent = dq;
-      $("[data-xd-price]", pop).textContent = total;
-      $("[data-xd-v]", pop).textContent = [variant()].concat(req.map(function (e) { return e.n; })).filter(Boolean).join(" · ");
-      $("[data-xd-add]", pop).innerHTML = icon("plus", "i-18") + "<span>Add to cart</span><span>·</span><span>" + total + "</span>";
+      var i = lineIndex();
+      if (i < 0) { if (pop.classList.contains("is-open")) closeOverlay(); return; }
+      var l = Store.cart()[i], xs = l.x || [], unit = unitPrice(p, sel.size) + extrasSum(xs);
+      $("[data-xd-qty]", pop).textContent = l.qty;
+      $("[data-xd-price]", pop).textContent = money(unit * l.qty);
+      $("[data-xd-v]", pop).textContent = [l.v].concat(xs.filter(function (e) { return !isOpt(e.id); }).map(function (e) { return e.n; })).filter(Boolean).join(" · ");
+      $$("[data-xo]", pop).forEach(function (b) { b.checked = xs.some(function (e) { return String(e.id) === b.dataset.xo; }); });
+      $$("[data-xg]", pop).forEach(function (fs) {
+        var mx = (XG[+fs.dataset.xg].category || {}).maxPicks || 0, n = $$("[data-xo]:checked", fs).length;
+        $$("[data-xo]", fs).forEach(function (b) { b.disabled = !!mx && !b.checked && n >= mx; });
+      });
     }
-    function openDrawer() {
-      dq = 1;
-      $$("[data-xo]", pop).forEach(function (b) { b.checked = false; b.disabled = false; });
-      paintDrawer(); openOverlay("personalise");
-    }
-    function addNow(n, extra) {
-      addToCart(p.id, n, variant(), true, pickedExtras().concat(extra || []));
-      paintBuy(true);
-      var cartBtn = $$('[data-open="cart"]').filter(function (x) { return x.offsetParent; })[0]; if (cartBtn) { cartBtn.classList.remove("is-bump"); void cartBtn.offsetWidth; cartBtn.classList.add("is-bump"); }
-    }
+    // Ticking an add-on changes the cart line; the same item with the same add-ons becomes one line
+    pop.addEventListener("change", function (e) {
+      var b = e.target.closest("[data-xo]"); if (!b) return;
+      var i = lineIndex(); if (i < 0) return;
+      var c = Store.cart(), l = c[i], x0 = OPT_IDS[b.dataset.xo];
+      var xs = (l.x || []).filter(function (x) { return String(x.id) !== b.dataset.xo; });
+      if (b.checked) xs.push({ id: x0.id, n: x0.name, p: x0.price });
+      var k = extrasKey(xs), j = -1;
+      c.forEach(function (o, n) { if (n !== i && o.id === l.id && (o.v || "") === (l.v || "") && extrasKey(o.x) === k) j = n; });
+      if (xs.length) l.x = xs; else delete l.x;
+      if (j >= 0) { c[j].qty += l.qty; c.splice(i, 1); }
+      Store.setCart(c);
+    });
+    pop.addEventListener("click", function (e) {
+      var i = lineIndex();
+      if (e.target.closest("[data-xd-dec]") && i >= 0) setQty(i, Store.cart()[i].qty - 1);
+      else if (e.target.closest("[data-xd-inc]") && i >= 0) setQty(i, Store.cart()[i].qty + 1);
+      else if (e.target.closest("[data-xd-go]")) openOverlay("cart");
+    });
     function paintBuy(justAdded) {
       if (p.soldOut) return;
       var inCart = lineIndex() >= 0;
@@ -2604,12 +2600,14 @@ TortaLive.ready(function () {
       });
       if (!inCart && typeof paintTotal === "function") paintTotal();
     }
-    on("cart", function () { paintBuy(); });
+    on("cart", function () { paintBuy(); paintDrawer(); });
     addBtns.forEach(function (b) {
       b.addEventListener("click", function () {
         if (b.classList.contains("is-in-cart")) { openOverlay("cart"); return; }
         if (extrasShort()) return;
-        if (pop) openDrawer(); else addNow(1);
+        addToCart(p.id, 1, variant(), true, pickedExtras());
+        paintBuy(true); paintDrawer(); openOverlay("personalise");
+        var cartBtn = $$('[data-open="cart"]').filter(function (x) { return x.offsetParent; })[0]; if (cartBtn) { cartBtn.classList.remove("is-bump"); void cartBtn.offsetWidth; cartBtn.classList.add("is-bump"); }
       });
     });
     paintBuy();
