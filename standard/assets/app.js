@@ -1481,7 +1481,8 @@ TortaLive.ready(function () {
     var c = p.badgeStyle;
     if (!c || /^-\d+%$/.test(p.badge)) return "";
     // !important: the designs paint card badges with !important rules of their own
-    return "background:" + c.bg + " !important" + (c.text ? ";color:" + c.text + " !important" : "");
+    // Standard: a light tint of the dashboard's badge colour, with the colour itself as the text
+    return "background:color-mix(in srgb, " + c.bg + " 12%, #fff) !important;color:color-mix(in srgb, " + c.bg + " 88%, #000) !important";
   }
   function badgeClass(b) { return b === "Sale" || /^-\d+%$/.test(b) ? "pill--error" : b === "New" ? "pill--brand" : "pill--warn"; }
   function cardHTML(p) {

@@ -5707,3 +5707,21 @@ html body .highlights__grid .highlight small { white-space: normal; }
 
 /* Product page: Recently viewed follows You may also like at one section gap */
 .section.pdp-viewed { padding-top: 0; }
+
+/* Standard card badges: small, compact, a light tint with the badge colour as text (Premium keeps its callouts) */
+html body .pcard.pcard.pcard .pcard__badge.pcard__badge { top: 10px; inset-inline-start: 10px; padding: 3px 8px !important; border-radius: 6px; font-size: 11px !important; font-weight: 600; letter-spacing: .01em; text-transform: none; line-height: 1.4; height: auto; box-shadow: none !important; transform: none !important; rotate: none; }
+html body .pcard.pcard.pcard .pcard__badge.pcard__badge::before, html body .pcard.pcard.pcard .pcard__badge.pcard__badge::after { content: none !important; }
+html body .pcard.pcard.pcard .pcard__badge.pcard__badge:not([style*="background"]) { background: #FFF1DC !important; color: #8A5300 !important; }
+html body .pcard.pcard.pcard .pcard__badge.pcard__badge:is(.pill--error, .callout--sale):not([style*="background"]) { background: var(--brand-50, #fdeef3) !important; color: var(--brand-text, var(--brand)) !important; }
+html body .pcard.pcard.pcard .pcard__badge.pcard__badge.pill--brand:not([style*="background"]) { background: #E8F1FF !important; color: #1F4FA8 !important; }
+html body .pcard.pcard.pcard .pcard__badge.pcard__badge.callout--limited:not([style*="background"]) { background: #EEEEF2 !important; color: var(--ink) !important; }
+
+/* Standard card badges without a dashboard colour: a light tint per kind */
+html body .pcard.pcard.pcard .pcard__badge.pcard__badge.callout.callout.callout { padding: 3px 8px !important; border-radius: 6px; font-size: 11px !important; font-weight: 600; text-transform: none; letter-spacing: .01em; box-shadow: none !important; transform: none !important; background: #FFF1DC !important; color: #8A5300 !important; }
+html body .pcard.pcard.pcard .pcard__badge.pcard__badge.callout.callout.callout:is(.callout--sale, .pill--error) { background: var(--brand-50, #fdeef3) !important; color: var(--brand-text, var(--brand)) !important; }
+html body .pcard.pcard.pcard .pcard__badge.pcard__badge.callout.callout.callout.callout--new { background: #E8F1FF !important; color: #1F4FA8 !important; }
+html body .pcard.pcard.pcard .pcard__badge.pcard__badge.callout.callout.callout.callout--chefspick { background: #F1EAF7 !important; color: #5B2D82 !important; }
+html body .pcard.pcard.pcard .pcard__badge.pcard__badge.callout.callout.callout.callout--seasonal { background: #E7F5EC !important; color: #1E6B3D !important; }
+html body .pcard.pcard.pcard .pcard__badge.pcard__badge.callout.callout.callout.callout--giftready { background: #FDEBF1 !important; color: #A3234F !important; }
+html body .pcard.pcard.pcard .pcard__badge.pcard__badge.callout.callout.callout.callout--limited { background: #EEEEF2 !important; color: var(--ink) !important; }
+html body .pcard.pcard.pcard:hover .pcard__badge.pcard__badge.callout.callout.callout { transform: none !important; }
