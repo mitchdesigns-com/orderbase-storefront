@@ -2395,15 +2395,15 @@ TortaLive.ready(function () {
     // Cake personalisation (dashboard feature "personalize"): the message travels in the cart line's variant
     if (p.cat === "cakes") html += '<label class="field pdp__msg" data-feat="personalize"><span class="field__label">Message on the cake</span>' +
       '<input class="input" maxlength="40" data-p-message placeholder="e.g. Happy birthday, Salma!" autocomplete="off"><small class="muted">Piped in chocolate on top · up to 40 characters · free</small></label>';
-    if (OPT.length) html += '<button type="button" class="pdp-more" data-pdp-more aria-haspopup="dialog"><span class="pdp-more__ico">' + icon("plus", "i-18") + '</span><span class="pdp-more__txt"><b>Add more add-ons</b><small>' +
-      esc(OPT.map(function (gi) { var n = (XG[gi].category || {}).name || "Extras"; return window.TortaI18n ? window.TortaI18n.t(n) : n; }).join(" · ")) + '</small></span><span class="pdp-more__got" data-pdp-more-got hidden></span>' + icon("right", "i-18") + "</button>";
+    if (OPT.length) html += '<button type="button" class="pdp-addons" data-pdp-more aria-haspopup="dialog"><span class="pdp-addons__txt"><b>Add-ons</b><small data-addons-sub>' +
+      esc(OPT.map(function (gi) { var n = (XG[gi].category || {}).name || "Extras"; return window.TortaI18n ? window.TortaI18n.t(n) : n; }).join(" · ")) + '</small></span><span class="pdp-addons__go"><b data-addons-sum hidden></b><span data-addons-cta>Choose</span>' + icon("right", "i-16") + "</span></button>";
     opts.innerHTML = html;
     function xq(s) { return $(s, opts); }
     // The page's own picks (the boxes); the drawer's add-ons are added to them
     function pickedExtras() {
       var out = [];
       XG.forEach(function (g) { g.extras.forEach(function (e) { var b = xq('[data-extra="' + e.id + '"]'); if (b && b.checked) out.push({ id: e.id, n: e.name, p: e.price }); }); });
-      return out;
+      return out.concat(drawerPicks());
     }
     opts.addEventListener("input", function (e) { if (e.target.matches("[data-p-message]")) paintBuy(); });
     // A box: one-pick groups switch like the sizes; "Without" clears; a pick never drops below the minimum
@@ -2499,117 +2499,71 @@ TortaLive.ready(function () {
       $$("[data-p-add]").forEach(function (b) { b.disabled = true; b.setAttribute("aria-disabled", "true"); b.innerHTML = "Sold out"; });
       var so = $("[data-p-soldout]"); if (so) so.hidden = false;
     }
-    // Adding. Add to cart puts one in the cart and, when the product has add-ons, opens the add-ons
-    // drawer on that cart line ("Added to cart"): its quantity, the add-ons ticking onto it, Proceed to
-    // cart and Continue shopping. The page then shows the line's counter and Proceed to cart, and the
-    // "Add more add-ons" row opens the same drawer again. Before adding, that row opens the drawer with
-    // its own Add to cart. Changing add-ons edits the line already in the cart.
+    // Adding. The add-ons are a title on the page that opens a popup list; what is ticked there is part
+    // of this item, like the boxes. Add to cart adds it; the counter and Proceed to cart then show. A
+    // change to the boxes or the add-ons makes another item: the counter hides and Add to cart is back.
     var addBtns = $$("[data-p-add]"), addHTML = addBtns.map(function (b) { return b.innerHTML; });
-    function isOpt(id) { return !!OPT_IDS[id]; }
     function lineIndex() {
-      var v = variant(), req = pickedExtras().map(function (e) { return e.id; }), c = Store.cart();
-      for (var i = 0; i < c.length; i++) {
-        if (c[i].id !== p.id || (c[i].v || "") !== v) continue;
-        var ids = (c[i].x || []).map(function (e) { return e.id; });
-        if (req.every(function (id) { return ids.indexOf(id) >= 0; }) && ids.every(function (id) { return req.indexOf(id) >= 0 || isOpt(id); })) return i;
-      }
+      var v = variant(), k = extrasKey(pickedExtras()), c = Store.cart();
+      for (var i = 0; i < c.length; i++) if (c[i].id === p.id && (c[i].v || "") === v && extrasKey(c[i].x) === k) return i;
       return -1;
     }
     var oldPop = $('[data-overlay="personalise"]'); if (oldPop) oldPop.remove();
-    var pop = null, dq = 1, popLine = false;
+    var pop = null;
     if (OPT.length) {
-      document.body.insertAdjacentHTML("beforeend", '<aside class="drawer pdp-xdrawer" data-overlay="personalise" role="dialog" aria-modal="true" aria-labelledby="pdp-xd-title">' +
-        '<div class="drawer__head"><h3 id="pdp-xd-title" class="pdp-xdrawer__ok"><span class="pdp-xdrawer__tick">' + icon("checkc", "i-20") + '</span><span data-xd-head>Add-ons</span></h3><button type="button" class="icon-btn" data-close aria-label="Close">' + icon("close") + "</button></div>" +
-        '<div class="drawer__body pdp-xdrawer__body"><div class="pdp-xline">' + (p.img ? '<img src="' + esc(p.img) + '" alt="">' : '<span class="pdp-xline__ph"></span>') +
-        '<div class="pdp-xline__txt"><b>' + esc(p.name) + '</b><small data-xd-v></small><span class="pdp-xline__price" data-xd-price></span></div>' +
-        '<div class="qty qty--sm pdp-xline__qty"><button type="button" data-xd-dec aria-label="One less">' + icon("minus", "i-16") + '</button><span data-xd-qty>1</span><button type="button" data-xd-inc aria-label="One more">' + icon("plus", "i-16") + "</button></div></div>" +
-        '<div class="pdp-xdrawer__add"><h4>Add-ons</h4><p class="muted" data-xd-hint></p><div class="pdp-extras">' + OPT.map(function (gi) { return optHTML(XG[gi], gi); }).join("") + "</div></div></div>" +
-        '<div class="drawer__foot pdp-xdrawer__foot"><button type="button" class="btn btn--primary btn--lg btn--block" data-xd-add></button>' +
-        '<button type="button" class="btn btn--primary btn--lg btn--block" data-xd-go><span>Proceed to cart</span>' + icon("arrow", "i-18") + '</button><button type="button" class="btn btn--secondary btn--block" data-xd-close data-close>Continue shopping</button></div></aside>');
+      document.body.insertAdjacentHTML("beforeend", '<div class="modal modal--sheet pdp-xmodal" data-overlay="personalise" role="dialog" aria-modal="true" aria-labelledby="pdp-xd-title"><span class="sheet-handle" aria-hidden="true"></span>' +
+        '<div class="modal__head"><div><h3 id="pdp-xd-title">Add-ons</h3><p class="modal__sub"><span>Pick what you like with your</span> ' + esc(p.name) + '</p></div><button type="button" class="icon-btn" data-close aria-label="Close">' + icon("close") + "</button></div>" +
+        '<div class="modal__body"><div class="pdp-extras">' + OPT.map(function (gi) { return optHTML(XG[gi], gi); }).join("") + "</div></div>" +
+        '<div class="modal__foot"><button type="button" class="btn btn--primary btn--lg btn--block" data-xd-done></button></div></div>');
       pop = $('[data-overlay="personalise"]');
-      // Ticking: on the cart line once it is in the cart (the same item with the same add-ons becomes one
-      // line); before that, only the drawer's choice
-      pop.addEventListener("change", function (e) {
-        var b = e.target.closest("[data-xo]"); if (!b) return;
-        var i = lineIndex();
-        if (i >= 0) {
-          var c = Store.cart(), l = c[i], x0 = OPT_IDS[b.dataset.xo];
-          var xs = (l.x || []).filter(function (x) { return String(x.id) !== b.dataset.xo; });
-          if (b.checked) xs.push({ id: x0.id, n: x0.name, p: x0.price });
-          var k = extrasKey(xs), j = -1;
-          c.forEach(function (o, n) { if (n !== i && o.id === l.id && (o.v || "") === (l.v || "") && extrasKey(o.x) === k) j = n; });
-          if (xs.length) l.x = xs; else delete l.x;
-          if (j >= 0) { c[j].qty += l.qty; c.splice(i, 1); }
-          Store.setCart(c);
-        } else paintDrawer();
-      });
-      pop.addEventListener("click", function (e) {
-        var i = lineIndex();
-        if (e.target.closest("[data-xd-dec]")) { if (i >= 0) setQty(i, Store.cart()[i].qty - 1); else { dq = Math.max(1, dq - 1); paintDrawer(); } }
-        else if (e.target.closest("[data-xd-inc]")) { if (i >= 0) setQty(i, Store.cart()[i].qty + 1); else { dq++; paintDrawer(); } }
-        else if (e.target.closest("[data-xd-add]")) addNow(dq, drawerPicks());
-        else if (e.target.closest("[data-xd-go]")) openOverlay("cart");
-      });
+      pop.addEventListener("change", function (e) { if (e.target.closest("[data-xo]")) { paintPrice(); paintBuy(); } });
+      pop.addEventListener("click", function (e) { if (e.target.closest("[data-xd-done]")) closeOverlay(); });
     }
     function drawerPicks() {
       return pop ? $$("[data-xo]:checked", pop).map(function (b) { var e = OPT_IDS[b.dataset.xo]; return { id: e.id, n: e.name, p: e.price }; }) : [];
     }
-    function paintDrawer() {
+    function openDrawer() { if (pop) { paintAddons(); openOverlay("personalise"); } }
+    // The title shows what is ticked; the popup keeps each group within its limit
+    function paintAddons() {
       if (!pop) return;
-      var i = lineIndex(), inCart = i >= 0, l = inCart ? Store.cart()[i] : null;
-      // the line it was showing has left the cart (its quantity went to 0): close
-      if (!inCart && popLine && pop.classList.contains("is-open")) { popLine = false; closeOverlay(); return; }
-      popLine = inCart;
-      var req = pickedExtras(), xs = inCart ? (l.x || []) : req.concat(drawerPicks()), n = inCart ? l.qty : dq;
-      if (inCart) $$("[data-xo]", pop).forEach(function (b) { b.checked = xs.some(function (e) { return String(e.id) === b.dataset.xo; }); });
+      var xs = drawerPicks(), sum = extrasSum(xs);
       $$("[data-xg]", pop).forEach(function (fs) {
         var mx = (XG[+fs.dataset.xg].category || {}).maxPicks || 0, c2 = $$("[data-xo]:checked", fs).length;
         $$("[data-xo]", fs).forEach(function (b) { b.disabled = !!mx && !b.checked && c2 >= mx; });
       });
-      var total = money((unitPrice(p, sel.size) + extrasSum(xs)) * n);
-      pop.classList.toggle("is-line", inCart);
-      $("[data-xd-head]", pop).textContent = inCart ? "Added to cart" : "Add-ons";
-      $("[data-xd-hint]", pop).textContent = inCart ? "Tap to add them to this item" : "Pick what you like, then add to cart";
-      $("[data-xd-qty]", pop).textContent = n;
-      $("[data-xd-price]", pop).textContent = total;
-      $("[data-xd-v]", pop).textContent = [variant()].concat(req.map(function (e) { return e.n; })).filter(Boolean).join(" · ");
-      $("[data-xd-add]", pop).innerHTML = icon("plus", "i-18") + "<span>Add to cart</span><span>·</span><span>" + total + "</span>";
-      if (window.TortaI18n && TortaI18n.apply) TortaI18n.apply(pop);
+      $("[data-xd-done]", pop).innerHTML = "<span>Done</span>" + (sum ? "<span>·</span><span>+ " + money(sum) + "</span>" : "");
+      var sub = $("[data-addons-sub]", opts), sm = $("[data-addons-sum]", opts), cta = $("[data-addons-cta]", opts);
+      if (!sub.dataset.def) sub.dataset.def = sub.textContent;
+      sub.textContent = xs.length ? xs.map(function (e) { return window.TortaI18n ? window.TortaI18n.t(e.n) : e.n; }).join(", ") : sub.dataset.def;
+      sm.hidden = !sum; sm.textContent = sum ? "+ " + money(sum) : "";
+      cta.textContent = xs.length ? "Edit" : "Choose";
+      $(".pdp-addons", opts).classList.toggle("has-picks", !!xs.length);
+      if (window.TortaI18n && TortaI18n.apply) { TortaI18n.apply(pop); TortaI18n.apply(cta.parentNode); }
     }
-    function openDrawer() {
-      if (!pop) return;
-      if (lineIndex() < 0) { dq = 1; $$("[data-xo]", pop).forEach(function (b) { b.checked = false; }); }
-      paintDrawer(); openOverlay("personalise");
-    }
-    function addNow(n, extra) {
-      addToCart(p.id, n, variant(), true, pickedExtras().concat(extra || []));
-      paintBuy(true);
-      var cartBtn = $$('[data-open="cart"]').filter(function (x) { return x.offsetParent; })[0]; if (cartBtn) { cartBtn.classList.remove("is-bump"); void cartBtn.offsetWidth; cartBtn.classList.add("is-bump"); }
-      if (pop) { paintDrawer(); if (!pop.classList.contains("is-open")) openOverlay("personalise"); }
-    }
-    function paintBuy() {
+    function paintBuy(justAdded) {
+      paintAddons();
       if (p.soldOut) return;
-      var i = lineIndex(), l = i >= 0 ? Store.cart()[i] : null, inCart = l ? l.qty : 0;
+      var i = lineIndex(), inCart = i >= 0 ? Store.cart()[i].qty : 0;
       document.body.classList.toggle("pdp-in-cart", !!inCart);
       qtyEl.innerHTML = inCart ? "<b>" + inCart + '</b><small class="qty__note">in cart</small>' : String(qty);
       $("[data-p-dec]").setAttribute("aria-label", inCart ? "One less in the cart" : "Decrease");
       $("[data-p-inc]").setAttribute("aria-label", inCart ? "One more in the cart" : "Increase");
       addBtns.forEach(function (b, k) {
-        if (!!inCart === b.classList.contains("is-in-cart")) return;
+        if (!!inCart === b.classList.contains("is-in-cart") && !justAdded) return;
         b.classList.toggle("is-in-cart", !!inCart);
         b.innerHTML = inCart ? '<span class="pdp-added">Proceed to cart</span>' + icon("arrow", "i-18") : addHTML[k];
+        if (justAdded) { b.classList.remove("is-pop"); void b.offsetWidth; b.classList.add("is-pop"); }
       });
-      // the add-ons on the line show on the row
-      var got = $("[data-pdp-more-got]", opts);
-      if (got) { var sum = l ? extrasSum((l.x || []).filter(function (e) { return isOpt(e.id); })) : 0; got.hidden = !sum; got.textContent = sum ? "+ " + money(sum) : ""; }
       if (!inCart && typeof paintTotal === "function") paintTotal();
     }
-    on("cart", function () { paintBuy(); paintDrawer(); });
+    on("cart", function () { paintBuy(); });
     addBtns.forEach(function (b) {
       b.addEventListener("click", function () {
         if (b.classList.contains("is-in-cart")) { openOverlay("cart"); return; }
         if (extrasShort()) return;
-        addNow(1);
+        addToCart(p.id, qty, variant(), true, pickedExtras());
+        qty = 1; paintBuy(true);
+        var cartBtn = $$('[data-open="cart"]').filter(function (x) { return x.offsetParent; })[0]; if (cartBtn) { cartBtn.classList.remove("is-bump"); void cartBtn.offsetWidth; cartBtn.classList.add("is-bump"); }
       });
     });
     paintBuy();
