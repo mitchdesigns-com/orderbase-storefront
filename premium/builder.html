@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Build your own — Torta Pâtisserie</title>
+  <title>Make your own box — Torta Pâtisserie</title>
   <meta name="description" content="Torta is a Cairo pâtisserie: layered cakes, dessert jars, fresh-baked biscuits, petits desserts and gift boxes, made by hand every morning and delivered across Cairo and Giza.">
   <meta name="theme-color" content="#E0195A">
   <link rel="icon" href="../shared/icons/favicon.svg" type="image/svg+xml">
@@ -25,24 +25,28 @@
   <script src="assets/theme.js"></script>
   <link rel="stylesheet" href="assets/styles.css">
   <link rel="stylesheet" href="assets/torta-premium.css">
+  <link rel="stylesheet" href="../shared/torta-make.css">
+  <link rel="stylesheet" href="assets/torta-make3d.css">
   <script defer src="../shared/torta-reviews.js"></script>
   <script defer src="assets/store.js"></script>
   <script defer src="assets/torta-glue.js"></script>
+  <script defer src="../shared/torta-make.js"></script>
   <script defer src="assets/app.js"></script>
   <script defer src="../shared/torta-content.js"></script>
   <script defer src="assets/store-media.js"></script>
   <script defer src="assets/torta-premium.js"></script>
+  <script type="module" src="assets/torta-make3d.js"></script>
 </head>
 <body data-page="builder">
 <div id="site-header"></div>
 <main>
 <div class="container page-head">
-  <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span data-i="right"></span><span data-crumb-here>Build your own</span></nav>
-  <h1 data-page-title>Build your own</h1>
-  <p class="muted" data-page-lede>Trays, boxes and platters you fill yourself, priced as you pick.</p>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span data-i="right"></span><a href="make.html">Make Your Own</a><span data-i="right"></span><span data-crumb-here>Make your own box</span></nav>
+  <h1 data-page-title>Make your own box</h1>
+  <p class="muted" data-page-lede>Pick a box, a tray or a platter, then fill it with your favourites.</p>
 </div>
 <section class="section--tight" style="padding-bottom:72px">
-  <div class="container" data-builder aria-live="polite"></div>
+  <div class="container" data-builder data-mk-3d></div>
 </section>
 </main>
 <div id="site-footer"></div>

@@ -688,6 +688,12 @@ TortaLive.ready(function () {
     }
     var here = (location.pathname.split("/").pop() || "index.html") + location.search;
     var tabs = catNav();
+    // Make Your Own: a cake, or a box the shopper fills. It shows while there is something to make,
+    // and takes one category's place in the row (that category stays under All products).
+    var TD = window.TortaData || {}, canCake = !!TD.CAKE, canBox = (TD.BUILDERS || []).length > 0, makeHere = /^(make|build-cake|builder)\.html/.test(here);
+    var makeTab = !(canCake || canBox) ? "" : '<div class="navdrop navdrop--make" data-navdrop><a href="make.html" class="navdrop__link navdrop__link--make' + (makeHere ? " is-active" : "") + '" aria-haspopup="true" aria-expanded="false"' + (makeHere ? ' aria-current="page"' : "") + ">" + icon("sparkle", "i-16") + "<span>Make Your Own</span>" + icon("down", "i-16") + "</a>" +
+      '<div class="navdrop__panel"><div class="navdrop__list">' + (canCake ? '<a href="build-cake.html">Make your own cake' + icon("arrow", "i-16") + "</a>" : "") + (canBox ? '<a href="builder.html">Make your own box' + icon("arrow", "i-16") + "</a>" : "") + "</div></div></div>";
+    if (makeTab) tabs = tabs.filter(function (n) { return !/^(build-cake|builder)\.html/.test(n.href || ""); });
     var nav = tabs.map(function (n) {
       if (!n.href) return groupDrop(n, here);
       var link = '<a href="' + esc(n.href) + '"' + (n.href === here ? ' class="is-active" aria-current="page"' : "") + ">" + esc(n.label) + "</a>";
@@ -737,7 +743,7 @@ TortaLive.ready(function () {
       '<a class="icon-btn" href="my-account.html" data-feat="accounts" aria-label="My account">' + icon("user") + "</a>" +
       '<button class="icon-btn cartbtn" data-open="cart" aria-label="Cart">' + basketIcon() + '<span class="badge-count badge-hot" data-cart-count></span></button>' +
       quick + "</div></div>" +
-      '<nav class="header__nav" aria-label="Shop categories"><div class="container nav">' + megaHTML() + nav + "</div></nav>" +
+      '<nav class="header__nav" aria-label="Shop categories"><div class="container nav">' + megaHTML() + makeTab + nav + "</div></nav>" +
       locBar +
       "</header>";
   }
@@ -802,6 +808,19 @@ TortaLive.ready(function () {
       link.addEventListener("keydown", function (e) { if (e.key === "ArrowDown") { e.preventDefault(); set(true); var f = $(".navdrop__list a", d); if (f) f.focus(); } });
       d.addEventListener("keydown", function (e) { if (e.key === "Escape") { set(false); link.focus(); } });
     });
+    // The category row shows what fits: the last tabs give way, and stay under All products
+    var navRow = $(".header__nav .nav");
+    if (navRow) {
+      var fitNav = function () {
+        var kids = [].slice.call(navRow.children), lo = 12, hi = document.documentElement.clientWidth - 12;
+        kids.forEach(function (k) { k.style.display = ""; });
+        // Measured by the tabs themselves: a closed dropdown's panel reaches past the row and is not a reason to hide one
+        function spills() { return kids.some(function (k) { var r = k.getBoundingClientRect(); return r.width && (r.left < lo || r.right > hi); }); }
+        for (var i = kids.length - 1; i > 2 && spills(); i--) kids[i].style.display = "none";
+      };
+      fitNav(); window.addEventListener("resize", fitNav);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitNav);
+    }
   }
   // The link to the other language, written in that language
   function langLink(cls, extra) {
@@ -921,6 +940,7 @@ TortaLive.ready(function () {
       "</div>" +
       '<button type="button" class="msheet__loc" data-open="location" data-mi style="--i:1">' + icon("truck", "i-20") + '<span class="msheet__loctext"><small>Deliver to</small><b><span data-loc-street>Street 9</span> <span data-loc-place>| New Cairo, Cairo</span></b></span>' + icon("right", "i-16") + "</button>" +
       '<nav class="msheet__nav" aria-label="Shop"><ul class="msheet__cats">' +
+      ((window.TortaData || {}).CAKE || ((window.TortaData || {}).BUILDERS || []).length ? '<li class="msheet__make" data-mi style="--i:2"><a href="make.html">' + icon("sparkle", "i-18") + "<span>Make Your Own</span>" + icon("arrow", "i-18") + "</a></li>" : "") +
       catNav().map(function (n, k) {
         if (!n.href) return '<li class="msheet__group" data-mi style="--i:' + (k + 2) + '"><span class="msheet__group-name">' + esc(n.label) + "</span><ul>" + n.children.map(function (c) { return '<li><a href="' + esc(c.href) + '">' + esc(c.label) + icon("arrow", "i-16") + "</a></li>"; }).join("") + "</ul></li>";
         return '<li data-mi style="--i:' + (k + 2) + '"><a href="' + esc(n.href) + '">' + esc(n.label) + icon("arrow", "i-18") + "</a></li>";
@@ -2439,322 +2459,10 @@ TortaLive.ready(function () {
     bindRails();
   };
 
-  // Build your own cake (docs/api/custom-cake.md): the admin's steps, only what can still be made
-  // offered at each one, priced by the admin as the shopper picks. The cake goes in the basket as
-  // its design; the checkout quote and the order price it again from that design.
-  Pages.cake = function () {
-    var box = $("[data-cake]"), opts = null, d = {}, priced = null, priceErr = null, seq = 0, timer = null, qty = 1;
-    // The API's refusals (custom-cake.md §5), said plainly
-    var WHY = {
-      Custom_cake_option_unavailable: "One of your picks is no longer available. Choose again.",
-      Custom_cake_size_shape_mismatch: "That size isn’t made in this shape.",
-      Custom_cake_combination_unavailable: "That size, cake and height can’t be made together.",
-      Custom_cake_style_unavailable: "That decoration isn’t made in this size.",
-      Custom_cake_colour_required: "Pick a colour for this decoration.",
-      Custom_cake_colour_not_allowed: "This decoration comes in one colour only.",
-      Custom_cake_themes_required: "Pick a theme for this decoration.",
-      Custom_cake_themes_not_allowed: "This decoration takes no theme.",
-      Custom_cake_too_many_themes: "That’s too many themes for one cake.",
-      Custom_cake_message_too_long: "The message is too long."
-    };
-    function wait() { box.innerHTML = '<div class="empty" role="status"><span class="loader" aria-hidden="true"><i></i><i></i><i></i></span><p class="muted">Loading the cake builder…</p></div>'; }
-    function fail(e) { box.innerHTML = '<div class="empty" role="alert"><div class="empty__icon">' + icon("alert", "i-28") + "</div><h3>We couldn’t load the cake builder</h3><p class=\"muted\">" + esc(e.message) + '</p><button type="button" class="btn btn--secondary" data-retry>Try again</button></div>'; $("[data-retry]", box).addEventListener("click", go); }
-    function byKey(list, id) { return (list || []).filter(function (x) { return x.id === id; })[0] || null; }
-    function cell(sizeId, typeId, heightId) { return opts.prices.filter(function (p) { return p.sizeId === sizeId && (typeId == null || p.typeId === typeId) && (heightId == null || p.heightId === heightId); }); }
-    function stylePrice(st, sizeId) { var c = (st.prices || []).filter(function (p) { return p.sizeId === sizeId; })[0]; return c ? c.price : null; }
-    // What each step may offer now, given the steps before it
-    function sizes() { return opts.sizes.filter(function (s) { return s.shapeId === d.shapeId && cell(s.id).length; }); }
-    function types() { return d.sizeId ? opts.types.filter(function (t) { return cell(d.sizeId, t.id).length; }) : []; }
-    function heights() { return d.sizeId && d.typeId ? opts.heights.filter(function (h) { return cell(d.sizeId, d.typeId, h.id).length; }) : []; }
-    function styles() { return d.sizeId ? opts.styles.filter(function (st) { return stylePrice(st, d.sizeId) != null; }) : []; }
-    // A pick the steps before it no longer allow is taken back, never sent
-    function settle() {
-      if (d.sizeId && !sizes().some(function (s) { return s.id === d.sizeId; })) d.sizeId = null;
-      if (d.typeId && !types().some(function (t) { return t.id === d.typeId; })) d.typeId = null;
-      if (d.heightId && !heights().some(function (h) { return h.id === d.heightId; })) d.heightId = null;
-      if (!d.heightId && heights().length === 1) d.heightId = heights()[0].id;
-      if (d.styleId && !styles().some(function (st) { return st.id === d.styleId; })) d.styleId = null;
-      var st = byKey(opts.styles, d.styleId);
-      if (!st || !st.usesColour) d.colourId = null;
-      if (!st || !st.usesThemes) d.themeIds = [];
-      d.themeIds = (d.themeIds || []).slice(0, opts.themeMax || 1);
-      d.message = String(d.message || "").slice(0, opts.messageMax || 30);
-    }
-    function missing() {
-      var st = byKey(opts.styles, d.styleId);
-      if (!d.shapeId) return "Pick a shape";
-      if (!d.sizeId) return "Pick a size";
-      if (!d.typeId) return "Pick the cake";
-      if (!d.heightId) return "Pick a height";
-      if (!d.flavourId) return "Pick a flavour";
-      if (st && st.usesColour && !d.colourId) return "Pick a colour";
-      if (st && st.usesThemes && !(d.themeIds || []).length) return "Pick a theme";
-      return "";
-    }
-    function design() {
-      return { shapeId: d.shapeId, typeId: d.typeId, sizeId: d.sizeId, heightId: d.heightId, flavourId: d.flavourId,
-        nutsId: d.nutsId || null, fruitsId: d.fruitsId || null, styleId: d.styleId || null, colourId: d.colourId || null,
-        themeIds: (d.themeIds || []).slice(), message: d.message ? d.message : null };
-    }
-    // The admin prices the design; until it answers, no price is shown as if it were one
-    function price() {
-      clearTimeout(timer); priced = null; priceErr = null;
-      var s = ++seq;
-      if (missing()) { paintSummary(); return; }
-      paintSummary(true);
-      var want = design();
-      timer = setTimeout(function () {
-        LIVE.api("POST", "public/custom-cake/price" + (TortaI18n.lang === "ar" ? "?lang=ar" : ""), { design: want }).then(function (r) {
-          if (s !== seq) return;
-          priced = { design: want, data: r.data }; paintSummary();
-        }, function (e) {
-          if (s !== seq) return;
-          priceErr = WHY[e.message] || e.message; paintSummary();
-        });
-      }, 250);
-    }
-    function choice(step, id, label, sub, on, attrs) {
-      return '<button type="button" data-step="' + step + '" data-id="' + (id == null ? "" : id) + '"' + (on ? ' class="is-active" aria-pressed="true"' : ' aria-pressed="false"') + (attrs || "") + "><span>" + esc(label) + "</span>" + (sub ? "<small>" + sub + "</small>" : "") + "</button>";
-    }
-    function plus(n) { return n ? "+ " + money(n) : "Included"; }
-    function group(n, title, body, note) {
-      return '<section class="cake-step"><div class="step-tab is-current cake-step__head"><span class="step-tab__num">' + n + "</span><span>" + esc(title) + "</span>" + (note ? ' <span class="muted">· ' + esc(note) + "</span>" : "") + "</div>" + body + "</section>";
-    }
-    function paintSteps() {
-      settle();
-      var st = byKey(opts.styles, d.styleId), n = 0, html = "";
-      html += group(++n, "Shape", '<div class="seg seg--sizes">' + opts.shapes.map(function (x) { return choice("shapeId", x.id, x.name, "", d.shapeId === x.id); }).join("") + "</div>");
-      if (d.shapeId) html += group(++n, "Size", '<div class="seg seg--sizes">' + sizes().map(function (x) { return choice("sizeId", x.id, x.name, x.serves ? "Serves " + x.serves : "", d.sizeId === x.id); }).join("") + "</div>");
-      if (d.sizeId) html += group(++n, "Cake", '<div class="seg seg--sizes">' + types().map(function (x) { return choice("typeId", x.id, x.name, x.subtitle ? esc(x.subtitle) : "", d.typeId === x.id); }).join("") + "</div>");
-      if (d.typeId) html += group(++n, "Height", '<div class="seg seg--sizes">' + heights().map(function (x) { var c = cell(d.sizeId, d.typeId, x.id)[0]; return choice("heightId", x.id, x.name, c ? money(c.price) : "", d.heightId === x.id); }).join("") + "</div>");
-      if (d.heightId) {
-        html += group(++n, "Flavour", '<div class="seg seg--sizes">' + opts.flavours.map(function (x) { return choice("flavourId", x.id, x.name, plus(x.price), d.flavourId === x.id); }).join("") + "</div>");
-        if (opts.nuts.length) html += group(++n, "Nuts", '<div class="seg seg--sizes">' + choice("nutsId", null, "None", "", !d.nutsId) + opts.nuts.map(function (x) { return choice("nutsId", x.id, x.name, plus(x.price), d.nutsId === x.id); }).join("") + "</div>", "optional");
-        if (opts.fruits.length) html += group(++n, "Fruits", '<div class="seg seg--sizes">' + choice("fruitsId", null, "None", "", !d.fruitsId) + opts.fruits.map(function (x) { return choice("fruitsId", x.id, x.name, plus(x.price), d.fruitsId === x.id); }).join("") + "</div>", "optional");
-        var sts = styles();
-        if (sts.length) html += group(++n, "Decoration", '<div class="optrow-group">' + ('<button type="button" class="optrow' + (!d.styleId ? " is-selected" : "") + '" data-step="styleId" data-id="" aria-pressed="' + !d.styleId + '"><span class="optrow__body"><span class="optrow__title">Plain</span><span class="optrow__sub">Included</span></span><span class="optrow__radio"></span></button>') + sts.map(function (x) {
-          return '<button type="button" class="optrow' + (d.styleId === x.id ? " is-selected" : "") + '" data-step="styleId" data-id="' + x.id + '" aria-pressed="' + (d.styleId === x.id) + '">' + (x.image ? '<span class="optrow__icon"><img src="' + esc(x.image) + '" alt="" loading="lazy"></span>' : "") + '<span class="optrow__body"><span class="optrow__title">' + esc(x.name) + '</span><span class="optrow__sub">' + plus(stylePrice(x, d.sizeId)) + '</span></span><span class="optrow__radio"></span></button>';
-        }).join("") + "</div>", "optional");
-        if (st && st.usesColour) html += group(++n, "Colour", '<div class="swatches cake-swatches">' + opts.colours.map(function (x) {
-          return '<button type="button" class="swatch' + (d.colourId === x.id ? " is-active" : "") + '" style="background:' + esc(/^#[0-9a-f]{3,8}$/i.test(x.hex || "") ? x.hex : "#ddd") + '" data-step="colourId" data-id="' + x.id + '" aria-pressed="' + (d.colourId === x.id) + '" aria-label="' + esc(x.name) + '" title="' + esc(x.name + (x.price ? " · + " + money(x.price) : "")) + '"></button>';
-        }).join("") + '</div><p class="muted cake-swatch-name">' + esc(d.colourId ? byKey(opts.colours, d.colourId).name : "") + "</p>");
-        if (st && st.usesThemes) html += group(++n, "Theme", '<div class="optrow-group">' + opts.themes.map(function (x) {
-          var on = (d.themeIds || []).indexOf(x.id) > -1;
-          return '<button type="button" class="optrow' + (on ? " is-selected" : "") + '" data-step="themeIds" data-id="' + x.id + '" aria-pressed="' + (on) + '">' + (x.image ? '<span class="optrow__icon"><img src="' + esc(x.image) + '" alt="" loading="lazy"></span>' : "") + '<span class="optrow__body"><span class="optrow__title">' + esc(x.name) + '</span><span class="optrow__sub">' + plus(x.price) + '</span></span><span class="optrow__radio"></span></button>';
-        }).join("") + "</div>", (opts.themeMax || 1) > 1 ? "up to " + opts.themeMax : "");
-        var sz = byKey(opts.sizes, d.sizeId), mp = sz ? sz.messagePrice : 0;
-        html += group(++n, "Message on the cake", '<label class="field"><input class="input" type="text" data-cake-msg maxlength="' + (opts.messageMax || 30) + '" value="' + esc(d.message || "") + '" placeholder="Happy birthday!" aria-label="Message on the cake"><small class="muted">Up to ' + (opts.messageMax || 30) + " characters" + (mp ? " · + " + money(mp) : "") + "</small></label>", "optional");
-      }
-      $("[data-cake-steps]", box).innerHTML = html;
-    }
-    function paintSummary(busy) {
-      var sum = $("[data-cake-summary]", box); if (!sum) return;
-      var need = missing(), data = priced && priced.data, pic = data && data.image;
-      if (!pic) { var st = byKey(opts.styles, d.styleId), sh = byKey(opts.shapes, d.shapeId); pic = (st && st.image) || (sh && sh.image) || ""; }
-      sum.innerHTML = '<div class="cake-sum__pic">' + (pic ? '<img src="' + esc(pic) + '" alt="">' : icon("star", "i-28")) + "</div>" +
-        "<h3>Your cake</h3>" +
-        (data ? '<div class="totals">' + data.lines.map(function (l) { return '<div class="row between"><span><small class="muted">' + esc(l.label) + "</small><b>" + esc(l.value) + "</b></span><span>" + (l.price ? money(l.price) : "") + "</span></div>"; }).join("") +
-          '<div class="grand"><span>Price</span><span>' + money(data.unitPrice) + "</span></div></div>"
-        : need ? '<p class="muted">' + esc(need) + " to see the price.</p>"
-        : priceErr ? '<p class="text-error" role="alert">' + esc(priceErr) + "</p>"
-        : '<p class="muted" role="status"><span class="loader" aria-hidden="true"><i></i><i></i><i></i></span> Pricing your cake…</p>') +
-        '<div class="row cake-sum__buy"><div class="qty"><button type="button" data-cake-qty="-1" aria-label="Decrease"' + (qty > 1 ? "" : " disabled") + ">" + icon("minus", "i-16") + "</button><span>" + qty + '</span><button type="button" data-cake-qty="1" aria-label="Increase"' + (qty < 20 ? "" : " disabled") + ">" + icon("plus", "i-16") + "</button></div>" +
-        '<button type="button" class="btn btn--primary btn--lg" data-cake-add' + (data && !busy ? "" : " disabled") + ">" + (data ? "Add to cart · " + money(data.unitPrice * qty) : "Add to cart") + "</button></div>" +
-        '<p class="muted cake-sum__note">' + icon("clock", "i-16") + "<span><span>Made to order: " + (opts.leadTimeHours || 48) + " hours’ notice.</span>" + (opts.branches && opts.branches.length ? " <span>Collect from " + esc(opts.branches.map(function (b) { return b.name; }).join(", ")) + ", or have it delivered.</span>" : "") + "</span></p>";
-    }
-    function build(o) {
-      opts = o;
-      ["shapes", "types", "sizes", "heights", "prices", "flavours", "nuts", "fruits", "styles", "colours", "themes"].forEach(function (k) { opts[k] = opts[k] || []; });
-      if (!opts.shapes.length || !opts.prices.length) { box.innerHTML = '<div class="empty"><div class="empty__icon">' + icon("star", "i-28") + '</div><h3>The cake builder is closed right now</h3><p class="muted">Have a look at our ready-made cakes meanwhile.</p><a class="btn btn--primary" href="shop.html?cat=cakes">Shop cakes</a></div>'; return; }
-      if (opts.shapes.length === 1) d.shapeId = opts.shapes[0].id;
-      box.innerHTML = '<div class="cart-layout cake"><div class="cake__steps" data-cake-steps></div><aside class="summary cake__sum" data-cake-summary aria-live="polite"></aside></div>';
-      paintSteps(); price();
-      box.addEventListener("click", function (e) {
-        var b = e.target.closest("[data-step]"), q = e.target.closest("[data-cake-qty]"), add = e.target.closest("[data-cake-add]");
-        if (b) {
-          var k = b.dataset.step, id = b.dataset.id ? +b.dataset.id : null;
-          if (k === "themeIds") {
-            var t = d.themeIds || [], at = t.indexOf(id), max = opts.themeMax || 1;
-            if (at > -1) t.splice(at, 1); else if (max === 1) t = [id]; else if (t.length < max) t.push(id); else { toast("Pick up to " + max + " themes", "error"); return; }
-            d.themeIds = t;
-          } else d[k] = id;
-          paintSteps(); price();
-        }
-        if (q) { qty = Math.min(20, Math.max(1, qty + +q.dataset.cakeQty)); paintSummary(); }
-        if (add && !add.disabled && priced) {
-          var all = Store.cakes(), key = JSON.stringify(priced.design), same = all.filter(function (x) { return JSON.stringify(x.design) === key; })[0];
-          var line = { design: priced.design, price: priced.data.unitPrice, img: priced.data.image || "", qty: qty,
-            tags: priced.data.lines.map(function (l) { return l.step === "message" ? "“" + l.value + "”" : l.value; }) };
-          if (same) { same.qty = Math.min(20, same.qty + qty); same.price = line.price; } else all.push(line);
-          Store.setCakes(all);
-          toast("Your custom cake is in the cart"); openOverlay("cart");
-        }
-      });
-      box.addEventListener("input", function (e) {
-        if (!e.target.matches("[data-cake-msg]")) return;
-        d.message = e.target.value.slice(0, opts.messageMax || 30);
-        price();
-      });
-    }
-    function go() {
-      wait();
-      var q = TortaI18n.lang === "ar" ? "?lang=ar" : "";
-      Promise.all([LIVE.api("GET", "public/custom-cake/options" + q), LIVE.api("GET", "public/custom-cake/branches" + q).catch(function () { return { data: [] }; })])
-        .then(function (x) { var o = x[0].data; o.branches = x[1].data || []; build(o); }, function (e) {
-          if (e.status === 403 || e.status === 404) { box.innerHTML = '<div class="empty"><div class="empty__icon">' + icon("star", "i-28") + '</div><h3>The cake builder is closed right now</h3><p class="muted">Have a look at our ready-made cakes meanwhile.</p><a class="btn btn--primary" href="shop.html?cat=cakes">Shop cakes</a></div>'; return; }
-          fail(e);
-        });
-    }
-    go();
-  };
-
-  // Box and tray builders (docs/api/builders.md): Oriental Tray, Kahk Box, Gift Box, Dessert Platter.
-  // The shopper picks a size and fills it, exactly, in the builder's steps; the admin prices the build.
-  // The build goes in the basket as its design; the quote and the order price it again (builders.md §5).
-  Pages.builder = function () {
-    var box = $("[data-builder]"), key = param("key"), q = TortaI18n.lang === "ar" ? "?lang=ar" : "";
-    var WHY = {
-      size_required: "Pick a size first.", portions_required: "Add something to fill it.", item_unknown: "One of your picks is no longer sold. Choose again.",
-      portion_not_step: "Each amount must be a whole step.", kind_repeated: "Each kind can be picked once.", not_full: "It isn’t full yet.", over_full: "That’s more than it holds.",
-      ribbon_required: "Pick a ribbon."
-    };
-    function wait() { box.innerHTML = '<div class="empty" role="status"><span class="loader" aria-hidden="true"><i></i><i></i><i></i></span><p class="muted">Loading…</p></div>'; }
-    function fail(e) { box.innerHTML = '<div class="empty" role="alert"><div class="empty__icon">' + icon("alert", "i-28") + "</div><h3>We couldn’t load this page</h3><p class=\"muted\">" + esc(e.message) + '</p><button type="button" class="btn btn--secondary" data-retry>Try again</button></div>'; $("[data-retry]", box).addEventListener("click", go); }
-    function closed() { box.innerHTML = '<div class="empty"><div class="empty__icon">' + icon("box", "i-28") + '</div><h3>This builder is closed right now</h3><p class="muted">Have a look at the shop meanwhile.</p><a class="btn btn--primary" href="builder.html">See what you can build</a></div>'; }
-    function photo(src, ar) { return src ? '<div class="ph ph--photo" data-obm="1" style="aspect-ratio:' + (ar || "1/1") + '"><img class="is-loaded" src="' + esc(src) + '" alt="" loading="lazy"></div>' : '<div class="ph" data-obm="1" style="aspect-ratio:' + (ar || "1/1") + ';display:grid;place-items:center">' + icon("box", "i-28") + "</div>"; }
-    // 250 → "250 g", 1500 → "1.5 kg"; pieces as they are
-    function amount(b, n) { return b.unit === "g" ? (n >= 1000 ? (n / 1000).toLocaleString("en-US") + " kg" : n + " g") : b.unit === "scoop" ? n + (n === 1 ? " scoop" : " scoops") : n + (n === 1 ? " piece" : " pieces"); }
-    // A cart tag is kept as written, so its amount is written in the page's language
-    function tagAmount(b, n) {
-      if (TortaI18n.lang !== "ar") return amount(b, n);
-      return b.unit === "g" ? (n >= 1000 ? (n / 1000).toLocaleString("en-US") + " كجم" : n + " جم") : b.unit === "scoop" ? n + (n === 1 ? " بولة" : " بولات") : n + " قطعة";
-    }
-    function each(b, it) { return money(it.price) + (b.unit === "g" ? " / kg" : b.unit === "scoop" ? " a scoop" : " each"); }
-    function list(all) {
-      if (!all.length) { box.innerHTML = '<div class="empty"><div class="empty__icon">' + icon("box", "i-28") + '</div><h3>Nothing to build right now</h3><p class="muted">Have a look at the shop meanwhile.</p><a class="btn btn--primary" href="shop.html">Shop all products</a></div>'; return; }
-      box.innerHTML = '<div class="grid g-3">' + all.map(function (b) {
-        var href = "builder.html?key=" + encodeURIComponent(b.key);
-        return '<article class="pcard"><div class="pcard__media"><a href="' + href + '" class="pcard__img" tabindex="-1" aria-hidden="true">' + photo(b.image) + "</a></div>" +
-          '<div class="pcard__body"><a class="pcard__name" href="' + href + '">' + esc(b.name) + '</a><span class="pcard__meta">' + esc(b.intro || "") + "</span></div></article>";
-      }).join("") + "</div>";
-    }
-    function one(b) {
-      document.title = b.name + " — " + CONFIG.brand;
-      $("[data-page-title]").textContent = b.name;
-      var here = $("[data-crumb-here]"); if (here) here.innerHTML = '<a href="builder.html">Build your own</a>' + icon("right") + esc(b.name);
-      $("[data-page-lede]").textContent = b.intro || "";
-      if (!b.sizes.length || !b.items.length) { closed(); return; }
-      var st = { sizeId: b.sizes.length === 1 ? b.sizes[0].id : null, picks: {}, ribbonId: null, card: "", note: "" }, priced = null, pricedDesign = null, priceErr = null, seq = 0, timer = null, qty = 1;
-      function size() { return b.sizes.filter(function (s) { return s.id === st.sizeId; })[0] || null; }
-      function filled() { var n = 0; Object.keys(st.picks).forEach(function (k) { n += st.picks[k]; }); return n; }
-      function need() {
-        var s = size(), n = filled();
-        if (!s) return "Pick a size";
-        if (n < s.capacity) return "Add " + amount(b, s.capacity - n) + " more";
-        if (b.ribbons.length && !st.ribbonId) return "Pick a ribbon";
-        return "";
-      }
-      function body() {
-        var out = { sizeId: st.sizeId, portions: b.items.filter(function (it) { return st.picks[it.id]; }).map(function (it) { return { itemId: it.id, amount: st.picks[it.id] }; }) };
-        if (b.ribbons.length) out.ribbonId = st.ribbonId;
-        if (b.card && st.card.trim()) out.card = st.card.trim();
-        if (b.note && st.note.trim()) out.note = st.note.trim();
-        return out;
-      }
-      function price() {
-        clearTimeout(timer); priced = null; priceErr = null;
-        var s = ++seq;
-        if (need()) { paintSum(); return; }
-        paintSum();
-        var want = body();
-        timer = setTimeout(function () {
-          LIVE.api("POST", "public/builders/" + encodeURIComponent(b.key) + "/price" + q, want).then(function (r) {
-            if (s !== seq) return; priced = r.data; pricedDesign = Object.assign({ builder: b.key }, want); paintSum();
-          }, function (e) {
-            if (s !== seq) return; priceErr = WHY[e.message] || e.message; paintSum();
-          });
-        }, 250);
-      }
-      function paintSteps() {
-        var s = size(), n = filled(), cap = s ? s.capacity : 0, html = "", k = 0;
-        html += '<section class="cake-step"><div class="step-tab is-current cake-step__head"><span class="step-tab__num">' + (++k) + '</span><span>Size</span></div>' + '<div class="seg seg--sizes">' + b.sizes.map(function (x) {
-          return '<button type="button" data-b-size="' + x.id + '"' + (x.id === st.sizeId ? ' class="is-active" aria-pressed="true"' : ' aria-pressed="false"') + "><span>" + esc(x.name) + "</span><small>" + (b.guests && x.guests ? "For " + x.guests + " guests · " : "") + esc(amount(b, x.capacity)) + " · " + money(x.price) + "</small></button>";
-        }).join("") + "</div></section>";
-        if (s) {
-          var groups = [], by = {};
-          b.items.forEach(function (it) { var g = it.group || ""; if (!by[g]) { by[g] = []; groups.push(g); } by[g].push(it); });
-          html += '<section class="cake-step"><div class="step-tab is-current cake-step__head"><span class="step-tab__num">' + (++k) + '</span><span>Fill it</span></div>' +
-            '<div class="ship-meter bld-meter' + (n >= cap ? " is-done" : "") + '"><span class="ship-meter__icon">' + icon(n >= cap ? "check" : "box", "i-16") + '</span><div class="ship-meter__main"><span class="ship-meter__text">' + esc(amount(b, n) + " of " + amount(b, cap)) + '</span><div class="ship-meter__bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + cap + '" aria-valuenow="' + n + '"><span style="width:' + Math.min(100, Math.round(n / cap * 100)) + '%"></span></div></div></div>' +
-            groups.map(function (g) {
-              return (g && groups.length > 1 ? '<div class="opt-label bld-group">' + esc(g) + "</div>" : "") + '<div class="bld-lines">' + by[g].map(function (it) {
-                var have = st.picks[it.id] || 0;
-                return '<div class="line bld-line">' + photo(it.image) + '<div><div class="line__name">' + esc(it.name) + '</div><div class="muted bld-line__each">' + each(b, it) + "</div></div>" +
-                  '<div class="qty qty--sm"><button type="button" data-b-dec="' + it.id + '" aria-label="Less ' + esc(it.name) + '"' + (have ? "" : " disabled") + ">" + icon("minus", "i-16") + "</button><span>" + esc(have ? amount(b, have) : "0") + '</span><button type="button" data-b-inc="' + it.id + '" aria-label="More ' + esc(it.name) + '"' + (n + b.step <= cap ? "" : " disabled") + ">" + icon("plus", "i-16") + "</button></div></div>";
-              }).join("") + "</div>";
-            }).join("") + "</section>";
-          if (b.ribbons.length) html += '<section class="cake-step"><div class="step-tab is-current cake-step__head"><span class="step-tab__num">' + (++k) + '</span><span>Ribbon</span></div>' + '<div class="seg seg--sizes">' + b.ribbons.map(function (x) {
-            return '<button type="button" data-b-ribbon="' + x.id + '"' + (x.id === st.ribbonId ? ' class="is-active" aria-pressed="true"' : ' aria-pressed="false"') + "><span>" + esc(x.name) + "</span><small>" + (x.price ? "+ " + money(x.price) : "Included") + "</small></button>";
-          }).join("") + "</div></section>";
-          if (b.card) html += '<section class="cake-step"><div class="step-tab is-current cake-step__head"><span class="step-tab__num">' + (++k) + '</span><span>Card message</span> <span class="muted">· optional</span></div><label class="field"><textarea class="input" rows="2" maxlength="200" data-b-text="card" aria-label="Card message" placeholder="Happy Eid!">' + esc(st.card) + "</textarea></label></section>";
-          if (b.note) html += '<section class="cake-step"><div class="step-tab is-current cake-step__head"><span class="step-tab__num">' + (++k) + '</span><span>A note for us</span> <span class="muted">· optional</span></div><label class="field"><textarea class="input" rows="2" maxlength="200" data-b-text="note" aria-label="A note for us" placeholder="Less syrup, please">' + esc(st.note) + "</textarea></label></section>";
-        }
-        $("[data-b-steps]", box).innerHTML = html;
-      }
-      function paintSum() {
-        var sum = $("[data-b-sum]", box), wantMore = need(), s = size();
-        sum.innerHTML = '<div class="cake-sum__pic">' + (s && s.image ? '<img src="' + esc(s.image) + '" alt="">' : b.image ? '<img src="' + esc(b.image) + '" alt="">' : icon("box", "i-28")) + "</div>" +
-          "<h3>" + esc(priced ? priced.name : b.name) + "</h3>" +
-          (priced ? '<div class="totals">' + (priced.size ? '<div class="row between"><span><small class="muted">Size</small><b>' + esc(priced.size.name) + "</b></span><span>" + money(priced.size.price) + "</span></div>" : "") +
-            priced.lines.map(function (l) { return '<div class="row between"><span><small class="muted">' + esc(amount(b, l.amount)) + "</small><b>" + esc(l.name) + "</b></span><span>" + money(l.price) + "</span></div>"; }).join("") +
-            (priced.ribbon ? '<div class="row between"><span><small class="muted">Ribbon</small><b>' + esc(priced.ribbon.name) + "</b></span><span>" + (priced.ribbon.price ? money(priced.ribbon.price) : "") + "</span></div>" : "") +
-            '<div class="grand"><span>Price</span><span>' + money(priced.unitPrice) + "</span></div></div>"
-          : wantMore ? '<p class="muted">' + esc(wantMore) + " to see the price.</p>"
-          : priceErr ? '<p class="text-error" role="alert">' + esc(priceErr) + "</p>"
-          : '<p class="muted" role="status"><span class="loader" aria-hidden="true"><i></i><i></i><i></i></span> Working out the price…</p>') +
-          '<div class="row cake-sum__buy"><div class="qty"><button type="button" data-b-qty="-1" aria-label="Decrease"' + (qty > 1 ? "" : " disabled") + ">" + icon("minus", "i-16") + "</button><span>" + qty + '</span><button type="button" data-b-qty="1" aria-label="Increase"' + (qty < 20 ? "" : " disabled") + ">" + icon("plus", "i-16") + "</button></div>" +
-          '<button type="button" class="btn btn--primary btn--lg" data-b-add' + (priced ? "" : " disabled") + ">" + (priced ? "Add to cart · " + money(priced.unitPrice * qty) : "Add to cart") + "</button></div>" +
-          ((b.leadTimeHours || (b.branches || []).length) ? '<p class="muted cake-sum__note">' + icon("clock", "i-16") + "<span>" + (b.leadTimeHours ? "<span>Made to order: " + b.leadTimeHours + " hours’ notice.</span> " : "") +
-            ((b.branches || []).length ? "<span>" + ((b.branches.length <= 4) ? "Collect from " + esc(b.branches.map(function (x) { return x.name; }).join(", ")) + ", or have it delivered." : "Collect from " + b.branches.length + " branches, or have it delivered.") + "</span>" : "") + "</span></p>" : "");
-      }
-      box.innerHTML = '<div class="cart-layout cake"><div class="cake__steps" data-b-steps></div><aside class="summary cake__sum" data-b-sum aria-live="polite"></aside></div>';
-      paintSteps(); price();
-      box.addEventListener("click", function (e) {
-        var sz = e.target.closest("[data-b-size]"), inc = e.target.closest("[data-b-inc]"), dec = e.target.closest("[data-b-dec]"), rb = e.target.closest("[data-b-ribbon]");
-        if (sz) {
-          st.sizeId = +sz.dataset.bSize;
-          // A smaller size keeps what still fits, from the first pick on
-          var cap = size().capacity, used = 0;
-          b.items.forEach(function (it) { var a = st.picks[it.id] || 0; if (!a) return; var keep = Math.min(a, Math.floor((cap - used) / b.step) * b.step); if (keep > 0) { st.picks[it.id] = keep; used += keep; } else delete st.picks[it.id]; });
-        }
-        if (inc) { var id = +inc.dataset.bInc; if (filled() + b.step <= size().capacity) st.picks[id] = (st.picks[id] || 0) + b.step; }
-        if (dec) { var di = +dec.dataset.bDec; st.picks[di] = Math.max(0, (st.picks[di] || 0) - b.step); if (!st.picks[di]) delete st.picks[di]; }
-        if (rb) st.ribbonId = +rb.dataset.bRibbon;
-        if (sz || inc || dec || rb) { paintSteps(); price(); }
-        var bq = e.target.closest("[data-b-qty]"), add = e.target.closest("[data-b-add]");
-        if (bq) { qty = Math.min(20, Math.max(1, qty + +bq.dataset.bQty)); paintSum(); }
-        if (add && !add.disabled && priced && pricedDesign) {
-          var all = Store.builds(), k = JSON.stringify(pricedDesign), same = all.filter(function (x) { return JSON.stringify(x.design) === k; })[0], sz2 = size();
-          var line = { design: pricedDesign, name: priced.name, price: priced.unitPrice, img: (sz2 && sz2.image) || b.image || "", qty: qty,
-            tags: priced.lines.map(function (l) { return tagAmount(b, l.amount) + " " + l.name; }).concat(priced.ribbon ? [priced.ribbon.name] : [], priced.card ? ["“" + priced.card + "”"] : []) };
-          if (same) { same.qty = Math.min(20, same.qty + qty); same.price = line.price; } else all.push(line);
-          Store.setBuilds(all);
-          toast(esc(b.name) + " added to cart"); openOverlay("cart");
-        }
-      });
-      box.addEventListener("input", function (e) {
-        var f = e.target.closest("[data-b-text]"); if (!f) return;
-        st[f.dataset.bText] = f.value.slice(0, 200);
-        price();
-      });
-    }
-    function go() {
-      wait();
-      LIVE.api("GET", "public/builders" + (key ? "/" + encodeURIComponent(key) : "") + q).then(function (r) {
-        if (key) { var b = r.data; b.sizes = b.sizes || []; b.items = b.items || []; b.ribbons = b.ribbons || []; one(b); } else list(r.data || []);
-      }, function (e) { if (key && e.status === 404) { closed(); return; } fail(e); });
-    }
-    go();
-  };
+  // Make your own: a cake (docs/api/custom-cake.md), or a box, tray or platter the shopper fills
+  // (docs/api/builders.md). Both are one short step at a time, in shared/torta-make.js.
+  Pages.cake = function () { window.TortaMake.cake($("[data-cake]")); };
+  Pages.builder = function () { window.TortaMake.builder($("[data-builder]")); };
 
   // Bundles (Offers → Bundles, docs/api/bundles.md): the list, and one bundle with its picks.
   // A fixed set is its own items; a pick bundle needs exactly its number, each item within its limit.

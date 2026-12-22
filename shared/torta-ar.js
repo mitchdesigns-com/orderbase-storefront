@@ -1214,3 +1214,34 @@ Object.assign(window.TortaAR, {
   "Taste it fresh.": "تذوّقها طازجة.",
   "Order for today": "اطلب لليوم"
 });
+// Make Your Own (make.html, build-cake.html, builder.html): the step-by-step wizard of both designs
+Object.assign(window.TortaAR, {
+  "Make Your Own": "اصنعها بنفسك", "Make your own cake": "اصنع تورتتك بنفسك", "Make your own box": "اصنع علبتك بنفسك",
+  "Make Your Own — Torta Pâtisserie": "اصنعها بنفسك — Torta Pâtisserie", "Make your own cake — Torta Pâtisserie": "اصنع تورتتك بنفسك — Torta Pâtisserie",
+  "Make your own box — Torta Pâtisserie": "اصنع علبتك بنفسك — Torta Pâtisserie",
+  "Design a cake or fill a box in a few short steps. We make it to order.": "صمّم تورتة أو املأ علبة في خطوات قصيرة، ونحضّرها لك حسب الطلب.",
+  "Pick the shape, the size, the flavour and the decoration, then add a message.": "اختر الشكل والحجم والنكهة والتزيين، ثم أضف رسالتك.",
+  "Choose a box, a tray or a platter and fill it with your favourites.": "اختر علبة أو صينية أو طبقًا واملأه بما تحب.",
+  "Start your cake": "ابدأ تورتتك", "Start your box": "ابدأ علبتك", "Start": "ابدأ",
+  "Choose": "اختر", "Simple options, one short step at a time.": "اختيارات بسيطة، خطوة قصيرة في كل مرة.",
+  "See the price": "شاهد السعر", "It updates with every pick. No surprises.": "يتحدّث مع كل اختيار، بلا مفاجآت.",
+  "We make it": "نحضّرها لك", "Made fresh to order, for pickup or delivery.": "تُحضَّر طازجة حسب الطلب، للاستلام أو التوصيل.",
+  "Five short steps: shape, cake, flavour, decoration and a message. We bake it to order.": "خمس خطوات قصيرة: الشكل والكيكة والنكهة والتزيين والرسالة. ونخبزها لك حسب الطلب.",
+  "Pick a box, a tray or a platter, then fill it with your favourites.": "اختر علبة أو صينية أو طبقًا، ثم املأه بما تحب.",
+  "Drag to turn it around": "اسحب لتديرها", "Back": "رجوع", "Step 1 of 5": "الخطوة 1 من 5",
+  "Decor": "التزيين", "Finish": "اللمسات", "Style": "الأسلوب", "Optional": "اختياري", "Up to 2": "حتى 2",
+  "Pick a shape and a size": "اختر الشكل والحجم", "Choose the cake": "اختر الكيكة", "Choose the flavour": "اختر النكهة",
+  "Decorate it": "زيّنها", "Add a message": "أضف رسالة", "Finishing touches": "اللمسات الأخيرة",
+  "Nuts and fruits are extras: add them or leave them out.": "المكسرات والفواكه إضافات: أضفها أو اتركها.",
+  "Leave it plain, or pick a style.": "اتركها سادة، أو اختر أسلوبًا.",
+  "Written on the cake by hand. Leave it empty for none.": "تُكتب على التورتة باليد. اتركها فارغة إن لم ترد رسالة.",
+  "Mix as you like until it is full.": "نوّع كما تحب حتى تمتلئ.",
+  "Pick a shape to continue.": "اختر الشكل للمتابعة.", "Pick a size to continue.": "اختر الحجم للمتابعة.",
+  "Pick the cake to continue.": "اختر الكيكة للمتابعة.", "Pick a height to continue.": "اختر الارتفاع للمتابعة.",
+  "Pick a flavour to continue.": "اختر النكهة للمتابعة.", "Pick a colour to continue.": "اختر اللون للمتابعة.",
+  "Pick a theme to continue.": "اختر الشخصية للمتابعة.", "Pick a ribbon to continue.": "اختر الشريطة للمتابعة.",
+  "Add 12 pieces more to continue.": "أضف 12 قطعة أخرى للمتابعة.", "Add 1 piece more to continue.": "أضف 1 قطعة أخرى للمتابعة.",
+  "Add 250 g more to continue.": "أضف 250 جم أخرى للمتابعة.", "Add 1.5 kg more to continue.": "أضف 1.5 كجم أخرى للمتابعة.",
+  "Add 2 scoops more to continue.": "أضف 2 بولة أخرى للمتابعة.", "Add 1 scoop more to continue.": "أضف 1 بولة أخرى للمتابعة.",
+  "Add 2 scoops more to see the price.": "أضف 2 بولة أخرى لترى السعر.", "Add 1 scoop more to see the price.": "أضف 1 بولة أخرى لترى السعر."
+});

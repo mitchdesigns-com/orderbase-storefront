@@ -5226,3 +5226,10 @@ html[lang="ar"] .field.is-missing .field__label::after { content: "أضفه"; }
 @media (max-width: 767px) {
   .auth-modal .modal__body { padding: 26px 20px 22px; }
 }
+
+/* Make Your Own: the tab in the category row and the phone menu */
+.navdrop__link--make { color: var(--brand-text); font-weight: 700; }
+.navdrop__link--make > .i:first-child, .navdrop.is-open .navdrop__link--make > .i:first-child { color: currentColor; transform: none; }
+.msheet__make a { color: var(--brand-text); font-weight: 700; }
+.msheet__make a > span { flex: 1; }
+.msheet__make a > .i:first-child { margin-inline-end: 8px; }
