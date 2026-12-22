@@ -2438,8 +2438,14 @@ TortaLive.ready(function () {
     // Cake personalisation (dashboard feature "personalize"): the message travels in the cart line's variant
     if (p.cat === "cakes") html += '<label class="field pdp__msg" data-feat="personalize"><span class="field__label">Message on the cake</span>' +
       '<input class="input" maxlength="40" data-p-message placeholder="e.g. Happy birthday, Salma!" autocomplete="off"><small class="muted">Piped in chocolate on top · up to 40 characters · free</small></label>';
-    if (OPT.length) html += '<button type="button" class="pdp-addons" data-pdp-more aria-haspopup="dialog"><span class="pdp-addons__txt"><b>Add-ons</b><small data-addons-sub>' +
-      esc(OPT.map(function (gi) { var n = (XG[gi].category || {}).name || "Extras"; return window.TortaI18n ? window.TortaI18n.t(n) : n; }).join(" · ")) + '</small></span><span class="pdp-addons__go"><b data-addons-sum hidden></b><span data-addons-cta>Choose</span>' + icon("right", "i-16") + "</span></button>";
+    // Add-ons, as on Exception: a tile per group (its picture, name, lowest price, a count once picked)
+    // opening one popup with a tab for every group, so all add-ons are chosen in one go
+    function xImg(e, cls) { return e && e.image ? '<img class="' + cls + '" src="' + esc(e.image) + '" alt="" loading="lazy" decoding="async">' : '<span class="' + cls + ' is-ph" aria-hidden="true">' + icon("gift", "i-20") + "</span>"; }
+    if (OPT.length) html += '<div class="pdp-addons"><div class="pdp-addons__head"><b>Add-ons</b><small class="muted">Optional</small></div><div class="pdp-addons__strip">' +
+      OPT.map(function (gi) {
+        var g = XG[gi], c = g.category || {}, low = Math.min.apply(null, g.extras.map(function (e) { return e.price; })), pic = g.extras.filter(function (e) { return e.image; })[0];
+        return '<button type="button" class="pdp-acat" data-pdp-more="' + gi + '" aria-haspopup="dialog">' + xImg(pic, "pdp-acat__img") + '<span class="pdp-acat__name">' + esc(c.name || "Extras") + '</span><span class="pdp-acat__from"><span>From</span> ' + money(low) + '</span><span class="pdp-acat__n" data-acat-n="' + gi + '" hidden></span></button>';
+      }).join("") + '</div><p class="pdp-addons__picked" data-addons-sub hidden></p></div>';
     opts.innerHTML = html;
     function xq(s) { return $(s, opts); }
     // The page's own picks (the boxes); the drawer's add-ons are added to them
@@ -2451,7 +2457,7 @@ TortaLive.ready(function () {
     opts.addEventListener("input", function (e) { if (e.target.matches("[data-p-message]")) paintBuy(); });
     // A box: one-pick groups switch like the sizes; "Without" clears; a pick never drops below the minimum
     opts.addEventListener("click", function (e) {
-      if (e.target.closest("[data-pdp-more]")) { openDrawer(); return; }
+      var mo = e.target.closest("[data-pdp-more]"); if (mo) { openDrawer(+mo.dataset.pdpMore); return; }
       var b = e.target.closest("[data-xpick]"); if (!b) return;
       var box = b.closest("[data-xg]"), c = XG[+box.dataset.xg].category || {}, mn = c.minPicks || 0, mx = c.maxPicks || 0;
       var inp = $("[data-extra]", b), on = $$("[data-extra]:checked", box);
@@ -2552,36 +2558,57 @@ TortaLive.ready(function () {
       return -1;
     }
     var oldPop = $('[data-overlay="personalise"]'); if (oldPop) oldPop.remove();
-    var pop = null;
+    var pop = null, tabNow = OPT[0];
     if (OPT.length) {
       document.body.insertAdjacentHTML("beforeend", '<div class="modal modal--sheet pdp-xmodal" data-overlay="personalise" role="dialog" aria-modal="true" aria-labelledby="pdp-xd-title"><span class="sheet-handle" aria-hidden="true"></span>' +
         '<div class="modal__head"><div><h3 id="pdp-xd-title">Add-ons</h3><p class="modal__sub"><span>Pick what you like with your</span> ' + esc(p.name) + '</p></div><button type="button" class="icon-btn" data-close aria-label="Close">' + icon("close") + "</button></div>" +
-        '<div class="modal__body"><div class="pdp-extras">' + OPT.map(function (gi) { return optHTML(XG[gi], gi); }).join("") + "</div></div>" +
+        '<div class="pdp-xtabs" role="tablist">' + OPT.map(function (gi) { return '<button type="button" role="tab" class="pdp-xtab" data-xtab="' + gi + '"><span>' + esc((XG[gi].category || {}).name || "Extras") + '</span><span class="pdp-xtab__n" data-xtab-n="' + gi + '" hidden></span></button>'; }).join("") + "</div>" +
+        '<div class="modal__body">' + OPT.map(function (gi) {
+          var g = XG[gi], mx = (g.category || {}).maxPicks || 0;
+          return '<div class="pdp-xpanel" data-xg="' + gi + '" role="tabpanel" hidden><p class="pdp-xpanel__rule"><span>' + (mx ? "Up to " + mx : "Optional") + '</span></p><div class="pdp-xgrid">' +
+            g.extras.map(function (e) { return '<div class="pdp-xcard">' + xImg(e, "pdp-xcard__img") + '<b class="pdp-xcard__name">' + esc(e.name) + '</b><span class="pdp-xcard__price">+ ' + money(e.price) + '</span><button type="button" class="pdp-xcard__btn" data-xcard></button><input type="checkbox" data-xo="' + e.id + '" hidden></div>'; }).join("") + "</div></div>";
+        }).join("") + "</div>" +
         '<div class="modal__foot"><button type="button" class="btn btn--primary btn--lg btn--block" data-xd-done></button></div></div>');
       pop = $('[data-overlay="personalise"]');
-      pop.addEventListener("change", function (e) { if (e.target.closest("[data-xo]")) { paintPrice(); paintBuy(); } });
-      pop.addEventListener("click", function (e) { if (e.target.closest("[data-xd-done]")) closeOverlay(); });
+      pop.addEventListener("click", function (e) {
+        var t = e.target.closest("[data-xtab]"); if (t) { tabNow = +t.dataset.xtab; paintAddons(); return; }
+        var b = e.target.closest("[data-xcard]");
+        if (b) {
+          var inp = $("[data-xo]", b.parentNode), fs = b.closest("[data-xg]"), mx = (XG[+fs.dataset.xg].category || {}).maxPicks || 0;
+          if (!inp.checked && mx === 1) $$("[data-xo]", fs).forEach(function (x) { x.checked = false; });
+          else if (!inp.checked && mx && $$("[data-xo]:checked", fs).length >= mx) return;
+          inp.checked = !inp.checked;
+          paintPrice(); paintBuy();
+          return;
+        }
+        if (e.target.closest("[data-xd-done]")) closeOverlay();
+      });
     }
     function drawerPicks() {
       return pop ? $$("[data-xo]:checked", pop).map(function (b) { var e = OPT_IDS[b.dataset.xo]; return { id: e.id, n: e.name, p: e.price }; }) : [];
     }
-    function openDrawer() { if (pop) { paintAddons(); openOverlay("personalise"); } }
-    // The title shows what is ticked; the popup keeps each group within its limit
+    function openDrawer(gi) { if (!pop) return; if (OPT.indexOf(gi) >= 0) tabNow = gi; paintAddons(); openOverlay("personalise"); }
+    // Counts on the tiles and tabs, each card's Add / Added, the groups' limits and the summary line
     function paintAddons() {
       if (!pop) return;
-      var xs = drawerPicks(), sum = extrasSum(xs);
-      $$("[data-xg]", pop).forEach(function (fs) {
-        var mx = (XG[+fs.dataset.xg].category || {}).maxPicks || 0, c2 = $$("[data-xo]:checked", fs).length;
-        $$("[data-xo]", fs).forEach(function (b) { b.disabled = !!mx && !b.checked && c2 >= mx; });
+      var xs = drawerPicks(), sum = extrasSum(xs), tr = function (s) { return window.TortaI18n ? window.TortaI18n.t(s) : s; };
+      OPT.forEach(function (gi) {
+        var fs = $('[data-xg="' + gi + '"]', pop), mx = (XG[gi].category || {}).maxPicks || 0, n = $$("[data-xo]:checked", fs).length;
+        fs.hidden = gi !== tabNow;
+        var tab = $('[data-xtab="' + gi + '"]', pop); tab.setAttribute("aria-selected", gi === tabNow); tab.classList.toggle("is-active", gi === tabNow);
+        [$('[data-xtab-n="' + gi + '"]', pop), $('[data-acat-n="' + gi + '"]', opts)].forEach(function (el) { if (el) { el.hidden = !n; el.textContent = n; } });
+        var tile = $('[data-pdp-more="' + gi + '"]', opts); if (tile) tile.classList.toggle("has-picks", !!n);
+        $$(".pdp-xcard", fs).forEach(function (card) {
+          var on = $("[data-xo]", card).checked, full = !on && mx > 1 && n >= mx, b = $("[data-xcard]", card);
+          card.classList.toggle("is-added", on); card.classList.toggle("is-full", full);
+          b.disabled = full; b.setAttribute("aria-pressed", on);
+          b.innerHTML = on ? icon("check", "i-16") + "<span>" + tr("Added") + "</span>" : icon("plus", "i-16") + "<span>" + tr("Add") + "</span>";
+        });
       });
-      $("[data-xd-done]", pop).innerHTML = "<span>Done</span>" + (sum ? "<span>·</span><span>+ " + money(sum) + "</span>" : "");
-      var sub = $("[data-addons-sub]", opts), sm = $("[data-addons-sum]", opts), cta = $("[data-addons-cta]", opts);
-      if (!sub.dataset.def) sub.dataset.def = sub.textContent;
-      sub.textContent = xs.length ? xs.map(function (e) { return window.TortaI18n ? window.TortaI18n.t(e.n) : e.n; }).join(", ") : sub.dataset.def;
-      sm.hidden = !sum; sm.textContent = sum ? "+ " + money(sum) : "";
-      cta.textContent = xs.length ? "Edit" : "Choose";
-      $(".pdp-addons", opts).classList.toggle("has-picks", !!xs.length);
-      if (window.TortaI18n && TortaI18n.apply) { TortaI18n.apply(pop); TortaI18n.apply(cta.parentNode); }
+      $("[data-xd-done]", pop).innerHTML = "<span>" + tr("Add to product") + "</span>" + (sum ? "<span>·</span><span>+ " + money(sum) + "</span>" : "");
+      var sub = $("[data-addons-sub]", opts);
+      sub.hidden = !xs.length;
+      sub.innerHTML = xs.length ? icon("check", "i-16") + "<span>" + esc(xs.map(function (e) { return tr(e.n); }).join(", ")) + "</span><b>+ " + money(sum) + "</b>" : "";
     }
     function paintBuy(justAdded) {
       paintAddons();

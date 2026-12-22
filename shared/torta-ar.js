@@ -1301,3 +1301,4 @@ Object.assign(window.TortaAR, { "Added to cart": "تمت الإضافة إلى �
 Object.assign(window.TortaAR, { "Without": "بدون" });
 Object.assign(window.TortaAR, { "Added to cart": "تمت الإضافة إلى السلة", "Tap to add them to this item": "اضغط لإضافتها إلى هذا المنتج", "Pick what you like, then add to cart": "اختر ما تحب ثم أضف إلى السلة", "One less": "واحد أقل", "One more": "واحد زيادة" });
 Object.assign(window.TortaAR, { "Add-ons": "الإضافات", "Choose": "اختر", "Edit": "تعديل", "Done": "تم", "Pick what you like with your": "اختر ما تحب مع" });
+Object.assign(window.TortaAR, { "Add to product": "أضف إلى المنتج" });
