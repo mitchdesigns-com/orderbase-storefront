@@ -3,7 +3,6 @@
    layout options (A / B / C / D), the way the OrderBase generator's Theme step
    lists them, so a demo can show how far one store's design can be changed.
 
-     Header            → html[data-ly-nav]      (every page)
      Hero section      → html[data-ly-hero]     (home)
      Categories        → html[data-ly-cats]     (home)
      Product cards     → html[data-ly-card]     (every product grid / carousel)
@@ -29,20 +28,7 @@
   function card(x, y, w, extra) { return r(x, y, w, w, "s", 3) + r(x, y + w + 3, w * .8, 3, "t", 1.5) + r(x, y + w + 9, w * .45, 3, "t", 1.5) + (extra || ""); }
   function circ(cx, cy, rr) { return '<circle cx="' + cx + '" cy="' + cy + '" r="' + rr + '" class="s"/>'; }
 
-  // A header sketch: logo (l), links (t), icons (b), a page below
-  function page() { return r(2, 40, 116, 30, "s", 4); }
-  function icons(x, y) { return [0, 9, 18].map(function (d) { return '<circle cx="' + (x + d) + '" cy="' + y + '" r="3" class="b"/>'; }).join(""); }
-  function links(x, y, n) { var out = ""; for (var i = 0; i < n; i++) out += r(x + i * 15, y, 11, 3, "t", 1.5); return out; }
   var GROUPS = {
-    nav: {
-      title: "Header", sub: "How the top bar and menu look on every page.",
-      options: [
-        ["classic", "Classic", r(2, 2, 116, 32, "o", 4) + r(8, 8, 22, 7, "m", 2) + icons(92, 11.5) + r(2, 20, 116, 0.8, "s", 0) + links(8, 25, 6) + page()],
-        ["mega", "All-products menu", r(2, 2, 116, 32, "o", 4) + r(8, 8, 22, 7, "m", 2) + icons(92, 11.5) + r(2, 20, 116, 0.8, "s", 0) + r(8, 23.5, 22, 7, "b", 3) + links(36, 25, 5) + page()],
-        ["inline", "Inline categories", r(2, 2, 116, 22, "o", 4) + r(8, 9, 18, 7, "m", 2) + links(32, 11, 4) + icons(92, 12.5) + r(2, 28, 116, 40, "s", 4)],
-        ["centered", "Centered logo", r(2, 2, 116, 32, "o", 4) + r(8, 9.5, 16, 4, "s", 2) + r(48, 7, 24, 9, "m", 2) + icons(92, 11.5) + r(2, 20, 116, 0.8, "s", 0) + links(23, 25, 5) + page()]
-      ]
-    },
     hero: {
       title: "Hero section", sub: "How the top of the home page looks.",
       options: [
@@ -83,7 +69,6 @@
   // Where the chips go: the section on screen that a group changes. One spot can hold
   // several chips (the shop's heading carries both its filters and its cards).
   var TARGETS = [
-    { groups: ["nav"], sel: "body > .topbar", header: true },
     { groups: ["hero"], sel: "[data-hero-v]", hero: true },
     { groups: ["cats"], sel: "#cats" },
     { groups: ["filters", "card"], sel: "body[data-page='shop'] main > .page-head" },
@@ -109,12 +94,12 @@
 
   /* ---------- the chips on each section ---------- */
   var bars = [];
-  function barFor(el, groups, hero, header) {
+  function barFor(el, groups, hero) {
     var host = document.createElement("div");
     host.className = "cz-chip";
     host.setAttribute("data-cz-group", groups.join(" "));
     var sh = host.attachShadow({ mode: "open" });
-    sh.innerHTML = "<style>" + (header ? ":host{top:50%!important;transform:translateY(-50%)}button{height:26px!important;font-size:12px}@media (max-width:1023px){:host{display:none!important}}" : "") + ":host{position:absolute;top:" + (header ? "calc(100% + 10px)" : hero ? "34px" : "18px") + ";inset-inline-end:calc((100% - min(var(--container, 1280px), 100%)) / 2 + var(--gutter, 20px)" + (hero ? " + 14px" : "") + ");z-index:30;display:flex;gap:8px;" + FONT + "}" +
+    sh.innerHTML = "<style>:host{position:absolute;top:" + (hero ? "34px" : "18px") + ";inset-inline-end:calc((100% - min(var(--container, 1280px), 100%)) / 2 + var(--gutter, 20px)" + (hero ? " + 14px" : "") + ");z-index:30;display:flex;gap:8px;" + FONT + "}" +
       "button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 10px 0 10px;border-radius:999px;background:" + INK + ";color:#3F3F46;backdrop-filter:blur(12px) saturate(1.4);-webkit-backdrop-filter:blur(12px) saturate(1.4);box-shadow:0 4px 14px rgba(24,24,27,.10),0 0 0 1px rgba(24,24,27,.08);font-weight:600;font-size:12px;white-space:nowrap;transition:transform .15s,background .15s}" +
       "button:hover{transform:translateY(-1px);background:#fff;color:#18181B}button:focus-visible{outline:2px solid #A1A1AA;outline-offset:2px}" +
       "svg{width:15px;height:15px;flex:none;color:#71717A}.l{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#F1F1F3;color:#27272A;font-size:10.5px;font-weight:700;box-shadow:0 0 0 1px #E4E4E7 inset}" +
@@ -151,7 +136,7 @@
           var up = el.parentElement && el.parentElement.closest("section");
           if (up && up.__czBar) return;
         }
-        barFor(el, t.groups, t.hero, t.header);
+        barFor(el, t.groups, t.hero);
       });
     });
   }
@@ -206,8 +191,7 @@
     if (!openGroup || !anchor) return;
     var a = anchor.getBoundingClientRect(), w = Math.min(344, innerWidth - 24), card = psh.querySelector(".card");
     if (!a.width && !a.height) { closePanel(); return; }   // its section was hidden (e.g. another hero chosen)
-    var left = a.left + a.width / 2 < innerWidth / 2;   // a chip on the left half opens from its left edge
-    var x = AR ? (left ? a.left : a.right - w) : (left ? a.left : a.right - w);
+    var x = AR ? a.left : a.right - w;
     x = Math.max(12, Math.min(x, innerWidth - w - 12));
     var h = card.offsetHeight || 320, y = a.bottom + 8;
     if (y + h > innerHeight - 12 && a.top - h - 8 > 12) y = a.top - h - 8;
@@ -225,7 +209,6 @@
     // Shelves, collections and the shop grid arrive after the catalogue: watch for them
     var t = null;
     new MutationObserver(function () { clearTimeout(t); t = setTimeout(scan, 120); }).observe(document.querySelector("main") || document.body, { childList: true, subtree: true });
-    new MutationObserver(function () { clearTimeout(t); t = setTimeout(scan, 120); }).observe(document.body, { childList: true });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
