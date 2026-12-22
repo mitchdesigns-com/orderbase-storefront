@@ -2331,19 +2331,31 @@ TortaLive.ready(function () {
     var html = "";
     if (p.colors) html += '<div><div class="opt-label">Colour: <span data-sel-color>' + sel.color + '</span></div><div class="swatches">' + p.colors.map(function (c, i) { return '<button class="swatch' + (i ? "" : " is-active") + '" style="background:' + c.hex + '" data-color="' + c.name + '" aria-label="' + c.name + '"></button>'; }).join("") + "</div></div>";
     if (p.sizes) html += '<div><div class="opt-label row between">' + (p.cat === "cakes" ? "Size" : "Box") + ': <span data-sel-size>' + esc(sel.size) + '</span></div><div class="seg seg--sizes">' + p.sizes.map(function (s, i) { return '<button type="button" class="' + (i ? "" : "is-active") + '" data-size="' + esc(s) + '"><span>' + esc(s) + "</span><small>" + money(Math.round(p.price * ((p.sizeX && p.sizeX[i]) || 1))) + "</small></button>"; }).join("") + "</div></div>";
+    // The message and the extras fold into one row, so Add to cart stays on the first screen.
+    // It opens by itself when a group asks for a pick (the admin's minimum).
+    var XG = p.extras || [], more = "", moreNames = [];
     // Cake personalisation (dashboard feature "personalize"): the message travels in the cart line's variant
-    if (p.cat === "cakes") html += '<label class="field pdp__msg" data-feat="personalize"><span class="field__label">Message on the cake <span class="field__opt">(optional)</span></span>' +
-      '<input class="input" maxlength="40" data-p-message placeholder="e.g. Happy birthday, Salma!" autocomplete="off"><small class="muted">Piped in chocolate on top · up to 40 characters · free</small></label>';
+    if (p.cat === "cakes") { moreNames.push("Message"); more += '<label class="field pdp__msg" data-feat="personalize"><span class="field__label">Message on the cake</span>' +
+      '<input class="input" maxlength="40" data-p-message placeholder="e.g. Happy birthday, Salma!" autocomplete="off"><small class="muted">Piped in chocolate on top · up to 40 characters · free</small></label>'; }
     // Extras (Catalog → Product Extras): candles, toppers, add-ons, one of each per unit, inside each
     // group's minimum and maximum picks
-    var XG = p.extras || [];
-    if (XG.length) html += '<div class="pdp-extras" data-extras>' + XG.map(function (g, gi) {
+    if (XG.length) more += '<div class="pdp-extras" data-extras>' + XG.map(function (g, gi) {
       var c = g.category || {}, mn = c.minPicks || 0, mx = c.maxPicks || 0;
       var rule = mn && mx ? (mn === mx ? "Pick " + mn : "Pick " + mn + "–" + mx) : mn ? "Pick at least " + mn : mx ? "Up to " + mx : "Optional";
-      return '<fieldset class="pdp-extras__group" data-xg="' + gi + '"><legend class="opt-label">' + esc(c.name || "Extras") + ' <small class="muted">· ' + rule + "</small></legend>" +
-        g.extras.map(function (e) { return '<label class="check pdp-extra"><input type="checkbox" data-extra="' + e.id + '"><span>' + esc(e.name) + '</span><span class="muted">+ ' + money(e.price) + "</span></label>"; }).join("") + "</fieldset>";
+      moreNames.push(c.name || "Extras");
+      return '<fieldset class="pdp-extras__group" data-xg="' + gi + '"><legend class="opt-label">' + esc(c.name || "Extras") + ' <small class="muted">· ' + rule + "</small></legend><div class=\"pdp-extras__chips\">" +
+        g.extras.map(function (e) { return '<label class="pdp-chip"><input type="checkbox" data-extra="' + e.id + '"><span>' + esc(e.name) + '</span><small>+ ' + money(e.price) + "</small></label>"; }).join("") + "</div></fieldset>";
     }).join("") + "</div>";
+    var mustPick = XG.some(function (g) { return ((g.category || {}).minPicks || 0) > 0; });
+    if (more) html += '<details class="pdp-more" data-pdp-more' + (mustPick ? " open" : "") + '><summary><span class="pdp-more__ico">' + icon("sparkle", "i-18") + '</span><span class="pdp-more__txt"><b>Personalise it</b><small>' + esc(moreNames.map(function (x) { return window.TortaI18n ? window.TortaI18n.t(x) : x; }).join(" · ")) + '</small></span><span class="pdp-more__got" data-pdp-more-got hidden></span>' + icon("down", "i-18") + "</summary><div class=\"pdp-more__body\">" + more + "</div></details>";
     opts.innerHTML = html;
+    // What has been added shows on the folded row
+    function paintMore() {
+      var got = $("[data-pdp-more-got]", opts); if (!got) return;
+      var xs = pickedExtras(), msg = $("[data-p-message]", opts), n = xs.length + (msg && msg.value.trim() ? 1 : 0), sum = extrasSum(xs);
+      got.hidden = !n; got.textContent = n ? (sum ? "+ " + money(sum) : n + " added") : "";
+    }
+    opts.addEventListener("input", function (e) { if (e.target.matches("[data-p-message]")) paintMore(); });
     function pickedExtras() {
       var out = [];
       XG.forEach(function (g) { g.extras.forEach(function (e) { var b = $('[data-extra="' + e.id + '"]', opts); if (b && b.checked) out.push({ id: e.id, n: e.name, p: e.price }); }); });
@@ -2355,12 +2367,12 @@ TortaLive.ready(function () {
       var fs = box.closest("[data-xg]"), mx = (XG[+fs.dataset.xg].category || {}).maxPicks || 0;
       var ticked = $$("[data-extra]:checked", fs).length;
       $$("[data-extra]", fs).forEach(function (b) { b.disabled = !!mx && !b.checked && ticked >= mx; });
-      paintPrice();
+      paintPrice(); paintMore();
     });
     function extrasShort() {
       for (var gi = 0; gi < XG.length; gi++) {
         var mn = (XG[gi].category || {}).minPicks || 0, fs = $('[data-xg="' + gi + '"]', opts);
-        if (mn && $$("[data-extra]:checked", fs).length < mn) return "Pick at least " + mn + " from " + ((XG[gi].category || {}).name || "the extras");
+        if (mn && $$("[data-extra]:checked", fs).length < mn) { var mo = $("[data-pdp-more]", opts); if (mo) mo.open = true; return "Pick at least " + mn + " from " + ((XG[gi].category || {}).name || "the extras"); }
       }
       return "";
     }

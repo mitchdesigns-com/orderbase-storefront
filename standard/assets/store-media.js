@@ -184,7 +184,9 @@ TortaLive.ready(function () {
       row.appendChild(el("dt", null, f.name));
       row.appendChild(el("dd", null, f.values.join(", ")));
     });
-    opts.parentNode.insertBefore(dl, opts.nextSibling);
+    // Told, not picked: below the button, so the choices and Add to cart stay together
+    var buy = opts.parentNode.querySelector(".pdp__buy");
+    (buy || opts).parentNode.insertBefore(dl, (buy || opts).nextSibling);
   }
   // Benefits under the buy buttons: icon, title and tagline, in the admin's order
   function benefits(p) {

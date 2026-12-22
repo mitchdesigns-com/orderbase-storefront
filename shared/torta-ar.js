@@ -1266,3 +1266,4 @@ Object.assign(window.TortaAR, {
   "100 g · + EGP 150": "100 جم · + 150 ج.م", "Large · + EGP 250": "كبير · + 250 ج.م", "Small · + EGP 100": "صغير · + 100 ج.م"
 });
 Object.assign(window.TortaAR, { "or": "أو", ", ": "، " });
+Object.assign(window.TortaAR, { "Personalise it": "خصّصها على ذوقك", "Message": "رسالة", "1 added": "أُضيف 1", "2 added": "أُضيف 2", "3 added": "أُضيف 3" });
