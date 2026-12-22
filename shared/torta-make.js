@@ -66,9 +66,9 @@
     box.innerHTML = '<div class="mk ' + w.cls + (three ? " mk--3d" : "") + '">' +
       '<div class="mk__main"><ol class="mk-rail" data-mk-rail></ol>' +
       '<section class="mk-step" data-mk-step></section><div class="mk-bar" data-mk-bar></div></div>' +
-      '<aside class="mk__side"><div class="mk-stage" data-mk-stage' + (three ? "" : " hidden") + '><p class="mk-stage__hint">' + icon("sparkle", "i-16") + "<span>Drag to turn it around</span></p></div>" +
-      '<div class="summary mk-sum" data-mk-sum aria-live="polite"></div></aside></div>';
-    var rail = $("[data-mk-rail]", box), step = $("[data-mk-step]", box), bar = $("[data-mk-bar]", box), sum = $("[data-mk-sum]", box), stage = $("[data-mk-stage]", box);
+      '<aside class="mk__side"><div class="mk-stage" data-mk-stage' + (three ? "" : " hidden") + '><div class="mk-stage__view" data-mk-view></div><p class="mk-stage__hint">' + icon("sparkle", "i-16") + '<span>Drag to turn it around</span></p><div class="mk-ov" data-mk-ov aria-live="polite"></div></div>' +
+      '<div class="' + (three ? "mk-sum mk-sum--note" : "summary mk-sum") + '" data-mk-sum aria-live="polite"></div></aside></div>';
+    var rail = $("[data-mk-rail]", box), step = $("[data-mk-step]", box), bar = $("[data-mk-bar]", box), sum = $("[data-mk-sum]", box), stage = $("[data-mk-stage]", box), ov = $("[data-mk-ov]", box);
     function open(all, i) { for (var k = 0; k < i; k++) if (all[k].need) return false; return true; }
     function paintBar(all) {
       all = all || w.steps();
@@ -81,7 +81,24 @@
           '<button type="button" class="btn btn--primary btn--lg mk-bar__go" data-mk-add' + (w.canAdd() ? "" : " disabled") + "><span>Add to cart</span></button>"
         : '<button type="button" class="btn btn--primary btn--lg mk-bar__go" data-mk-next' + (s.need ? " disabled" : "") + "><span>Next</span>" + icon("arrow", "i-18") + "</button>");
     }
-    function paintSum() { sum.innerHTML = w.summary(); }
+    // The summary: on the stage, compact, in Premium; beside the steps in Standard. Never a buy button:
+    // the cart is the last step's.
+    function paintSum() {
+      var m = w.summary(), t = w.total();
+      var status = m.status ? '<p class="mk-status' + (m.status.kind === "err" ? " text-error" : "") + '"' + (m.status.kind === "err" ? ' role="alert"' : "") + ">" + (m.status.kind === "busy" ? '<span class="loader" aria-hidden="true"><i></i><i></i><i></i></span> ' : "") + esc(m.status.text) + "</p>" : "";
+      if (three) {
+        ov.innerHTML = '<div class="mk-ov__head"><b>' + esc(m.title) + "</b>" + (t.value ? '<span class="mk-ov__price"><small>' + esc(t.label) + "</small> " + esc(t.value) + "</span>" : "") + "</div>" +
+          (m.rows.length ? '<div class="mk-ov__chips">' + m.rows.map(function (r) { return '<span class="mk-chip"><i>' + esc(r[0]) + "</i>" + esc(r[1]) + "</span>"; }).join("") + "</div>" : "") +
+          (m.status && m.status.kind !== "need" ? status : "");
+        stage.style.setProperty("--ov", ov.offsetHeight + "px");
+        sum.innerHTML = m.note;
+        return;
+      }
+      sum.innerHTML = "<h3>" + esc(m.title) + "</h3>" +
+        (m.rows.length ? '<div class="totals">' + m.rows.map(function (r) { return '<div class="row between"><span><small class="muted">' + esc(r[0]) + "</small><b>" + esc(r[1]) + "</b></span><span>" + (r[2] || "") + "</span></div>"; }).join("") +
+          (m.total ? '<div class="grand"><span>' + esc(t.label) + "</span><span>" + esc(t.value) + "</span></div>" : "") + "</div>" : "") +
+        status + m.note;
+    }
     function emit() { stage.__mk = w.look(); stage.dispatchEvent(new CustomEvent("mk:state", { bubbles: true })); }
     function paint(moved) {
       var all = w.steps();
@@ -140,9 +157,6 @@
     if (!hours && !(branches || []).length) return "";
     return '<p class="muted cake-sum__note">' + window.OB.icon("clock", "i-16") + "<span>" + (hours ? "<span>Made to order: " + hours + " hours’ notice.</span> " : "") +
       ((branches || []).length ? "<span>" + (branches.length <= 4 ? "Collect from " + esc(branches.map(function (x) { return x.name; }).join(", ")) + ", or have it delivered." : "Collect from " + branches.length + " branches, or have it delivered.") + "</span>" : "") + "</span></p>";
-  }
-  function sumAdd(can, total) {
-    return '<button type="button" class="btn btn--primary btn--block mk-sum__add" data-mk-add' + (can ? "" : " disabled") + ">" + (can ? "Add to cart · " + total : "Add to cart") + "</button>";
   }
 
   /* ---------------- a cake ---------------- */
@@ -250,8 +264,8 @@
         })), (O.themeMax || 1) > 1 ? "Up to " + O.themeMax : "") : "");
       var s5 = '<label class="field mk-msg"><input class="input" type="text" data-mk-msg maxlength="' + max + '" value="' + esc(d.message || "") + '" placeholder="Happy birthday!" aria-label="Message on the cake"><small class="muted">' + esc("Up to " + max + " characters") + (mp ? " · + " + money(mp) : "") + "</small></label>";
       return [
-        { nav: "Shape", title: "Pick a shape and a size", html: s1, need: !d.shapeId ? "Pick a shape" : !d.sizeId ? "Pick a size" : "", auto: true },
-        { nav: "Cake", title: "Choose the cake", html: s2, need: !d.typeId ? "Pick the cake" : !d.heightId ? "Pick a height" : "", auto: true },
+        { nav: "Shape", title: "Pick a shape and a size", html: s1, need: !d.shapeId ? "Pick a shape" : !d.sizeId ? "Pick a size" : "" },
+        { nav: "Cake", title: "Choose the cake", html: s2, need: !d.typeId ? "Pick the cake" : !d.heightId ? "Pick a height" : "" },
         { nav: "Flavour", title: "Choose the flavour", lede: "Nuts and fruits are extras: add them or leave them out.", html: s3, need: !d.flavourId ? "Pick a flavour" : "" },
         { nav: "Decor", title: "Decorate it", lede: "Leave it plain, or pick a style.", html: s4, need: st && st.usesColour && !d.colourId ? "Pick a colour" : st && st.usesThemes && !(d.themeIds || []).length ? "Pick a theme" : "" },
         { nav: "Message", title: "Add a message", lede: "Written on the cake by hand. Leave it empty for none.", html: s5, need: "" }
@@ -259,23 +273,24 @@
     }
     function local() {
       var rows = [], sh = byId(O.shapes, d.shapeId), sz = byId(O.sizes, d.sizeId), ty = byId(O.types, d.typeId), hg = byId(O.heights, d.heightId), fl = byId(O.flavours, d.flavourId);
+      var nu = byId(O.nuts, d.nutsId), fr = byId(O.fruits, d.fruitsId), st = byId(O.styles, d.styleId), co = byId(O.colours, d.colourId);
       if (sz) rows.push(["Size", sz.name]); else if (sh) rows.push(["Shape", sh.name]);
       if (ty) rows.push(["Cake", ty.name + (hg ? " · " + hg.name : "")]);
       if (fl) rows.push(["Flavour", fl.name]);
+      if (nu) rows.push(["Nuts", nu.name]);
+      if (fr) rows.push(["Fruits", fr.name]);
+      if (st) rows.push(["Decoration", st.name]);
+      if (co) rows.push(["Colour", co.name]);
+      (d.themeIds || []).forEach(function (id) { var t = byId(O.themes, id); if (t) rows.push(["Theme", t.name]); });
+      if (d.message) rows.push(["Message", "“" + d.message + "”"]);
       return rows;
     }
     function summary() {
-      var need = missing(), data = priced && priced.data, pic = data && data.image, rows = local();
-      if (!pic) { var st = byId(O.styles, d.styleId), sh = byId(O.shapes, d.shapeId); pic = (st && st.image) || (sh && sh.image) || ""; }
-      return (pic ? '<div class="cake-sum__pic mk-sum__pic"><img src="' + esc(pic) + '" alt=""></div>' : "") +
-        "<h3>Your cake</h3>" +
-        (data ? '<div class="totals">' + data.lines.map(function (l) { return '<div class="row between"><span><small class="muted">' + esc(l.label) + "</small><b>" + esc(l.value) + "</b></span><span>" + (l.price ? money(l.price) : "") + "</span></div>"; }).join("") +
-          '<div class="grand"><span>Price</span><span>' + money(data.unitPrice) + "</span></div></div>"
-        : (rows.length ? '<div class="totals">' + rows.map(function (r) { return '<div class="row between"><span><small class="muted">' + esc(r[0]) + "</small><b>" + esc(r[1]) + "</b></span><span></span></div>"; }).join("") + "</div>" : "") +
-          (need ? '<p class="muted">' + esc(need + " to see the price.") + "</p>"
-          : priceErr ? '<p class="text-error" role="alert">' + esc(priceErr) + "</p>"
-          : '<p class="muted" role="status"><span class="loader" aria-hidden="true"><i></i><i></i><i></i></span> Pricing your cake…</p>')) +
-        sumAdd(!!data, data ? money(data.unitPrice * qty) : "") + note(O.leadTimeHours || 48, O.branches);
+      var need = missing(), data = priced && priced.data;
+      return { title: "Your cake", total: data ? money(data.unitPrice * qty) : "",
+        rows: data ? data.lines.map(function (l) { return [l.label, l.step === "message" ? "“" + l.value + "”" : String(l.value).replace(/^(\S+) \1\b/, "$1"), l.price ? money(l.price) : ""]; }) : local(),
+        status: data ? null : need ? { kind: "need", text: need + " to see the price." } : priceErr ? { kind: "err", text: priceErr } : { kind: "busy", text: "Pricing your cake…" },
+        note: note(O.leadTimeHours || 48, O.branches) };
     }
     function total() {
       if (priced) return { label: qty > 1 ? "Total" : "Price", value: money(priced.data.unitPrice * qty) };
@@ -301,16 +316,13 @@
       wz.paint(); price();
       box.addEventListener("click", function (e) {
         var b = e.target.closest("[data-mk-pick]"); if (!b) return;
-        var k = b.dataset.mkPick, id = b.dataset.id ? +b.dataset.id : null, was = steps()[wz.at()];
+        var k = b.dataset.mkPick, id = b.dataset.id ? +b.dataset.id : null;
         if (k === "themeIds") {
           var t = d.themeIds || [], at = t.indexOf(id), max = O.themeMax || 1;
           if (at > -1) t.splice(at, 1); else if (max === 1) t = [id]; else if (t.length < max) t.push(id); else { OB.toast("Pick up to " + max + " themes", "error"); return; }
           d.themeIds = t;
         } else d[k] = id;
         settle(d); wz.paint(); price();
-        // A step with nothing optional in it moves on by itself once it is answered
-        var now = steps()[wz.at()];
-        if (was.auto && was.need && !now.need) setTimeout(function () { wz.next(); }, 420);
       });
       box.addEventListener("input", function (e) {
         if (!e.target.matches("[data-mk-msg]")) return;
@@ -397,7 +409,7 @@
         var s = size(), rb = byId(b.ribbons, st.ribbonId), sn = s ? s.name : "";
         var variant = b.unit === "scoop" ? (/cone|كون|بسكوت/i.test(sn) ? "cone" : "cup") : /tray|صينية/i.test(b.key + " " + b.name) ? "tray" : /platter|طبق/i.test(b.key + " " + b.name) ? "platter" : "box";
         return { kind: "box", variant: variant, unit: b.unit, slots: s ? Math.round(s.capacity / b.step) : 0, per: b.unit === "g" ? 3 : Math.min(b.step, 3), sizes: b.sizes.map(function (x) { return Math.round(x.capacity / b.step); }),
-          pieces: b.items.filter(function (it) { return st.picks[it.id]; }).map(function (it) { return { name: it.name, group: it.group || "", n: Math.round(st.picks[it.id] / b.step), colour: flat(it.name, b.items.indexOf(it)) }; }),
+          pieces: b.items.filter(function (it) { return st.picks[it.id]; }).map(function (it) { return { name: it.name, group: it.group || "", id: it.id, n: Math.round(st.picks[it.id] / b.step), image: it.image || "", colour: flat(it.name, b.items.indexOf(it)) }; }),
           ribbon: rb ? flat(rb.name, b.ribbons.indexOf(rb)) : null, lid: !!b.ribbons.length };
       }
       function meter() {
@@ -413,7 +425,7 @@
         var s2 = !s ? "" : meter() + groups.map(function (g) {
           return (g && groups.length > 1 ? '<h3 class="mk-fill__group">' + esc(g) + "</h3>" : "") + '<div class="mk-fill">' + by[g].map(function (it) {
             var have = st.picks[it.id] || 0;
-            return '<div class="mk-item' + (have ? " is-on" : "") + '"><span class="mk-item__pic">' + pic(it.image) + (wz && wz.three ? dot(flat(it.name, b.items.indexOf(it))) : "") + '</span><span class="mk-item__txt"><b>' + esc(it.name) + "</b><small>" + each(b, it) + "</small></span>" +
+            return '<div class="mk-item' + (have ? " is-on" : "") + '"><span class="mk-item__pic">' + pic(it.image) + '</span><span class="mk-item__txt"><b>' + esc(it.name) + "</b><small>" + each(b, it) + "</small></span>" +
               '<span class="qty qty--sm"><button type="button" data-b-dec="' + it.id + '" aria-label="' + esc("Less " + it.name) + '"' + (have ? "" : " disabled") + ">" + icon("minus", "i-16") + "</button><span>" + esc(have ? amount(b, have) : "0") + '</span><button type="button" data-b-inc="' + it.id + '" aria-label="' + esc("More " + it.name) + '"' + (n + b.step <= cap ? "" : " disabled") + ">" + icon("plus", "i-16") + "</button></span></div>";
           }).join("") + "</div>";
         }).join("");
@@ -421,27 +433,19 @@
           (b.card ? group("Card message", '<label class="field"><textarea class="input" rows="2" maxlength="200" data-b-text="card" aria-label="Card message" placeholder="Happy Eid!">' + esc(st.card) + "</textarea></label>", "Optional") : "") +
           (b.note ? group("A note for us", '<label class="field"><textarea class="input" rows="2" maxlength="200" data-b-text="note" aria-label="A note for us" placeholder="Less syrup, please">' + esc(st.note) + "</textarea></label>", "Optional") : "");
         var all = [
-          { nav: "Size", title: "Pick a size", html: s1, need: s ? "" : "Pick a size", auto: true },
+          { nav: "Size", title: "Pick a size", html: s1, need: s ? "" : "Pick a size" },
           { nav: "Fill it", title: "Fill it", lede: "Mix as you like until it is full.", html: s2, need: s && n < cap ? "Add " + amount(b, cap - n) + " more" : "" }
         ];
         if (extras) all.push({ nav: "Finish", title: "Finishing touches", html: s3, need: b.ribbons.length && !st.ribbonId ? "Pick a ribbon" : "" });
         return all;
       }
       function summary() {
-        var wantMore = need(), s = size(), src = (s && s.image) || b.image;
-        var mine = b.items.filter(function (it) { return st.picks[it.id]; });
-        return (src ? '<div class="cake-sum__pic mk-sum__pic">' + pic(src) + "</div>" : "") +
-          "<h3>" + esc(priced ? priced.name : b.name) + "</h3>" +
-          (priced ? '<div class="totals">' + (priced.size ? '<div class="row between"><span><small class="muted">Size</small><b>' + esc(priced.size.name) + "</b></span><span>" + money(priced.size.price) + "</span></div>" : "") +
-            priced.lines.map(function (l) { return '<div class="row between"><span><small class="muted">' + esc(amount(b, l.amount)) + "</small><b>" + esc(l.name) + "</b></span><span>" + money(l.price) + "</span></div>"; }).join("") +
-            (priced.ribbon ? '<div class="row between"><span><small class="muted">Ribbon</small><b>' + esc(priced.ribbon.name) + "</b></span><span>" + (priced.ribbon.price ? money(priced.ribbon.price) : "") + "</span></div>" : "") +
-            '<div class="grand"><span>Price</span><span>' + money(priced.unitPrice) + "</span></div></div>"
-          : ((s || mine.length) ? '<div class="totals">' + (s ? '<div class="row between"><span><small class="muted">Size</small><b>' + esc(s.name) + "</b></span><span>" + money(s.price) + "</span></div>" : "") +
-              mine.map(function (it) { return '<div class="row between"><span><small class="muted">' + esc(amount(b, st.picks[it.id])) + "</small><b>" + esc(it.name) + "</b></span><span></span></div>"; }).join("") + "</div>" : "") +
-            (wantMore ? '<p class="muted">' + esc(wantMore + " to see the price.") + "</p>"
-            : priceErr ? '<p class="text-error" role="alert">' + esc(priceErr) + "</p>"
-            : '<p class="muted" role="status"><span class="loader" aria-hidden="true"><i></i><i></i><i></i></span> Working out the price…</p>')) +
-          sumAdd(!!priced, priced ? money(priced.unitPrice * qty) : "") + note(b.leadTimeHours, b.branches);
+        var wantMore = need(), s = size(), mine = b.items.filter(function (it) { return st.picks[it.id]; });
+        var rows = priced ? (priced.size ? [["Size", priced.size.name, money(priced.size.price)]] : []).concat(priced.lines.map(function (l) { return [amount(b, l.amount), l.name, money(l.price)]; }), priced.ribbon ? [["Ribbon", priced.ribbon.name, priced.ribbon.price ? money(priced.ribbon.price) : ""]] : [])
+          : (s ? [["Size", s.name, money(s.price)]] : []).concat(mine.map(function (it) { return [amount(b, st.picks[it.id]), it.name, ""]; }));
+        return { title: priced ? priced.name : b.name, total: priced ? money(priced.unitPrice * qty) : "", rows: rows,
+          status: priced ? null : wantMore ? { kind: "need", text: wantMore + " to see the price." } : priceErr ? { kind: "err", text: priceErr } : { kind: "busy", text: "Working out the price…" },
+          note: note(b.leadTimeHours, b.branches) };
       }
       function total() {
         if (priced) return { label: qty > 1 ? "Total" : "Price", value: money(priced.unitPrice * qty) };
@@ -461,7 +465,6 @@
       box.addEventListener("click", function (e) {
         var sz = e.target.closest("[data-b-size]"), inc = e.target.closest("[data-b-inc]"), dec = e.target.closest("[data-b-dec]"), rb = e.target.closest("[data-b-ribbon]");
         if (!(sz || inc || dec || rb)) return;
-        var first = sz && !st.sizeId;
         if (sz) {
           st.sizeId = +sz.dataset.bSize;
           // A smaller size keeps what still fits, from the first pick on
@@ -475,7 +478,6 @@
         var again = inc ? '[data-b-inc="' + inc.dataset.bInc + '"]' : dec ? '[data-b-dec="' + dec.dataset.bDec + '"]' : "";
         wz.paint(); price();
         if (again) { var f = $(again, box); if (f && !f.disabled) f.focus({ preventScroll: true }); }
-        if (first) setTimeout(function () { wz.next(); }, 420);
       });
       box.addEventListener("input", function (e) {
         var f = e.target.closest("[data-b-text]"); if (!f) return;

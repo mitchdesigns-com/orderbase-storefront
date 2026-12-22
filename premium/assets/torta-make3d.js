@@ -4,7 +4,7 @@
    build looks like on the stage (stage.__mk) and fires "mk:state". This
    file draws that: a cake that takes its shape, size, height, finish,
    flavour (a cut slice), nuts, fruits, decoration, colour, toppers and
-   message, or a box, tray, platter, cup or cone filling up piece by piece.
+   message. (A box is drawn flat, from the top: torta-makebox.js.)
    A choice marked data-mk-thumb gets a small render of what it would do.
 
    Calm on purpose: the model sways a little, turns when dragged, and pops
@@ -278,144 +278,6 @@ function buildCake(s, o = {}) {
   return Object.assign(settle(root), { setMessage });
 }
 
-/* ---------------- the small sweets a box holds ---------------- */
-function pieceKind(name) {
-  const n = name || "";
-  if (/macaron|ماكارون/i.test(n)) return "macaron";
-  if (/heart|linzer|قلب/i.test(n)) return "heart";
-  if (/clair|إكلير|اكلير/i.test(n)) return "eclair";
-  if (/tart|تارت/i.test(n)) return "tart";
-  if (/cupcake|كب ?كيك/i.test(n)) return "cupcake";
-  if (/brownie|basbousa|baklava|goulash|kunafa|fudge|براون|بسبوسة|بقلاوة|جلاش|كنافة/i.test(n)) return "bar";
-  if (/cookie|sabl|sandwich|biscuit|كوكي|سابليه|بسكو/i.test(n)) return "cookie";
-  return "dome";
-}
-function piece(name, colour, rnd) {
-  const g = new THREE.Group(), k = pieceKind(name), c = colour || "#E0BE8A";
-  if (k === "macaron") {
-    const shell = geo("mshell", () => { const x = new THREE.SphereGeometry(0.15, 24, 12, 0, TAU, 0, Math.PI / 2); x.scale(1, 0.55, 1); return x; }), m = mat(c, 0.55);
-    const a = mesh(shell, m), b = mesh(shell, m); a.position.y = 0.095; b.rotation.x = Math.PI; b.position.y = 0.075;
-    const fill = mesh(geo("mfill", () => new THREE.CylinderGeometry(0.135, 0.135, 0.035, 24)), mat("#FFF7EA", 0.6)); fill.position.y = 0.085; g.add(a, b, fill);
-  } else if (k === "heart") {
-    const h = mesh(geo("heart", () => { const x = new THREE.ExtrudeGeometry(heartShape(0.13), { depth: 0.05, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 2 }); x.rotateX(-Math.PI / 2); return x; }), mat("#EBC98F", 0.7)); h.position.y = 0.012;
-    const jam = mesh(geo("jam", () => { const x = new THREE.ExtrudeGeometry(heartShape(0.06), { depth: 0.012, bevelEnabled: false }); x.rotateX(-Math.PI / 2); return x; }), mat("#C2183E", 0.2)); jam.position.y = 0.068; g.add(h, jam);
-  } else if (k === "eclair") {
-    const body = mesh(geo("eclair", () => { const x = new THREE.CapsuleGeometry(0.07, 0.2, 6, 14); x.rotateZ(Math.PI / 2); return x; }), mat("#E2B878", 0.7)); body.position.y = 0.07;
-    const ice = mesh(geo("eclairTop", () => { const x = new THREE.CapsuleGeometry(0.06, 0.19, 6, 14); x.rotateZ(Math.PI / 2); x.scale(1, 0.5, 0.9); return x; }), mat(c === "#F3E2BE" ? "#5B3420" : c, 0.25)); ice.position.y = 0.118; g.add(body, ice);
-  } else if (k === "tart") {
-    const shell = mesh(geo("tart", () => new THREE.CylinderGeometry(0.15, 0.12, 0.07, 20)), mat("#E0B36E", 0.75)); shell.position.y = 0.035;
-    const top = mesh(geo("tartTop", () => new THREE.CylinderGeometry(0.125, 0.125, 0.02, 20)), mat(c, 0.35)); top.position.y = 0.075;
-    const b = mesh(berryGeo(), mat(/E4405F/i.test(c) ? "#34407F" : "#D7263D", 0.4)); b.position.y = 0.11; g.add(shell, top, b);
-  } else if (k === "cupcake") {
-    const cup = mesh(geo("cup", () => new THREE.CylinderGeometry(0.13, 0.095, 0.11, 18)), mat("#FFF5EA", 0.7)); cup.position.y = 0.055;
-    const swirl = mesh(geo("swirl", () => new THREE.LatheGeometry([[0, 0], [0.14, 0], [0.13, 0.04], [0.09, 0.09], [0.04, 0.14], [0, 0.17]].map((p) => new THREE.Vector2(p[0], p[1])), 18)), mat(c, 0.5)); swirl.position.y = 0.11; g.add(cup, swirl);
-  } else if (k === "bar") {
-    const bar = mesh(geo("bar", () => slab(0.12, 0.12, 0.03, 0.09, 0.015)), mat(c, 0.6)); bar.rotation.y = Math.PI / 4;
-    const nut = mesh(geo("barNut", () => new THREE.SphereGeometry(0.03, 10, 8)), mat("#9BBF5A", 0.6)); nut.scale.y = 0.6; nut.position.y = 0.098; g.add(bar, nut);
-  } else if (k === "cookie") {
-    const disc = mesh(geo("cookie", () => { const x = new THREE.CylinderGeometry(0.15, 0.15, 0.05, 24); return x; }), mat(c, 0.8)); disc.position.y = 0.025; g.add(disc);
-    const dark = light(c);
-    for (let i = 0; i < 5; i++) { const chip = mesh(geo("chip", () => new THREE.SphereGeometry(0.02, 8, 6)), mat(dark ? "#4A2716" : "#F3E2BE", 0.5)), a = i * 1.3 + rnd(); chip.position.set(Math.cos(a) * 0.085, 0.052, Math.sin(a) * 0.085); chip.scale.y = 0.6; g.add(chip); }
-  } else {
-    const dome = mesh(geo("dome", () => { const x = new THREE.SphereGeometry(0.15, 22, 12, 0, TAU, 0, Math.PI / 2); x.scale(1, 0.62, 1); return x; }), mat(c, 0.8));
-    const sugar = mesh(geo("domeTop", () => { const x = new THREE.SphereGeometry(0.152, 22, 8, 0, TAU, 0, Math.PI / 4.2); x.scale(1, 0.62, 1); return x; }), mat("#FFFFFF", 0.9)); g.add(dome, sugar);
-  }
-  g.rotation.y = rnd() * TAU;
-  return g;
-}
-function bow(colour) {
-  const g = new THREE.Group(), m = mat(colour, 0.4);
-  [-1, 1].forEach((side) => { const loop = mesh(geo("bowLoop", () => new THREE.TorusGeometry(0.16, 0.05, 10, 24)), m); loop.scale.set(1, 0.62, 1.5); loop.rotation.set(Math.PI / 2, 0, 0); loop.position.set(side * 0.19, 0.06, 0); loop.rotation.z = side * 0.35; g.add(loop); });
-  const knot = mesh(geo("bowKnot", () => new THREE.SphereGeometry(0.075, 14, 10)), m); knot.position.y = 0.07; g.add(knot);
-  return g;
-}
-
-/* ---------------- a box, a tray, a platter, a cup or a cone ---------------- */
-// Returns { group, radius, height, fresh } — fresh are the pieces added since `had`, to pop in
-function buildBox(s, had = 0) {
-  const root = new THREE.Group(), rnd = rng(23), fresh = [];
-  const n = s.slots || (s.sizes && s.sizes[0]) || 12, per = s.per || 1;
-  const list = []; (s.pieces || []).forEach((p) => { for (let i = 0; i < p.n; i++) list.push(p); });
-  let radius = 2, height = 0.6;
-
-  if (s.variant === "cup" || s.variant === "cone") {
-    const cone = s.variant === "cone";
-    if (cone) {
-      const waffle = canvasTex(256, 256, (g, w, h) => { g.fillStyle = "#D9A25C"; g.fillRect(0, 0, w, h); g.strokeStyle = "#B97F3D"; g.lineWidth = 6; for (let i = -h; i < w + h; i += 32) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + h, h); g.stroke(); g.beginPath(); g.moveTo(i + h, 0); g.lineTo(i, h); g.stroke(); } });
-      waffle.wrapS = waffle.wrapT = THREE.RepeatWrapping; waffle.repeat.set(3, 1.5);
-      const c = mesh(new THREE.ConeGeometry(0.34, 1.15, 40, 1, true), new THREE.MeshStandardMaterial({ map: waffle, roughness: 0.8, side: THREE.DoubleSide })); c.rotation.x = Math.PI; c.position.y = 0.575; root.add(c);
-      const stand = mesh(new THREE.CylinderGeometry(0.3, 0.42, 0.5, 32, 1, true), mat("#FFFFFF", 0.4, { side: THREE.DoubleSide })); stand.position.y = 0.25; root.add(stand);
-    } else {
-      const cup = mesh(new THREE.CylinderGeometry(0.52, 0.36, 0.6, 48, 1, true), mat("#E2125B", 0.5, { side: THREE.DoubleSide })); cup.position.y = 0.3;
-      const band = mesh(new THREE.CylinderGeometry(0.505, 0.455, 0.2, 48, 1, true), mat("#FFF5EA", 0.5)); band.position.y = 0.38; band.scale.set(1.004, 1, 1.004);
-      const base = mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.02, 32), mat("#E2125B", 0.5)); base.position.y = 0.01; root.add(cup, band, base);
-    }
-    const y0 = cone ? 1.3 : 0.62, spots = cone ? [[0, y0, 0], [0, y0 + 0.4, 0], [0, y0 + 0.78, 0]] : n === 1 ? [[0, y0 + 0.08, 0]] : n === 2 ? [[-0.2, y0 + 0.04, 0.02], [0.2, y0 + 0.06, -0.02]] : [[-0.21, y0 + 0.02, 0.1], [0.21, y0 + 0.02, 0.1], [0, y0 + 0.06, -0.2], [0, y0 + 0.36, 0]];
-    const ball = geo("scoop", () => { const g = new THREE.SphereGeometry(0.3, 40, 28), p = g.attributes.position, r2 = rng(3); for (let i = 0; i < p.count; i++) { const k = 1 + (Math.sin(p.getX(i) * 19) + Math.sin(p.getY(i) * 23 + 1) + Math.sin(p.getZ(i) * 17 + 2)) * 0.012; p.setXYZ(i, p.getX(i) * k, p.getY(i) * k, p.getZ(i) * k); } g.computeVertexNormals(); return g; });
-    for (let i = 0; i < Math.min(n, spots.length); i++) {
-      const p = list[i], m = mesh(ball, p ? mat(p.colour, 0.75) : new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.28, roughness: 0.9, depthWrite: false }), !!p);
-      m.position.set(spots[i][0], spots[i][1], spots[i][2]); m.rotation.y = i * 2; if (cone) m.scale.setScalar(1 - i * 0.06);
-      root.add(m); if (p && i >= had) fresh.push(m);
-      height = spots[i][1] + 0.4;
-    }
-    return Object.assign(settle(root), { fresh });
-  }
-
-  // where each slot sits
-  const slots = []; let cell = per > 1 ? 0.62 : 0.4;
-  if (s.variant === "tray") {
-    const R = Math.max(1.05, Math.sqrt(n) * cell * 0.62);
-    for (let i = 0; i < n; i++) { const r = R * 0.84 * Math.sqrt((i + 0.5) / n), a = i * 2.39996; slots.push([Math.cos(a) * r, Math.sin(a) * r]); }
-    const tray = mesh(new THREE.CylinderGeometry(R + 0.12, R + 0.04, 0.07, 72), mat(GOLD, 0.32, { metalness: 0.4, emissive: col("#4a3200"), emissiveIntensity: 0.3 })); tray.position.y = 0.035;
-    const lip = mesh(new THREE.TorusGeometry(R + 0.12, 0.035, 10, 80), tray.material); lip.rotation.x = Math.PI / 2; lip.position.y = 0.08;
-    const floor = mesh(new THREE.CylinderGeometry(R + 0.06, R + 0.06, 0.012, 64), mat("#FFF5EA", 0.8)); floor.position.y = 0.074; root.add(tray, lip, floor);
-    radius = R + 0.45; height = 0.5;
-    var floorY = 0.08;
-  } else {
-    const cols = Math.ceil(Math.sqrt(n * 1.5)), rows = Math.ceil(n / cols), W = cols * cell + 0.16, D = rows * cell + 0.16;
-    for (let i = 0; i < n; i++) slots.push([(i % cols - (cols - 1) / 2) * cell, (Math.floor(i / cols) - (rows - 1) / 2) * cell]);
-    if (s.variant === "platter") {
-      const plate = mesh(slab(W / 2 + 0.12, D / 2 + 0.12, 0.22, 0.06, 0.025), mat("#FFFFFF", 0.3)); root.add(plate);
-      const well = mesh(slab(W / 2, D / 2, 0.16, 0.012), mat("#F5EFE6", 0.6)); well.position.y = 0.056; root.add(well);
-      var floorY = 0.068;
-    } else {
-      const wall = 0.045, hgt = 0.3, out = mat("#E2125B", 0.55), inn = mat("#FFF5EA", 0.8);
-      const base = mesh(new THREE.BoxGeometry(W + wall * 2, 0.04, D + wall * 2), out); base.position.y = 0.02;
-      const paper = mesh(new THREE.BoxGeometry(W, 0.012, D), inn); paper.position.y = 0.046;
-      [[0, D / 2 + wall / 2, W + wall * 2, wall], [0, -D / 2 - wall / 2, W + wall * 2, wall], [W / 2 + wall / 2, 0, wall, D], [-W / 2 - wall / 2, 0, wall, D]].forEach((q) => {
-        const side = mesh(new THREE.BoxGeometry(q[2], hgt, q[3]), [out, out, inn, out, out, out]); side.position.set(q[0], hgt / 2, q[1]); root.add(side);
-      });
-      root.add(base, paper);
-      if (s.lid) {
-        const lid = new THREE.Group(), top = mesh(new THREE.BoxGeometry(W + wall * 4, 0.1, D + wall * 4), out); lid.add(top);
-        if (s.ribbon) {
-          const rm = mat(s.ribbon, 0.4);
-          const a = mesh(new THREE.BoxGeometry(W + wall * 4 + 0.01, 0.104, 0.16), rm), b = mesh(new THREE.BoxGeometry(0.16, 0.104, D + wall * 4 + 0.01), rm), bw = bow(s.ribbon); bw.position.y = 0.05; bw.scale.setScalar(Math.min(1.6, W / 1.6)); lid.add(a, b, bw);
-        }
-        lid.position.set(0, D * 0.34 + 0.1, -D / 2 - 0.34); lid.rotation.x = -1.02; root.add(lid);
-        height = Math.max(height, D * 0.72 + 0.3);
-      }
-      var floorY = 0.052;
-    }
-    radius = Math.hypot(W / 2, D / 2) + (s.lid ? 0.55 : 0.3); height = Math.max(height, 0.5);
-  }
-  // an empty slot is a paper case; a filled one holds its sweet (by weight: a little pile of them)
-  const caseGeo = geo("case", () => new THREE.CylinderGeometry(0.17, 0.14, 0.04, 20, 1, true)), caseMat = mat("#EADBC8", 0.9, { side: THREE.DoubleSide });
-  slots.forEach((p, i) => {
-    const it = list[i], g = new THREE.Group(); g.position.set(p[0], floorY, p[1]);
-    const liner = mesh(caseGeo, caseMat, false); liner.position.y = 0.02; liner.scale.setScalar(cell / 0.4 * (per > 1 ? 1.25 : 1)); g.add(liner);
-    if (it) {
-      const hold = new THREE.Group();
-      if (per > 1) for (let k = 0; k < per; k++) { const q = piece(it.name, it.colour, rnd), a = k * TAU / per + i; q.scale.setScalar(0.74); q.position.set(Math.cos(a) * 0.13, k === per - 1 && per > 2 ? 0.02 : 0, Math.sin(a) * 0.13); hold.add(q); }
-      else hold.add(piece(it.name, it.colour, rnd));
-      hold.scale.setScalar(cell / 0.4 * (per > 1 ? 1 : 1));
-      g.add(hold); if (i >= had) fresh.push(hold);
-    }
-    root.add(g);
-  });
-  return Object.assign(settle(root), { fresh });
-}
-
 /* ---------------- light, ground, camera ---------------- */
 function makeScene() {
   const scene = new THREE.Scene();
@@ -444,7 +306,7 @@ function frame(cam, size, aspect, pad = 1.16) {
   cam.position.copy(dir.multiplyScalar(dist)); cam.position.y += y; cam.lookAt(0, y, 0);
   cam.aspect = aspect; cam.near = 0.1; cam.far = dist * 4; cam.updateProjectionMatrix();
 }
-function build(s, o) { return s.kind === "box" ? buildBox(s, o && o.had) : buildCake(s, o); }
+function build(s, o) { return buildCake(s, o); }
 
 /* ---------------- the stage ---------------- */
 class Stage {
@@ -453,9 +315,9 @@ class Stage {
     this.drag = null; this.vel = 0; this.angle = 0; this.idle = 0; this.visible = true; this.dirty = true;
     const r = this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
     r.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); r.outputColorSpace = THREE.SRGBColorSpace; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
-    r.domElement.className = "mk-stage__canvas"; el.prepend(r.domElement);
+    r.domElement.className = "mk-stage__canvas"; this.view = el.querySelector("[data-mk-view]") || el; this.view.prepend(r.domElement);
     this.scene = makeScene(); this.camera = new THREE.PerspectiveCamera(26, 1, 0.1, 100); this.turn = new THREE.Group(); this.scene.add(this.turn);
-    new ResizeObserver(() => this.size()).observe(el); this.size();
+    new ResizeObserver(() => this.size()).observe(this.view); this.size();
     new IntersectionObserver((e) => { this.visible = e[0].isIntersecting; if (this.visible) this.loop(); }).observe(el);
     const c = r.domElement;
     c.addEventListener("pointerdown", (e) => { this.drag = { x: e.clientX, a: this.angle }; this.vel = 0; c.setPointerCapture(e.pointerId); el.classList.add("is-held"); });
@@ -467,7 +329,7 @@ class Stage {
     this.loop();
   }
   size() {
-    const w = this.el.clientWidth, h = this.el.clientHeight; if (!w || !h) return;
+    const w = this.view.clientWidth, h = this.view.clientHeight; if (!w || !h) return;
     this.renderer.setSize(w, h, false); this.aspect = w / h;
     if (this.model) frame(this.camera, this.model.size, this.aspect);
     this.dirty = true;
@@ -559,6 +421,7 @@ function thumbs(root) {
 const STAGES = new WeakMap(); let broken = false;
 function flat(el) { broken = true; el.hidden = true; const mk = el.closest(".mk"); if (mk) mk.classList.remove("mk--3d"); }
 function show(el) {
+  if (el.__mk && el.__mk.kind !== "cake") return;
   if (broken) { flat(el); return; }
   let st = STAGES.get(el);
   if (!st) { try { st = new Stage(el); STAGES.set(el, st); } catch (e) { flat(el); return; } }

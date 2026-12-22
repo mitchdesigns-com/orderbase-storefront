@@ -686,7 +686,9 @@ TortaLive.ready(function () {
       return '<div class="navdrop" data-navdrop><a href="' + esc(n.href) + '" class="navdrop__link' + (n.href === here ? " is-active" : "") + '" aria-haspopup="true" aria-expanded="false">' + esc(n.label) + icon("down", "i-16") + "</a>" +
         '<div class="navdrop__panel"><div class="navdrop__list">' + c.subs.map(function (sb) { return '<a href="' + subHref(c, sb) + '">' + sb + "</a>"; }).join("") + "</div>" +
         '<a class="navdrop__all" href="' + esc(n.href) + '">Shop all ' + c.name.toLowerCase() + icon("arrow", "i-16") + "</a></div></div>";
-    }).join("");
+    });
+    // Make Your Own sits right after All products
+    nav.splice(1, 0, makeTab); nav = nav.join("");
     // The admin's header links; a link with links under it opens them as a small list
     var info = MENU.map(function (m) {
       var on = isHere(m.url, here) || (safeUrl(m.url) === "blog.html" && here.indexOf("blog-post.html") === 0);
@@ -727,7 +729,7 @@ TortaLive.ready(function () {
       '<a class="icon-btn" href="my-account.html" data-feat="accounts" aria-label="My account">' + icon("user") + "</a>" +
       '<button class="icon-btn cartbtn" data-open="cart" aria-label="Cart">' + basketIcon() + '<span class="badge-count badge-hot" data-cart-count></span></button>' +
       quick + "</div></div>" +
-      '<nav class="header__nav" aria-label="Shop categories"><div class="container nav">' + megaHTML() + makeTab + nav + "</div></nav>" +
+      '<nav class="header__nav" aria-label="Shop categories"><div class="container nav">' + megaHTML() + nav + "</div></nav>" +
       locBar +
       "</header>";
   }

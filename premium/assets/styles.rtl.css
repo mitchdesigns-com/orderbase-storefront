@@ -4738,6 +4738,14 @@ html[lang="ar"] .field.is-missing .field__label::after { content: "أضفه"; }
 }
 
 /* Make Your Own: the tab in the category row and the phone menu */
+.navdrop--make .navdrop__panel { min-width: 250px; }
+.navdrop--make .navdrop__list { display: grid; gap: 2px; }
+.navdrop--make .navdrop__list a { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+.navdrop--make .navdrop__list a .i { flex: none; width: 16px; height: 16px; color: var(--muted); transition: transform .2s, color .2s; }
+.navdrop--make .navdrop__list a:hover .i { color: currentColor; transform: translateX(-2px); }
+html[dir="rtl"] .navdrop--make .navdrop__list a .i { transform: scaleX(-1); }
+html[dir="rtl"] .navdrop--make .navdrop__list a:hover .i { transform: scaleX(-1) translateX(-2px); }
+.navdrop__link--make { gap: 6px; }
 .navdrop__link--make { color: var(--brand-text); font-weight: 700; }
 .navdrop__link--make > .i:first-child, .navdrop.is-open .navdrop__link--make > .i:first-child { color: currentColor; transform: none; }
 .msheet__make a { color: var(--brand-text); font-weight: 700; }

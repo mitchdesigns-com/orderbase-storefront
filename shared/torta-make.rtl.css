@@ -59,8 +59,10 @@
 /* in a row the tick lands on the colour dot, so a long name keeps its room */
 .mk-opt--row .mk-opt__tick { top: 50%; inset-inline-end: auto; inset-inline-start: 19px; margin-top: -11px; }
 .mk-opt--row .mk-opt__txt { padding-inline-end: 0; }
+.mk textarea.input { display: block; width: 100%; height: auto; min-height: 104px; padding: 14px 18px; border-radius: 18px; line-height: 1.5; resize: none; }
+.mk .field { display: grid; gap: 8px; }
 .mk-msg { display: grid; gap: 8px; max-width: 460px; }
-.mk-msg .input { height: 54px; font-size: 17px; }
+.mk-msg .input { height: 54px; padding: 0 18px; font-size: 17px; }
 
 /* filling a box */
 .mk-meter { margin: 0; }
@@ -92,6 +94,8 @@ html[dir="rtl"] .mk-bar__back .i, html[dir="rtl"] .mk-bar__go .i, html[dir="rtl"
 /* what you have so far */
 .mk-sum { display: grid; gap: 14px; max-height: calc(100vh - var(--header-stack, 0px) - 40px); overflow-y: auto; }
 .mk-sum h3 { margin: 0; }
+.mk-status { margin: 0; font-size: 14px; color: var(--muted); }
+.mk-status.text-error { color: var(--error); }
 .mk-sum > p { margin: 0; }
 .mk-sum .totals small { display: block; }
 .mk-sum__add:disabled { opacity: .45; cursor: not-allowed; }
