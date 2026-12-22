@@ -5077,3 +5077,7 @@ html body .header__nav :is(.nav > a, .navdrop__link, .mega__btn):hover::after, h
 .promo__apply { flex: none; height: 34px; padding: 0 12px; border: 0; border-radius: 8px; background: none; color: var(--brand-text, var(--brand)); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 .promo__apply:hover { text-decoration: underline; text-underline-offset: 3px; }
 .promo__apply:disabled { opacity: .5; cursor: default; }
+
+/* Checkout header: logo centred, language switch at the end */
+.header--minimal .header__bar--center { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+.header--minimal .header__end { justify-self: end; }

@@ -707,7 +707,7 @@ TortaLive.ready(function () {
     var page = document.body.dataset.page;
     if (page === "checkout" || page === "payment") {
       // checkout header: the logo alone, centred; "Secure checkout" sits under the pay button as a badge
-      mount.outerHTML = '<header class="header header--minimal"><div class="container header__bar header__bar--center">' + logoHTML() + "</div></header>";
+      mount.outerHTML = '<header class="header header--minimal"><div class="container header__bar header__bar--center"><span aria-hidden="true"></span>' + logoHTML() + '<span class="header__end">' + langLink("lang-link", "") + "</span></div></header>";
       return;
     }
     var here = (location.pathname.split("/").pop() || "index.html") + location.search;
