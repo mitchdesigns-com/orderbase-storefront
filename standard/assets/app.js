@@ -699,6 +699,9 @@ TortaLive.ready(function () {
     var makeTab = !makes.length ? "" : '<div class="navdrop navdrop--make" data-navdrop><a href="make.html" class="navdrop__link navdrop__link--make' + (makeHere ? " is-active" : "") + '" aria-haspopup="true" aria-expanded="false"' + (makeHere ? ' aria-current="page"' : "") + ">" + icon("sparkle", "i-16") + "<span>Make Your Own</span>" + icon("down", "i-16") + "</a>" +
       '<div class="navdrop__panel"><div class="navdrop__list">' + makes.map(function (t) { return '<a href="' + esc(t.href) + '">' + esc(t.name) + icon("arrow", "i-16") + "</a>"; }).join("") + "</div></div></div>";
     if (makeTab) tabs = tabs.filter(function (n) { return !/^(build-cake|builder)\.html/.test(n.href || ""); });
+    // A gift box is made under Make Your Own, so the Gift Boxes category leaves the row to avoid two
+    // "gift box" doors (its products stay under All products and in the shop)
+    if (makeTab && makes.some(function (t) { return /gift/i.test(t.href + " " + t.name); })) tabs = tabs.filter(function (n) { return !/[?&]cat=gifts\b/.test(n.href || ""); });
     var nav = tabs.map(function (n) {
       if (!n.href) return groupDrop(n, here);
       var link = '<a href="' + esc(n.href) + '"' + (n.href === here ? ' class="is-active" aria-current="page"' : "") + ">" + esc(n.label) + "</a>";
