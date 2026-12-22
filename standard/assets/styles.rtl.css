@@ -5663,3 +5663,7 @@ html body .header__nav :is(.nav > a, .navdrop__link, .mega__btn):hover::after, h
 /* Secure badge: small, uppercase, lined up with the start of the pay button */
 .secure-badge { margin: 12px 0 0; padding: 4px 8px 4px 10px; gap: 6px; font-size: 10.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; line-height: 1.4; }
 .secure-badge .i { width: 14px; height: 14px; }
+
+/* Item labels under a product name (size, add-ons, qty, each): smaller */
+html body .line__meta, html body .line__meta .vtag { font-size: 12px; line-height: 1.45; }
+html body .line__meta .vtag:not(:last-child)::after { margin: 0 5px; }
