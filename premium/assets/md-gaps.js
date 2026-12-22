@@ -27,7 +27,19 @@
         "Categories need an accent colour and a cut-out picture. Today the API's category image is often empty."],
       [".st-gift", "Gift band",
         "The photo, title, text and button are written in the theme.",
-        "Add a banner spot for this band (image, title, text, button and link)."]
+        "Add a banner spot for this band (image, title, text, button and link)."],
+      ["[data-tabs]", "Best sellers and New in",
+        "“Best sellers” is worked out from review counts and ratings, and “New in” from the New badge, because the API has neither.",
+        "Products need a sales rank (or units sold) for Best sellers and a date added for New in. Or let the admin pick a collection for each tab."],
+      ["[data-build-band]", "Build your own band",
+        "The cake tile's title (“Design your cake, step by step.”), its button and its photo (the Cakes category image) are written in the theme.",
+        "The cake builder settings need a cover image, a short intro and a button label, as the box builders already have."],
+      ["[data-collection-feature]", "Featured collection banner",
+        "The tall photo is a file in the theme, and the HTML fixes which collection this section shows (Treats under EGP 300).",
+        "Collections only hold a name, a description and a cover product. Add a banner image (portrait, with a mobile version) per collection, and let the admin pick which collection the home page features."],
+      ["[data-story]", "Our story",
+        "The story text, photos, badges and numbers are written in the theme, including “since 2012” and “five branches” (the API lists 23).",
+        "Move the story to Strapi (title, text, photo and badges per chapter), and take the numbers from the backend: branch and product counts."]
     ],
     product: [
       [".gallery", "Flavour colour",
