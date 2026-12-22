@@ -690,8 +690,8 @@ TortaLive.ready(function () {
     if (!mount) return;
     var page = document.body.dataset.page;
     if (page === "checkout" || page === "payment") {
-      mount.outerHTML = '<header class="header header--minimal"><div class="container header__bar">' + logoHTML() +
-        '<span class="row muted" style="font-size:13px">' + icon("lock", "i-16") + "Secure checkout</span></div></header>";
+      // checkout header: the logo alone, centred; "Secure checkout" sits under the pay button as a badge
+      mount.outerHTML = '<header class="header header--minimal"><div class="container header__bar header__bar--center">' + logoHTML() + "</div></header>";
       return;
     }
     var here = (location.pathname.split("/").pop() || "index.html") + location.search;
@@ -2847,6 +2847,7 @@ TortaLive.ready(function () {
     // A signed-in shopper's details are their account's; a guest types their own
     if (LIVE.signedIn()) {
       ["first", "last", "email"].forEach(function (k, i) { if (form.elements[k]) form.elements[k].value = [USER.first, USER.last, USER.email][i]; });
+      if (form.elements.full) form.elements.full.value = [USER.first, USER.last].filter(Boolean).join(" ");
       if (form.elements.phone) form.elements.phone.value = String(USER.phone || "").replace(/\D/g, "").replace(/^0/, "");
       var login = $('a[href="login.html"]', form); if (login) login.hidden = true;
     }
@@ -3132,8 +3133,20 @@ TortaLive.ready(function () {
       select(group, row.dataset.opt);
       if (row.dataset.opens) { var k = row.dataset.opens; setTimeout(function () { openOverlay(k); }, 30); }
     });
+    // The links beside the section titles switch delivery <-> pickup and now <-> scheduled; the chosen
+    // option's own row stays on screen (store picked, slot picked), the other one hides
+    form.addEventListener("click", function (e) {
+      var l = e.target.closest("[data-ship-to], [data-date-to]"); if (!l) return;
+      e.preventDefault();
+      var g = l.dataset.shipTo ? "shiptype" : "date", k = l.dataset.shipTo || l.dataset.dateTo, row = $('[data-optgroup="' + g + '"] [data-opt="' + k + '"]');
+      if (!row) return;
+      if (row.classList.contains("is-disabled")) { var mm = $('[data-opt-meta="' + k + '"]'); toast(mm ? mm.textContent : "Not available", "error"); return; }
+      row.click();
+    });
     form.addEventListener("opt:change", function (e) {
       var g = e.detail.group, k = e.detail.key;
+      if (g === "shiptype") form.classList.toggle("is-pickup", k === "pickup");
+      if (g === "date") form.classList.toggle("is-later", k === "later");
       if (g === "shiptype") {
         $("[data-address-block]").hidden = k === "pickup";
         $$("[data-address-block] [data-req]").forEach(function (i) { i.required = k !== "pickup"; });
@@ -3551,7 +3564,9 @@ TortaLive.ready(function () {
       if (state.promo) body.couponCode = state.promo;
       if (noteText) body.note = noteText;
       if (!LIVE.signedIn()) {
-        body.guest = { name: val("first"), lastName: val("last") || undefined, phone: "0" + val("phone").replace(/\D/g, "").replace(/^0/, ""), email: val("email") };
+        // one Full name field; split into first and last only for the API
+        var nm = (val("full") || [val("first"), val("last")].join(" ")).trim().split(/\s+/);
+        body.guest = { name: nm[0] || "", lastName: nm.slice(1).join(" ") || undefined, phone: "0" + val("phone").replace(/\D/g, "").replace(/^0/, ""), email: val("email") };
       }
       if (ship === "pickup") {
         body.branchId = state.branchId;

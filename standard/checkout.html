@@ -45,13 +45,11 @@
           <div class="co-sec">
             <h2 class="co-sec__title">Personal information <a class="link" href="login.html" data-feat="accounts">Have an account? Log in</a></h2>
             <div class="form-row">
-              <label class="field"><span class="field__label">First name <span class="req">*</span></span><input class="input" name="first" required autocomplete="given-name" placeholder="First name"></label>
-              <label class="field"><span class="field__label">Last name <span class="req">*</span></span><input class="input" name="last" required autocomplete="family-name" placeholder="Last name"></label>
+              <label class="field"><span class="field__label">Full name <span class="req">*</span></span><input class="input" name="full" required autocomplete="name" placeholder="Full name"></label>
+              <label class="field"><span class="field__label">Mobile number <span class="req">*</span></span><div class="phone"><span class="phone__code">🇪🇬 +20</span><input class="input" type="tel" name="phone" required pattern="[0-9]{10}" title="10 digits" autocomplete="tel-national" placeholder="1000000000"></div></label>
             </div>
-            <div class="form-row">
-              <label class="field"><span class="field__label">Email <span class="req">*</span></span><input class="input" type="email" name="email" required autocomplete="email" placeholder="you@email.com"></label>
-              <label class="field"><span class="field__label">Phone <span class="req">*</span></span><div class="phone"><span class="phone__code">🇪🇬 +20</span><input class="input" type="tel" name="phone" required pattern="[0-9]{10}" title="10 digits" autocomplete="tel-national" placeholder="1000000000"></div></label>
-            </div>
+            <label class="field"><span class="field__label">Email <span class="req">*</span></span><input class="input" type="email" name="email" required autocomplete="email" placeholder="you@email.com"></label>
+            <input type="hidden" name="first"><input type="hidden" name="last">
           </div>
 
           <div class="co-sec" data-feat="giftOrder">
@@ -83,8 +81,8 @@
             </ul>
           </div>
 
-          <div class="co-sec">
-            <h2 class="co-sec__title">Shipping type</h2>
+          <div class="co-sec co-ship" data-ship-sec>
+            <h2 class="co-sec__title"><span>Pickup from store</span><button type="button" class="co-link" data-ship-to="deliver"><span data-i="truck" class="i-16"></span><span>Deliver to my address</span></button></h2>
             <div class="optrow-group" data-optgroup="shiptype">
               <button type="button" class="optrow is-selected" data-opt="deliver">
                 <span class="optrow__icon"><span data-i="truck"></span></span>
@@ -100,7 +98,7 @@
           </div>
 
           <div class="co-sec" data-address-block>
-            <h2 class="co-sec__title">Shipping address</h2>
+            <h2 class="co-sec__title"><span>Shipping address</span><button type="button" class="co-link" data-ship-to="pickup" data-feat="pickup"><span data-i="store" class="i-16"></span><span>Pickup from store</span></button></h2>
             <div class="addr-pick" data-saved-addresses></div>
             <div class="addr-form" data-addr-form hidden>
               <label class="field addr-label" data-addr-label><span class="field__label">Address label <span class="field__opt">(optional)</span></span><input class="input" name="addr-label" maxlength="30" placeholder="e.g. Home, Work, Mom’s place"></label>
@@ -116,11 +114,11 @@
           </div>
 
           <div class="co-sec" data-feat="schedule">
-            <h2 class="co-sec__title">Shipping date</h2>
+            <h2 class="co-sec__title"><span>Delivery time</span><button type="button" class="co-link" data-date-to="later" data-feat="schedule"><span data-i="clock" class="i-16"></span><span>Schedule order</span></button><button type="button" class="co-link" data-date-to="asap"><span data-i="instant" class="i-16"></span><span>Deliver now</span></button></h2>
             <div class="optrow-group" data-optgroup="date">
               <button type="button" class="optrow is-selected" data-opt="asap">
                 <span class="optrow__icon"><span data-i="instant"></span></span>
-                <span class="optrow__body"><span class="optrow__title">Instant delivery</span><span class="optrow__sub">Usually within 60–90 minutes</span></span>
+                <span class="optrow__body"><span class="optrow__title">Instant delivery</span><span class="optrow__sub">Within 60–75 minutes</span></span>
                 <span class="optrow__meta" data-opt-meta="asap">Today</span>
               </button>
               <button type="button" class="optrow" data-opt="later" data-opens="schedule" data-feat="schedule">
@@ -156,6 +154,7 @@
 
           <div class="co-sec">
             <button type="submit" class="btn btn--primary btn--lg btn--block" data-checkout-submit><span data-cta-label>Place order</span></button>
+            <p class="secure-badge"><span data-i="lock" class="i-18"></span><span>Secure checkout</span></p>
           </div>
         </div>
       </div>

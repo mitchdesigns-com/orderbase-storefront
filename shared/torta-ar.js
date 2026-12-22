@@ -1303,3 +1303,4 @@ Object.assign(window.TortaAR, { "Added to cart": "تمت الإضافة إلى �
 Object.assign(window.TortaAR, { "Add-ons": "الإضافات", "Choose": "اختر", "Edit": "تعديل", "Done": "تم", "Pick what you like with your": "اختر ما تحب مع" });
 Object.assign(window.TortaAR, { "Add to product": "أضف إلى المنتج" });
 Object.assign(window.TortaAR, { "Message on the cake": "الرسالة على الكيكة", "Free": "مجاني", "Earn": "اكسب", "points": "نقطة" });
+Object.assign(window.TortaAR, { "Schedule order": "جدولة الطلب", "Deliver now": "التوصيل الآن", "Delivery time": "وقت التوصيل", "Within 60–75 minutes": "خلال 60–75 دقيقة" });
