@@ -2616,7 +2616,8 @@ TortaLive.ready(function () {
         if (extrasShort()) return;
         addToCart(p.id, qty, variant(), true, pickedExtras());
         qty = 1; paintBuy(true);
-        var cartBtn = $$('[data-open="cart"]').filter(function (x) { return x.offsetParent; })[0]; if (cartBtn) { cartBtn.classList.remove("is-bump"); void cartBtn.offsetWidth; cartBtn.classList.add("is-bump"); }
+        // Add to cart opens the cart drawer, so the shopper sees what went in and can check out from there
+        openOverlay("cart");
       });
     });
     paintBuy();
