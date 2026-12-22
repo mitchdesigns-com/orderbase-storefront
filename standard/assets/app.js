@@ -1332,7 +1332,7 @@ TortaLive.ready(function () {
     if (qty <= 0) c.splice(index, 1); else c[index].qty = qty;
     Store.setCart(c);
   }
-  function extrasTagsHTML(x) { return (x || []).map(function (e) { return '<span class="vtag vtag--extra">+ ' + esc(e.n) + "</span>"; }).join(""); }
+  function extrasTagsHTML(x) { return (x || []).map(function (e) { return '<span class="vtag vtag--extra">' + esc(e.n) + "</span>"; }).join(""); }
   // "Pay with points" on a line that has a points price; a guest is told to sign in (a guest has none)
   function ptsToggleHTML(l, i) {
     if (!l.ptsEach || !on_("points")) return "";
