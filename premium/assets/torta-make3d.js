@@ -15,7 +15,7 @@ import * as THREE from "./vendor/three.module.min.js";
 
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const TAU = Math.PI * 2;
-const CREAM = "#FBF0DC", CHOC = "#5A3523", WHITE = "#FFFDF8", GOLD = "#E9B93E";
+const CREAM = "#F7EAD3", CHOC = "#4A2A1B", WHITE = "#FFFDF8", GOLD = "#D9A93E";
 
 /* ---------------- small helpers ---------------- */
 function rng(seed) { let s = (seed >>> 0) || 1; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
@@ -41,7 +41,7 @@ function dispose(root) {
   root.traverse((o) => {
     if (o.geometry && !o.geometry.userData.keep) o.geometry.dispose();
     const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
-    ms.forEach((m) => { if (m.userData.keep) return; if (m.map) m.map.dispose(); m.dispose(); });
+    ms.forEach((m) => { if (m.userData.keep) return; if (m.map) m.map.dispose(); if (m.bumpMap && !m.bumpMap.userData.keep) m.bumpMap.dispose(); m.dispose(); });
   });
 }
 function rrect(hx, hz, c) {
@@ -81,24 +81,68 @@ function edger(round, hx, hz) {
     rand(rnd, inset = 0) { return { x: (rnd() * 2 - 1) * (hx - inset), z: (rnd() * 2 - 1) * (hz - inset) }; }
   };
 }
-function canvasTex(w, h, draw) {
+function canvasTex(w, h, draw, data) {
   const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = data ? THREE.NoColorSpace : THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
+// Surface relief, drawn once and kept: palette-knife strokes in buttercream, a few soft dimples in fondant
+const RELIEF = {};
+function relief(kind) {
+  if (RELIEF[kind]) return RELIEF[kind];
+  const t = canvasTex(1024, 512, (g, w, h) => {
+    const rnd = rng(kind === "cream" ? 3 : 9); g.fillStyle = "#808080"; g.fillRect(0, 0, w, h);
+    if (kind === "cream") {
+      g.lineCap = "round";
+      for (let i = 0; i < 520; i++) {
+        const y = rnd() * h, x = rnd() * w, len = 60 + rnd() * 420, tilt = (rnd() - 0.5) * 18;
+        g.strokeStyle = rnd() > 0.5 ? "rgba(255,255,255," + (0.05 + rnd() * 0.12) + ")" : "rgba(0,0,0," + (0.05 + rnd() * 0.12) + ")";
+        g.lineWidth = 2 + rnd() * 14; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + len / 2, y + tilt, x + len, y + tilt * 0.3); g.stroke();
+      }
+    } else {
+      for (let i = 0; i < 90; i++) { const x = rnd() * w, y = rnd() * h, r = 6 + rnd() * 26, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, "rgba(0,0,0,.10)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
+    }
+    g.filter = "blur(1.6px)"; g.drawImage(g.canvas, 0, 0); g.filter = "none";
+    for (let i = 0; i < 9000; i++) { g.fillStyle = rnd() > 0.5 ? "rgba(255,255,255,.05)" : "rgba(0,0,0,.05)"; g.fillRect(rnd() * w, rnd() * h, 1.5, 1.5); }
+  }, true);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.userData.keep = true;
+  return (RELIEF[kind] = t);
+}
+// Frosting: soft, a little velvety (sheen), with the knife's marks in it; fondant is smoother and faintly glossy
+function frosting(color, sugar, map) {
+  const bump = relief(sugar ? "fondant" : "cream").clone(); bump.userData = {}; bump.needsUpdate = true; bump.repeat.set(sugar ? 2 : 3, 1);
+  return new THREE.MeshPhysicalMaterial({
+    color: map ? 0xffffff : col(color), map: map || null, roughness: sugar ? 0.42 : 0.62, bumpMap: bump, bumpScale: sugar ? 0.6 : 2.2,
+    sheen: sugar ? 0.35 : 0.7, sheenRoughness: 0.75, sheenColor: col("#FFFFFF"), clearcoat: sugar ? 0.18 : 0, clearcoatRoughness: 0.55
+  });
+}
+function glossy(color, extra) { return new THREE.MeshPhysicalMaterial(Object.assign({ color: col(color), roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.08 }, extra || {})); }
+const PORCELAIN = () => { const m = new THREE.MeshPhysicalMaterial({ color: col("#FBFAF7"), roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.12 }); return m; };
 
 /* ---------------- the pieces of a cake ---------------- */
 // The inside of a slice: sponge and cream in layers, the same from top or bottom
-function layersTex(flavour, layers) {
-  const sponge = { chocolate: ["#5B331F"], vanilla: ["#F2D08A"], half: ["#5B331F", "#F2D08A"] }[flavour] || ["#F2D08A"];
-  return canvasTex(256, 256, (g, w, h) => {
-    const cream = h * 0.07, band = (h - cream * (layers - 1)) / layers; let y = 0; const rnd = rng(7);
+function layersTex(flavour, layers, relief) {
+  const sponge = { chocolate: ["#4E2B1A"], vanilla: ["#E9C47E"], half: ["#4E2B1A", "#E9C47E"] }[flavour] || ["#E9C47E"];
+  return canvasTex(512, 512, (g, w, h) => {
+    const cream = h * 0.075, band = (h - cream * (layers - 1)) / layers; let y = 0; const rnd = rng(7);
     for (let i = 0; i < layers; i++) {
-      g.fillStyle = sponge[i % sponge.length]; g.fillRect(0, y, w, band + 1);
-      for (let k = 0; k < 260; k++) { g.fillStyle = rnd() > 0.5 ? "rgba(255,255,255,.10)" : "rgba(0,0,0,.10)"; g.beginPath(); g.arc(rnd() * w, y + rnd() * band, 0.8 + rnd() * 1.6, 0, TAU); g.fill(); }
+      const base = sponge[i % sponge.length];
+      g.fillStyle = relief ? "#909090" : base; g.fillRect(0, y, w, band + 1);
+      // crumb: open pores, darker at the crust edges
+      for (let k = 0; k < 1400; k++) {
+        const r = 0.8 + rnd() * rnd() * 4.2;
+        g.fillStyle = relief ? "rgba(0,0,0," + (0.25 + rnd() * 0.4) + ")" : (rnd() > 0.35 ? "rgba(0,0,0," + (0.06 + rnd() * 0.12) + ")" : "rgba(255,240,210," + (0.06 + rnd() * 0.1) + ")");
+        g.beginPath(); g.ellipse(rnd() * w, y + rnd() * band, r * (1 + rnd()), r, 0, 0, TAU); g.fill();
+      }
+      if (!relief) { const gr = g.createLinearGradient(0, y, 0, y + band); gr.addColorStop(0, "rgba(60,30,10,.16)"); gr.addColorStop(0.12, "rgba(0,0,0,0)"); gr.addColorStop(0.88, "rgba(0,0,0,0)"); gr.addColorStop(1, "rgba(60,30,10,.16)"); g.fillStyle = gr; g.fillRect(0, y, w, band); }
       y += band;
-      if (i < layers - 1) { g.fillStyle = flavour === "chocolate" ? "#F1DCC0" : "#FFF9EE"; g.fillRect(0, y, w, cream + 1); y += cream; }
+      if (i < layers - 1) {
+        g.fillStyle = relief ? "#A8A8A8" : (flavour === "chocolate" ? "#EBD3B4" : "#FFF6E6"); g.beginPath(); g.moveTo(0, y);
+        for (let x = 0; x <= w; x += 16) g.lineTo(x, y + Math.sin(x * 0.05 + i) * 2.2);
+        for (let x = w; x >= 0; x -= 16) g.lineTo(x, y + cream + Math.sin(x * 0.04 + i * 2) * 2.2);
+        g.fill(); y += cream;
+      }
     }
-  });
+  }, relief);
 }
 // Loose brush strokes over the cake's own colour
 function paintTex(base, seed) {
@@ -145,25 +189,79 @@ function heartShape(k) {
   s.moveTo(0, -0.9 * k); s.bezierCurveTo(-1.5 * k, 0.1 * k, -0.8 * k, 1.1 * k, 0, 0.45 * k); s.bezierCurveTo(0.8 * k, 1.1 * k, 1.5 * k, 0.1 * k, 0, -0.9 * k);
   return s;
 }
-const strawberryGeo = () => geo("strawberry", () => new THREE.LatheGeometry([[0, 0], [0.075, 0], [0.095, 0.04], [0.088, 0.1], [0.055, 0.165], [0.02, 0.2], [0, 0.205]].map((p) => new THREE.Vector2(p[0], p[1])), 20));
-const berryGeo = () => geo("berry", () => new THREE.SphereGeometry(0.05, 16, 12));
-const raspGeo = () => geo("rasp", () => new THREE.IcosahedronGeometry(0.06, 1));
-const kissGeo = () => geo("kiss", () => new THREE.LatheGeometry([[0, 0], [0.07, 0], [0.085, 0.03], [0.07, 0.075], [0.03, 0.12], [0, 0.15]].map((p) => new THREE.Vector2(p[0], p[1])), 14));
-function fruit(kind, rnd) {
-  if (kind === "strawberry") { const m = mesh(strawberryGeo(), mat("#D7263D", 0.38)); m.rotation.set((rnd() - 0.5) * 0.7, rnd() * TAU, (rnd() - 0.5) * 0.7); const k = 0.9 + rnd() * 0.3; m.scale.setScalar(k); return m; }
-  if (kind === "raspberry") { const m = mesh(raspGeo(), mat("#C2185B", 0.5, { flatShading: true })); m.position.y = 0.05; m.rotation.y = rnd() * TAU; return m; }
-  if (kind === "mint") { const m = mesh(berryGeo(), mat("#4FA85A", 0.6)); m.scale.set(1.5, 0.22, 0.9); m.position.y = 0.02; m.rotation.set(0.3, rnd() * TAU, 0.2); return m; }
-  const b = mesh(berryGeo(), mat("#34407F", 0.45)); b.position.y = 0.045; b.scale.setScalar(0.85 + rnd() * 0.3); return b;
+const strawberryGeo = () => geo("strawberry", () => new THREE.LatheGeometry([[0, 0], [0.05, 0.004], [0.084, 0.026], [0.096, 0.06], [0.086, 0.11], [0.058, 0.16], [0.026, 0.195], [0, 0.208]].map((p) => new THREE.Vector2(p[0], p[1])), 28));
+const berryGeo = () => geo("berry", () => { const g = new THREE.SphereGeometry(0.05, 24, 18); g.scale(1, 0.9, 1); return g; });
+// a raspberry: a little dome of drupelets (bumps around evenly spread points)
+const raspGeo = () => geo("rasp", () => {
+  const g = new THREE.IcosahedronGeometry(0.06, 4), p = g.attributes.position, v = new THREE.Vector3(), pts = [];
+  for (let i = 0; i < 46; i++) { const y = 1 - (i / 45) * 2, r = Math.sqrt(1 - y * y), a = i * 2.39996; pts.push(new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r)); }
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i).normalize(); let best = 9; pts.forEach((q) => { best = Math.min(best, v.distanceTo(q)); });
+    const k = 1 + 0.16 * Math.max(0, 1 - Math.pow(best / 0.3, 2)); v.multiplyScalar(0.06 * k); v.y *= 1.12; p.setXYZ(i, v.x, v.y, v.z);
+  }
+  g.computeVertexNormals(); return g;
+});
+const STRAW = () => canvasTex(256, 256, (g, w, h) => {
+  const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#F2E3C6"); gr.addColorStop(0.1, "#E7484F"); gr.addColorStop(0.35, "#C8102E"); gr.addColorStop(1, "#A50E26"); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  const rnd = rng(4); for (let y = 14; y < h; y += 15) for (let x = (y / 15) % 2 ? 0 : 8; x < w; x += 16) { const px = x + (rnd() - 0.5) * 4, py = y + (rnd() - 0.5) * 4; g.fillStyle = "rgba(120,0,10,.5)"; g.beginPath(); g.ellipse(px, py, 3.4, 4.2, 0, 0, TAU); g.fill(); g.fillStyle = "#E8C44A"; g.beginPath(); g.ellipse(px, py, 1.4, 2.2, 0, 0, TAU); g.fill(); }
+});
+const MATF = {};
+function fruitMat(kind) {
+  if (MATF[kind]) return MATF[kind];
+  let m;
+  if (kind === "strawberry") m = new THREE.MeshPhysicalMaterial({ map: STRAW(), roughness: 0.32, clearcoat: 0.9, clearcoatRoughness: 0.15 });
+  else if (kind === "raspberry") m = new THREE.MeshPhysicalMaterial({ color: col("#B0123F"), roughness: 0.38, clearcoat: 0.6, clearcoatRoughness: 0.25, sheen: 0.4, sheenColor: col("#FF7FA0") });
+  else if (kind === "blueberry") m = new THREE.MeshPhysicalMaterial({ color: col("#27305A"), roughness: 0.72, sheen: 1, sheenRoughness: 0.5, sheenColor: col("#8C9CC8") });
+  else m = new THREE.MeshPhysicalMaterial({ color: col("#3F8A3A"), roughness: 0.45, clearcoat: 0.5, clearcoatRoughness: 0.3, side: THREE.DoubleSide });
+  m.userData.keep = true; return (MATF[kind] = m);
 }
+const leafGeo = () => geo("leaf", () => { const s = new THREE.Shape(); s.moveTo(0, 0); s.bezierCurveTo(0.03, 0.025, 0.06, 0.03, 0.1, 0); s.bezierCurveTo(0.06, -0.03, 0.03, -0.025, 0, 0); const g = new THREE.ExtrudeGeometry(s, { depth: 0.003, bevelEnabled: false, curveSegments: 10 }); g.rotateX(-Math.PI / 2); return g; });
+const calyxGeo = () => geo("calyx", () => { const g = new THREE.ExtrudeGeometry(starShape(0.06, 0.022), { depth: 0.004, bevelEnabled: false }); g.rotateX(-Math.PI / 2); return g; });
+function fruit(kind, rnd) {
+  if (kind === "strawberry") {
+    const g = new THREE.Group(), m = mesh(strawberryGeo(), fruitMat("strawberry")); g.add(m);
+    const c = mesh(calyxGeo(), fruitMat("leaf")); c.position.y = 0.006; c.rotation.y = rnd(); g.add(c);
+    g.rotation.set((rnd() - 0.5) * 0.5, rnd() * TAU, (rnd() - 0.5) * 0.5); g.scale.setScalar(0.9 + rnd() * 0.3); return g;
+  }
+  if (kind === "raspberry") { const m = mesh(raspGeo(), fruitMat("raspberry")); m.position.y = 0.06; m.rotation.set(rnd() * 0.4, rnd() * TAU, 0); return m; }
+  if (kind === "mint") { const g = new THREE.Group(); for (let i = 0; i < 3; i++) { const l = mesh(leafGeo(), fruitMat("leaf")); l.rotation.set(-0.25, i * 2.1 + rnd(), 0.15); l.position.y = 0.012 + i * 0.004; g.add(l); } return g; }
+  const b = mesh(berryGeo(), fruitMat("blueberry")); b.position.y = 0.045; b.scale.setScalar(0.85 + rnd() * 0.3);
+  const crown = mesh(geo("crown", () => new THREE.TorusGeometry(0.012, 0.004, 6, 12)), mat("#1A1D33", 0.9)); crown.rotation.x = Math.PI / 2; crown.position.y = 0.045; b.add(crown);
+  return b;
+}
+// A drip of ganache, hanging from y = 0: wide where it leaves the top, narrowing, then a drop at the end
+function dripGeo(n) {
+  return geo("drip" + n, () => {
+    const L = 0.08 + n * 0.07, rb = 0.038, yc = -L + rb, pts = [new THREE.Vector2(0, 0.02), new THREE.Vector2(0.054, 0.02), new THREE.Vector2(0.05, -0.012)];
+    // the run narrows to a neck, then swells into the drop
+    for (let i = 1; i <= 8; i++) { const t = i / 8; pts.push(new THREE.Vector2(0.05 - 0.022 * Math.sin(t * Math.PI / 2), -0.012 + t * (yc + 0.02 + 0.012))); }
+    for (let i = 0; i <= 10; i++) { const a = 0.3 * Math.PI + (i / 10) * 0.7 * Math.PI; pts.push(new THREE.Vector2(Math.max(0.0001, rb * Math.sin(a)), yc + rb * Math.cos(a) * 0.9)); }
+    return new THREE.LatheGeometry(pts.reverse(), 20);
+  });
+}
+// A star-tip piping: a ridged swirl that rises to a soft point, as a pastry bag leaves it
+function pipedGeo(R, H, ridges, twist) {
+  const T = 18, A = 64, pos = [], idx = [];
+  for (let j = 0; j <= T; j++) {
+    const t = j / T, r = R * Math.pow(Math.cos(t * Math.PI / 2), 0.7) * (1 - 0.3 * t) + R * 0.04 * (1 - t), y = H * Math.sin(t * Math.PI / 2) * (0.35 + 0.65 * t);
+    for (let i = 0; i <= A; i++) { const a = (i / A) * TAU, ridge = Math.pow(Math.max(0, Math.cos(ridges * a + twist * t)), 0.6), rr = r * (0.84 + 0.2 * ridge); pos.push(Math.cos(a) * rr, y, Math.sin(a) * rr); }
+  }
+  for (let j = 0; j < T; j++) for (let i = 0; i < A; i++) { const a = j * (A + 1) + i, b = a + A + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+const kissGeo = () => geo("kiss", () => pipedGeo(0.09, 0.13, 7, 2.2));
+const shellGeo = () => geo("shell", () => pipedGeo(0.05, 0.07, 8, 3));
+let GOLDC = null;
+function GOLDM() { if (!GOLDC) { GOLDC = new THREE.MeshPhysicalMaterial({ color: col("#E2B04A"), metalness: 1, roughness: 0.22 }); GOLDC.userData.keep = true; } return GOLDC; }
 function stick(h) { const m = mesh(geo("stick", () => new THREE.CylinderGeometry(0.009, 0.009, 1, 6)), mat("#FFFFFF", 0.6)); m.scale.y = h; m.position.y = h / 2; return m; }
 function topper(kind, i, k) {
   const g = new THREE.Group(), h = (0.5 + (i % 3) * 0.16) * k;
   g.add(stick(h));
   if (kind === "stars") {
-    const s = mesh(geo("star", () => { const x = new THREE.ExtrudeGeometry(starShape(0.17, 0.075), { depth: 0.035, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 2 }); x.translate(0, 0, -0.018); return x; }), mat(GOLD, 0.3, { metalness: 0.35, emissive: col("#5a3d00"), emissiveIntensity: 0.35 }));
+    const s = mesh(geo("star", () => { const x = new THREE.ExtrudeGeometry(starShape(0.17, 0.075), { depth: 0.035, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 2 }); x.translate(0, 0, -0.018); return x; }), GOLDM());
     s.scale.setScalar(k * (i === 1 ? 1.25 : 0.95)); s.position.y = h + 0.1 * k; s.rotation.z = (i - 1) * 0.2; g.add(s);
   } else {
-    const b = mesh(geo("balloon", () => new THREE.SphereGeometry(0.16, 28, 20)), mat(["#FF6FA5", "#FFD23F", "#7DD3B0"][i % 3], 0.22));
+    const b = mesh(geo("balloon", () => new THREE.SphereGeometry(0.16, 40, 28)), glossy(["#F2709C", "#F4C542", "#79C9A8"][i % 3], { roughness: 0.28, clearcoatRoughness: 0.05 }));
     b.scale.set(k, k * 1.18, k); b.position.y = h + 0.17 * k; g.add(b);
     const knot = mesh(geo("knot", () => new THREE.ConeGeometry(0.03, 0.05, 10)), b.material); knot.scale.setScalar(k); knot.position.y = h - 0.01; g.add(knot);
   }
@@ -182,36 +280,40 @@ function buildCake(s, o = {}) {
   const bevel = sugar ? 0.05 : 0.09;
   let top = H;
 
-  // board
-  const board = round ? mesh(geo("board" + hx, () => new THREE.CylinderGeometry(hx + 0.22, hx + 0.22, 0.05, 64)), mat(WHITE, 0.5)) : mesh(slab(hx + 0.2, hz + 0.2, 0.2, 0.05), mat(WHITE, 0.5));
-  if (round) board.position.y = 0.025;
-  const rim = round ? mesh(new THREE.TorusGeometry(hx + 0.22, 0.022, 8, 72), mat(GOLD, 0.35, { metalness: 0.3 })) : null;
-  if (rim) { rim.rotation.x = Math.PI / 2; rim.position.y = 0.03; root.add(rim); }
-  root.add(board); cake.position.y = 0.05;
+  // a white porcelain cake stand, wide enough for any shape
+  const R = (round ? hx : Math.hypot(hx, hz)) + 0.24, foot = Math.max(0.55, R * 0.42), lift = 0.42;
+  const stand = mesh(new THREE.LatheGeometry([[0, 0], [foot, 0], [foot, 0.02], [foot * 0.92, 0.045], [foot * 0.35, 0.09], [0.16, 0.16], [0.13, lift - 0.12], [0.2, lift - 0.06], [R * 0.55, lift - 0.035], [R - 0.02, lift - 0.03], [R, lift - 0.015], [R + 0.01, lift + 0.012], [R - 0.03, lift + 0.02], [0, lift + 0.02]].map((p) => new THREE.Vector2(p[0], p[1])), 96), PORCELAIN());
+  root.add(stand); cake.position.y = lift + 0.02;
 
   // body
-  const bodyMat = s.style === "painted" ? new THREE.MeshStandardMaterial({ map: paintTex(frost, 5), roughness: sugar ? 0.85 : 0.62 }) : mat(frost, sugar ? 0.85 : 0.6);
+  const bodyMat = frosting(frost, sugar, s.style === "painted" ? paintTex(frost, 5) : null);
   if (s.style === "painted" && !round) { bodyMat.map.wrapS = bodyMat.map.wrapT = THREE.RepeatWrapping; bodyMat.map.repeat.set(0.3, 0.6); }
+  if (!round) { bodyMat.bumpMap.repeat.set(0.5, 0.5); bodyMat.bumpScale *= 0.45; }
   cake.add(mesh(round ? drum(hx, H, bevel) : slab(hx, hz, 0.16, H, bevel), bodyMat));
 
   // the finish: piped kisses on a sponge cake, a ribbon and pearls on a fondant one
   if (sugar) {
     if (round) { const band = mesh(new THREE.CylinderGeometry(hx + 0.012, hx + 0.012, 0.11, 72, 1, true), mat(pale ? shade(frost, -0.22).getStyle() : GOLD, 0.5)); band.position.y = 0.075; cake.add(band); }
     const n = Math.round(E.per / 0.085);
-    cake.add(scatter(geo("pearl", () => new THREE.SphereGeometry(0.036, 12, 10)), mat("#FFFDF6", 0.25), n, (m, i) => { const p = E.at(i / n, -0.03); m.position.set(p.x, 0.036, p.z); }));
+    cake.add(scatter(geo("pearl", () => new THREE.SphereGeometry(0.036, 20, 14)), new THREE.MeshPhysicalMaterial({ color: col("#F7F1E8"), roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.05, iridescence: 0.7, iridescenceIOR: 1.5, sheen: 0.5, sheenColor: col("#FFE9F0") }), n, (m, i) => { const p = E.at(i / n, -0.03); m.position.set(p.x, 0.036, p.z); }));
   } else if (s.shape) {
-    const n = Math.round(E.per / 0.2);
-    cake.add(scatter(kissGeo(), mat(pale ? "#FFFFFF" : "#FFF3DC", 0.55), n, (m, i) => { const p = E.at(i / n, 0.115); m.position.set(p.x, H - 0.01, p.z); m.rotation.y = i; }));
+    // a piped border on top, and a smaller shell border at the foot
+    const pm = frosting(pale ? shade(frost, 0.03).getStyle() : "#F6E8D2", false); pm.bumpScale = 0.4;
+    const n = Math.round(E.per / 0.19);
+    cake.add(scatter(kissGeo(), pm, n, (m, i) => { const p = E.at(i / n, 0.115); m.position.set(p.x, H - 0.012, p.z); m.rotation.y = i * 0.7; m.scale.setScalar(0.92 + ((i * 37) % 10) / 60); }));
+    const nb = Math.round(E.per / 0.09);
+    cake.add(scatter(shellGeo(), pm, nb, (m, i) => { const p = E.at(i / nb, -0.025); m.position.set(p.x, 0, p.z); m.rotation.y = i; }));
   }
 
   // decoration
   if (s.style === "classic") {
-    const glaze = pale ? "#4A2716" : "#FFF1D6", gm = mat(glaze, 0.22);
+    const glaze = pale ? "#3B1D10" : "#F6E6CC", gm = glossy(glaze, { roughness: 0.3, clearcoat: 0.55, clearcoatRoughness: 0.2 });
     const lid = mesh(round ? drum(hx - 0.005, 0.03, 0.02) : slab(hx - 0.005, hz - 0.005, 0.15, 0.03, 0.012), gm); lid.position.y = H - 0.004; cake.add(lid); top = H + 0.03;
     const n = Math.round(E.per / 0.16);
     for (let i = 0; i < n; i++) {
       const len = 0.1 + rnd() * rnd() * 0.42, p = E.at((i + rnd() * 0.5) / n, -0.012);
-      const drip = mesh(geo("drip", () => new THREE.CapsuleGeometry(0.04, 1, 4, 10)), gm); drip.scale.set(1, len, 1); drip.position.set(p.x, H - len / 2 - 0.02, p.z); cake.add(drip);
+      const wd = 0.75 + rnd() * 0.5, bucket = Math.min(5, Math.round(len * 10)), drip = mesh(dripGeo(bucket), gm);
+      drip.scale.set(wd, 1, wd * 0.5); drip.position.set(p.x - p.nx * 0.012, H + 0.012, p.z - p.nz * 0.012); drip.rotation.y = Math.atan2(p.nx, p.nz); cake.add(drip);
     }
   }
   if (s.style === "fruits") {
@@ -241,7 +343,7 @@ function buildCake(s, o = {}) {
   if (s.nuts) {
     const almond = s.nuts === "almond", n = Math.round(E.per * (almond ? 26 : 44)), bandH = H * 0.42;
     const g = almond ? geo("almond", () => { const x = new THREE.SphereGeometry(0.05, 10, 8); x.scale(1, 0.62, 0.2); return x; }) : geo("pist", () => new THREE.IcosahedronGeometry(0.026, 0));
-    cake.add(scatter(g, new THREE.MeshStandardMaterial({ roughness: 0.7, flatShading: !almond }), n, (m) => {
+    cake.add(scatter(g, new THREE.MeshPhysicalMaterial({ roughness: almond ? 0.55 : 0.75, sheen: 0.3, flatShading: !almond }), n, (m) => {
       const p = E.at(rnd(), -0.012), y = 0.04 + Math.pow(rnd(), 1.6) * bandH;
       m.position.set(p.x, y, p.z); m.rotation.y = Math.atan2(p.nx, p.nz); m.rotateZ(rnd() * Math.PI); const k = 0.7 + rnd() * 0.6; m.scale.setScalar(k);
       return almond ? ["#E7CDA0", "#D9B480", "#F0DDB8"][Math.floor(rnd() * 3)] : ["#9BBF5A", "#7FA844", "#B7D67A", "#8C6B3F"][Math.floor(rnd() * 4)];
@@ -262,34 +364,51 @@ function buildCake(s, o = {}) {
 
   // a slice beside it shows the flavour
   if (s.flavour && !o.thumb) {
-    const L = Math.min(hx, hz, 1.15) * 0.9, a = 0.68, sl = new THREE.Group(), lt = layersTex(s.flavour, (s.h || 8) > 10 ? 4 : 3);
-    lt.wrapS = lt.wrapT = THREE.RepeatWrapping; lt.repeat.set(1, 1 / H); lt.offset.y = 1 - 1 / H;
+    const L = Math.min(hx, hz, 1.15) * 0.9, a = 0.68, sl = new THREE.Group(), nl = (s.h || 8) > 10 ? 4 : 3, lt = layersTex(s.flavour, nl), lb = layersTex(s.flavour, nl, true);
+    [lt, lb].forEach((t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 1 / H); t.offset.y = 1 - 1 / H; });
     const shape = new THREE.Shape(); shape.moveTo(0, 0); shape.lineTo(Math.cos(a / 2) * L, -Math.sin(a / 2) * L); shape.absarc(0, 0, L, -a / 2, a / 2, false); shape.lineTo(0, 0);
     const wedge = new THREE.ExtrudeGeometry(shape, { depth: H, bevelEnabled: false, curveSegments: 14 }); wedge.rotateX(-Math.PI / 2);
-    sl.add(mesh(wedge, [mat(frost, 0.6), new THREE.MeshStandardMaterial({ map: lt, roughness: 0.85 })]));
-    const skin = mesh(new THREE.CylinderGeometry(L + 0.004, L + 0.004, H, 16, 1, true, Math.PI / 2 - a / 2, a), mat(frost, 0.6)); skin.position.y = H / 2; sl.add(skin);
-    const k = Math.max(0.8, L / 0.9), dish = mesh(geo("dish", () => new THREE.CylinderGeometry(0.72, 0.58, 0.045, 48)), mat("#FFFFFF", 0.35)); dish.scale.set(k, 1, k);
+    const fm = frosting(frost, sugar);
+    sl.add(mesh(wedge, [fm, new THREE.MeshStandardMaterial({ map: lt, bumpMap: lb, bumpScale: 3, roughness: 0.92 })]));
+    const skin = mesh(new THREE.CylinderGeometry(L + 0.004, L + 0.004, H, 24, 1, true, Math.PI / 2 - a / 2, a), fm); skin.position.y = H / 2; sl.add(skin);
+    const k = Math.max(0.8, L / 0.9), dish = mesh(geo("dish", () => new THREE.LatheGeometry([[0, 0], [0.46, 0], [0.48, 0.008], [0.5, 0.016], [0.58, 0.028], [0.66, 0.046], [0.705, 0.058], [0.722, 0.066], [0.728, 0.074], [0.72, 0.08], [0.7, 0.078], [0.64, 0.062], [0.56, 0.044], [0.5, 0.036], [0.3, 0.034], [0, 0.034]].map((p) => new THREE.Vector2(p[0], p[1])), 96)), PORCELAIN()); dish.scale.set(k, 1, k);
     // in front and to the right: clear of the board, and the cut face turned to the eye
     const px = round ? (hx + 0.98 * k) * 0.62 : hx * 0.8, pz = round ? (hx + 0.98 * k) * 0.79 : hz + 0.98 * k, turn = -0.62;
-    dish.position.set(px, 0.022, pz);
-    sl.rotation.y = turn; sl.position.set(px - Math.cos(turn) * L * 0.6, 0.045, pz + Math.sin(turn) * L * 0.6);
+    dish.position.set(px, 0, pz);
+    sl.rotation.y = turn; sl.position.set(px - Math.cos(turn) * L * 0.6, 0.035, pz + Math.sin(turn) * L * 0.6);
     root.add(dish, sl);
   }
   return Object.assign(settle(root), { setMessage });
 }
 
 /* ---------------- light, ground, camera ---------------- */
-function makeScene() {
+// A photo studio, used only for what surfaces reflect: a warm room with two softboxes and a window
+function studio(renderer) {
+  const env = new THREE.Scene(), pm = new THREE.PMREMGenerator(renderer);
+  const room = new THREE.Mesh(new THREE.SphereGeometry(20, 32, 16), new THREE.MeshBasicMaterial({ side: THREE.BackSide, vertexColors: true }));
+  const pos = room.geometry.attributes.position, cols = [], top = col("#FFF8F0"), low = col("#E9D6CF");
+  for (let i = 0; i < pos.count; i++) { const k = (pos.getY(i) / 20 + 1) / 2, c = low.clone().lerp(top, Math.pow(k, 0.8)).multiplyScalar(0.55); cols.push(c.r, c.g, c.b); }
+  room.geometry.setAttribute("color", new THREE.Float32BufferAttribute(cols, 3)); env.add(room);
+  const box = (w, h, x, y, z, k) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(k, k * 0.97, k * 0.93), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); env.add(m); };
+  box(9, 6, 8, 10, 9, 3.2); box(6, 8, -12, 5, 4, 1.4); box(14, 3, 0, 14, -8, 1.1);
+  const t = pm.fromScene(env, 0.035).texture; pm.dispose(); return t;
+}
+function makeScene(renderer) {
   const scene = new THREE.Scene();
-  scene.add(new THREE.HemisphereLight(0xfff6ea, 0xe9c9d6, 1.55));
-  const key = new THREE.DirectionalLight(0xffffff, 1.75); key.position.set(3.5, 7, 5); key.castShadow = true;
-  key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 5; key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02;
-  const c = key.shadow.camera; c.left = c.bottom = -5; c.right = c.top = 5; c.near = 1; c.far = 22;
-  const fill = new THREE.DirectionalLight(0xffe3ee, 0.55); fill.position.set(-5, 3, 2);
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: 0.14 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true;
-  scene.add(key, fill, ground);
+  if (renderer) scene.environment = studio(renderer);
+  scene.add(new THREE.HemisphereLight(0xfff6ea, 0xe6d2cf, 0.35));
+  const key = new THREE.DirectionalLight(0xfff4e8, 2.1); key.position.set(4, 8, 5); key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 9; key.shadow.blurSamples = 20; key.shadow.bias = -0.0006; key.shadow.normalBias = 0.03;
+  const c = key.shadow.camera; c.left = c.bottom = -5; c.right = c.top = 5; c.near = 1; c.far = 24;
+  const rim = new THREE.DirectionalLight(0xffe6ef, 0.7); rim.position.set(-5, 4, -4);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: 0.18 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true;
+  // a soft contact shadow right under the stand, as a lens sees it
+  const blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: canvasTex(128, 128, (g, w) => { const gr = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); gr.addColorStop(0, "rgba(60,30,30,.38)"); gr.addColorStop(1, "rgba(60,30,30,0)"); g.fillStyle = gr; g.fillRect(0, 0, w, w); }), transparent: true, depthWrite: false }));
+  blob.rotation.x = -Math.PI / 2; blob.position.y = 0.002; blob.name = "contact";
+  scene.add(key, rim, ground, blob);
   return scene;
 }
+function tone(r) { r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 0.95; r.shadowMap.type = THREE.VSMShadowMap; }
 // Centres a finished model on the turntable and measures it
 function settle(root) {
   const box = new THREE.Box3().setFromObject(root), c = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
@@ -314,9 +433,9 @@ class Stage {
     this.el = el; this.key = ""; this.model = null; this.t0 = performance.now(); this.pop = 0; this.fresh = []; this.had = 0; this.kindKey = "";
     this.drag = null; this.vel = 0; this.angle = 0; this.idle = 0; this.visible = true; this.dirty = true;
     const r = this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
-    r.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); r.outputColorSpace = THREE.SRGBColorSpace; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+    r.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); r.outputColorSpace = THREE.SRGBColorSpace; r.shadowMap.enabled = true; tone(r);
     r.domElement.className = "mk-stage__canvas"; this.view = el.querySelector("[data-mk-view]") || el; this.view.prepend(r.domElement);
-    this.scene = makeScene(); this.camera = new THREE.PerspectiveCamera(26, 1, 0.1, 100); this.turn = new THREE.Group(); this.scene.add(this.turn);
+    this.scene = makeScene(r); this.camera = new THREE.PerspectiveCamera(26, 1, 0.1, 100); this.turn = new THREE.Group(); this.scene.add(this.turn);
     new ResizeObserver(() => this.size()).observe(this.view); this.size();
     new IntersectionObserver((e) => { this.visible = e[0].isIntersecting; if (this.visible) this.loop(); }).observe(el);
     const c = r.domElement;
@@ -344,6 +463,7 @@ class Stage {
     if (this.model) { this.turn.remove(this.model.group); dispose(this.model.group); }
     const m = this.model = build(s, { had: this.had, redraw: () => { this.dirty = true; } });
     this.turn.add(m.group);
+    const blob = this.scene.getObjectByName("contact"); if (blob) { const k = Math.max(m.size.x, m.size.z) * 0.62; blob.scale.set(k, k, 1); }
     if (s.kind === "box") { this.had = (s.pieces || []).reduce((n, p) => n + p.n, 0); this.fresh = REDUCED ? [] : m.fresh; this.freshAt = performance.now(); this.fresh.forEach((f) => { f.userData.to = f.scale.x; f.userData.y0 = f.position.y; f.scale.setScalar(0.001); }); }
     else if (!REDUCED) this.pop = performance.now();
     frame(this.camera, m.size, this.aspect || 1);
@@ -383,10 +503,11 @@ const THUMBS = new Map(); let thumbGL = null, thumbQueue = [], thumbBusy = false
 function thumbRender(s) {
   if (!thumbGL) {
     const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
-    r.setPixelRatio(1); r.setSize(264, 220, false); r.outputColorSpace = THREE.SRGBColorSpace; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
-    thumbGL = { r, scene: makeScene(), cam: new THREE.PerspectiveCamera(26, 1.2, 0.1, 100) };
+    r.setPixelRatio(1); r.setSize(264, 220, false); r.outputColorSpace = THREE.SRGBColorSpace; r.shadowMap.enabled = true; tone(r);
+    thumbGL = { r, scene: makeScene(r), cam: new THREE.PerspectiveCamera(26, 1.2, 0.1, 100) };
   }
   const m = build(s, { thumb: true }); m.group.rotation.y = -0.35; thumbGL.scene.add(m.group);
+  const blob = thumbGL.scene.getObjectByName("contact"); if (blob) { const k = Math.max(m.size.x, m.size.z) * 0.62; blob.scale.set(k, k, 1); }
   frame(thumbGL.cam, m.size, 264 / 220, 1.02); thumbGL.r.render(thumbGL.scene, thumbGL.cam);
   const url = thumbGL.r.domElement.toDataURL("image/png");
   thumbGL.scene.remove(m.group); dispose(m.group);
