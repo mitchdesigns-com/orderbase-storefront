@@ -83,7 +83,8 @@
 html[dir="rtl"] .mk-bar__back .i, html[dir="rtl"] .mk-bar__go .i, html[dir="rtl"] .mk-card__cta .i { transform: scaleX(-1); }
 .mk-bar__price { display: grid; line-height: 1.2; margin-inline-end: auto; }
 .mk-bar__price small { font-size: 12px; color: var(--muted); font-weight: 600; }
-.mk-bar__price b { white-space: nowrap; font-size: 19px; font-weight: 800; color: var(--price, var(--ink)); font-variant-numeric: tabular-nums; }
+.mk-bar__price .pcard__amt { white-space: nowrap; color: var(--price, var(--ink)); }
+.mk-bar__price small:first-child { margin-bottom: 2px; }
 .mk-bar__need { margin: 0; font-size: 13.5px; color: var(--muted); text-align: end; }
 .mk-bar--last { flex-wrap: wrap; }
 .mk-bar--last .mk-bar__need { order: -1; flex: 0 0 100%; }

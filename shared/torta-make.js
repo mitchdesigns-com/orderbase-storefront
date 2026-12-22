@@ -49,6 +49,12 @@
   var THEMES = [[/star|نجم|نجوم/i, "stars"], [/balloon|بالون/i, "balloons"]];
 
   var NONE = '<span class="mk-dot mk-dot--none"></span>';
+  // A price written as the product cards write it: the currency small, the amount bold
+  function amt(text) {
+    var m = /^(\D*?)\s?(-?[\d,]+)(\.\d+)?$/.exec(String(text || ""));
+    if (!m) return '<span class="pcard__amt"><b>' + esc(text) + "</b></span>";
+    return '<span class="pcard__amt">' + (m[1] ? '<small class="pcard__cur">' + esc(m[1]) + "</small>" : "") + "<b>" + esc(m[2]) + "</b>" + (m[3] && m[3] !== ".00" ? "<small>" + esc(m[3]) + "</small>" : "") + "</span>";
+  }
   function dot(colour) { return '<span class="mk-dot" style="background:' + esc(colour) + '"></span>'; }
   // The three cake shapes, drawn simply for Standard (Premium replaces them with renders)
   function shapeArt(code) {
@@ -75,7 +81,7 @@
       var s = all[at], last = at === all.length - 1, t = w.total(), n = w.qty();
       bar.classList.toggle("mk-bar--last", last);
       bar.innerHTML = (at > 0 ? '<button type="button" class="btn btn--secondary mk-bar__back" data-mk-back>' + icon("left", "i-18") + "<span>Back</span></button>" : "") +
-        '<div class="mk-bar__price">' + (t.value ? "<small>" + esc(t.label) + "</small><b>" + esc(t.value) + "</b>" : "") + "</div>" +
+        '<div class="mk-bar__price">' + (t.value ? "<small>" + esc(t.label) + "</small>" + amt(t.value) : "") + "</div>" +
         (s.need ? '<p class="mk-bar__need">' + esc(s.need + " to continue.") + "</p>" : "") +
         (last ? '<div class="qty mk-bar__qty"><button type="button" data-mk-qty="-1" aria-label="Decrease"' + (n > 1 ? "" : " disabled") + ">" + icon("minus", "i-16") + "</button><span>" + n + '</span><button type="button" data-mk-qty="1" aria-label="Increase"' + (n < 20 ? "" : " disabled") + ">" + icon("plus", "i-16") + "</button></div>" +
           '<button type="button" class="btn btn--primary btn--lg mk-bar__go" data-mk-add' + (w.canAdd() ? "" : " disabled") + "><span>Add to cart</span></button>"
@@ -87,7 +93,7 @@
       var m = w.summary(), t = w.total();
       var status = m.status ? '<p class="mk-status' + (m.status.kind === "err" ? " text-error" : "") + '"' + (m.status.kind === "err" ? ' role="alert"' : "") + ">" + (m.status.kind === "busy" ? '<span class="loader" aria-hidden="true"><i></i><i></i><i></i></span> ' : "") + esc(m.status.text) + "</p>" : "";
       if (three) {
-        ov.innerHTML = '<div class="mk-ov__head"><b>' + esc(m.title) + "</b>" + (t.value ? '<span class="mk-ov__price"><small>' + esc(t.label) + "</small> " + esc(t.value) + "</span>" : "") + "</div>" +
+        ov.innerHTML = '<div class="mk-ov__head"><b>' + esc(m.title) + "</b></div>" +
           (m.rows.length ? '<div class="mk-ov__chips">' + m.rows.map(function (r) { return '<span class="mk-chip"><i>' + esc(r[0]) + "</i>" + esc(r[1]) + "</span>"; }).join("") + "</div>" : "") +
           (m.status && m.status.kind !== "need" ? status : "");
         stage.style.setProperty("--ov", ov.offsetHeight + "px");
