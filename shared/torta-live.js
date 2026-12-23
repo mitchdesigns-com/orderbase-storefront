@@ -21,7 +21,7 @@
    it says so with a retry, and nothing pretends to have loaded.
 
    API: window.TortaLive
-     ready(fn) · api(method, path, body) · page(path) · signedIn() · signIn(res) · signOut() · previewSignIn(phone, profile) · previewSave(patch) · isPreview()
+     ready(fn) · api(method, path, body) · page(path) · signedIn() · signIn(res) · signOut()
      account  { me, addresses, favourites, wallet, points, vouchers, orders }
      reloadAccount() · places() · placesFor(loc) · placeLabels(loc, cities) · placeKey(name) · orderView(apiOrder) · feedCart(cart)
      addressFromApi(a) · addressToApi(a, districtId) · country()
@@ -86,52 +86,17 @@
 
   /* ---------------- session ---------------- */
   var account = { me: null, addresses: [], favourites: [], wallet: null, points: null, vouchers: [], orders: [] };
-  function signedIn() { return !!account.me && (!!token() || !!previewPhone()); }
+  function signedIn() { return !!token() && !!account.me; }
   function clearSession() {
-    try { localStorage.removeItem(TOKEN); localStorage.removeItem(PREVIEW); } catch (e) {}
+    try { localStorage.removeItem(TOKEN); } catch (e) {}
     account.me = null;
   }
-  // Mobile sign-in before the shop can send WhatsApp codes (POST shop/auth/otp/send answers 404):
-  // the shopper is kept on this browser only, by number, so the flow and My account can be shown.
-  // A real sign-in (signIn) always replaces it.
-  var PREVIEW = "ob-torta-preview-me", PEOPLE = "ob-torta-preview-people";
-  // PREVIEW ONLY: orders a preview shopper places are kept for this browser session, not sent anywhere
-  var PSESSION = "ob-torta-preview-session";
-  function previewSession() { try { return JSON.parse(sessionStorage.getItem(PSESSION)) || { orders: [] }; } catch (e) { return { orders: [] }; } }
-  function previewOrder(view) {
-    var ses = previewSession(); ses.orders.push(view);
-    try { sessionStorage.setItem(PSESSION, JSON.stringify(ses)); } catch (e) {}
-    return reloadAccount();
-  }
-  // SAMPLE DATA: every visitor starts logged in as the sample shopper; logging out lasts this browser session
-  var SAMPLE = { phone: "01155556666", name: "Omar", lastName: "Said" }, LOGGED_OUT = "ob-torta-preview-out";
-  function previewPhone() {
-    try {
-      var ph = localStorage.getItem(PREVIEW);
-      if (ph) return ph;
-      if (localStorage.getItem(TOKEN) || sessionStorage.getItem(LOGGED_OUT)) return null;
-      var all = people(); if (!all[SAMPLE.phone]) { all[SAMPLE.phone] = Object.assign({}, SAMPLE); localStorage.setItem(PEOPLE, JSON.stringify(all)); }
-      localStorage.setItem(PREVIEW, SAMPLE.phone);
-      return SAMPLE.phone;
-    } catch (e) { return null; }
-  }
-  function people() { try { return JSON.parse(localStorage.getItem(PEOPLE)) || {}; } catch (e) { return {}; } }
-  function previewSave(patch) {
-    var ph = (patch && patch.phone) || previewPhone(), all = people();
-    all[ph] = Object.assign(all[ph] || { phone: ph, name: "", lastName: "" }, patch || {});
-    try { localStorage.setItem(PEOPLE, JSON.stringify(all)); localStorage.setItem(PREVIEW, ph); } catch (e) {}
-    return reloadAccount();
-  }
-  function previewSignIn(phone, profile) {
-    try { localStorage.removeItem(TOKEN); sessionStorage.removeItem(LOGGED_OUT); } catch (e) {}
-    return previewSave(Object.assign({}, profile || {}, { phone: phone }));
-  }
   function signIn(res) {
-    try { localStorage.setItem(TOKEN, res.data.token); localStorage.removeItem(PREVIEW); } catch (e) {}
+    try { localStorage.setItem(TOKEN, res.data.token); } catch (e) {}
     account.me = res.data.customer;
     return reloadAccount();
   }
-  function signOut() { try { sessionStorage.setItem(LOGGED_OUT, "1"); } catch (e) {} clearSession(); }
+  function signOut() { clearSession(); }
 
   /* ---------------- products ---------------- */
   var DESIGN = {}, CAT_DESIGN = {}, BANNER_DESIGN = {};
@@ -180,7 +145,7 @@
       badge: a.badge ? a.badge.name : "", short: a.short || "", desc: "", allergens: [], kcal: 0,
       // The badge's colours as the admin set them (Catalog → Callouts), not the store's own rule
       badgeStyle: a.badge && a.badge.backgroundColor ? { bg: a.badge.backgroundColor, text: a.badge.textColor || "" } : null,
-      tone: d.tone || "", art: d.art, layers: d.layers || [],
+      tone: d.tone || "", art: d.art, layers: [],
       img: a.image || "", cutout: a.cutout || "", cleanCut: !!a.cutout,
       soldOut: !a.inStock, flash: !!a.flashSaleId
     };
@@ -211,6 +176,7 @@
     }).filter(function (f) { return f.name && f.values.length; });
     q.allergens = a.allergenStatus === "declared" ? (a.allergens || []).map(function (x) { return x.name; }) : [];
     q.kcal = a.kcal || 0;
+    q.layers = (a.ingredients || []).filter(Boolean);
     // Food labels: the dietary flags a person declared, and the nutrition panel as typed (null: none)
     q.dietary = (a.dietary || []).filter(function (f) { return f && f.name; });
     q.nutrition = a.nutrition && (a.nutrition.rows || []).length ? a.nutrition : null;
@@ -314,14 +280,15 @@
       brand: store.name, tagline: store.tagLine || "", currency: store.currency || "EGP",
       deliveryFee: store.delivery ? store.delivery.fee : 0,
       freeShippingAt: store.delivery && store.delivery.freeAbove != null ? store.delivery.freeAbove : Infinity,
+      // Settings → Preparation time, in minutes; null while it is off, and then nothing is promised
+      prepMinutes: store.preparationMinutes || null,
       announcement: text,
       phone: (store.contacts || {}).phone || "", email: (store.contacts || {}).email || "",
       // Settings → General: the logos, the header's links and the footer (docs/api/storefront.md §1).
       // What the admin leaves empty stays empty: the store draws no links of its own in their place.
-      // mark-edits: the branch's own logo (shared/logo.svg) stands in for the admin's while the design is reworked
-      logo: "../shared/logo.svg", logoDark: "../shared/logo-light.svg", favicon: null,
+      logo: store.logo || null, logoDark: store.logoDark || null, favicon: store.favicon || null,
       menu: (store.menu || []).filter(function (m) { return m && m.label; }),
-      footer: Object.assign({ about: "", columns: [], social: [] }, store.footer, { logo: null })
+      footer: Object.assign({ about: "", logo: null, columns: [], social: [] }, store.footer)
     };
     // Setup → Payments and Settings → Plugins (docs/api/storefront.md §1): what the shop may offer.
     // null when the API is older than these fields, and then nothing is switched off for it.
@@ -366,7 +333,7 @@
       D.REVIEWS = (r.detail.data.reviews || []).map(function (x) { return { name: x.author, text: x.comment || x.title || "", rating: x.rating, product: id }; });
     }
     // The admin's favicon (Settings → General) replaces the store's own in the tab
-    if (D.CONFIG.favicon && document.querySelectorAll) {  // mark-edits: null, the branch keeps its own
+    if (store.favicon && document.querySelectorAll) {
       Array.prototype.forEach.call(document.querySelectorAll('link[rel~="icon"]'), function (l) { l.parentNode.removeChild(l); });
       var fav = document.createElement("link");
       fav.rel = "icon"; fav.href = store.favicon;
@@ -393,7 +360,7 @@
   }
   function onHome() { return /\/(index\.html)?$/.test(location.pathname); }
   function loadCatalogue() {
-    var detail = productParam(), home = onHome();
+    var detail = productParam(), home = onHome(), shelves = /\/thank-you\.html$/.test(location.pathname);
     return Promise.all([
       get("public/store"), get("public/categories"), get("public/products?perPage=100"),
       get("public/branches"), get("public/banners"), get("public/flash-sale"),
@@ -413,7 +380,9 @@
       // Home only: Reviews → UGC Reviews as testimonials, and Catalog → Collections as shelves.
       // Either failing leaves its section out; the rest of the page still works.
       home ? get("public/testimonials").catch(function () { return null; }) : null,
-      home ? get("public/collections").catch(function () { return null; }) : null
+      home || shelves ? get("public/collections").catch(function () { return null; }) : null,
+      // "New in": the products added last, as the admin sorts them
+      home ? get("public/products?sort=newest&perPage=12").catch(function () { return null; }) : null
     ]).then(function (x) {
       applyCatalogue({ store: x[0], categories: x[1], products: x[2], branches: x[3], banners: x[4], flash: x[5], detail: x[6], testimonials: x[13] ? x[13].data : [] });
       // Each collection's products by the store's own ids, those the catalogue holds
@@ -422,6 +391,7 @@
       D.COLLECTIONS = (x[14] ? x[14].data || [] : []).map(function (c) {
         return { id: c.id, slug: c.slug, name: c.name, description: c.description || "", products: (c.productIds || []).map(function (i) { return byApi[i]; }).filter(Boolean) };
       }).filter(function (c) { return c.products.length; });
+      D.NEWEST = (x[15] ? x[15].data || [] : []).map(function (a) { return byApi[a.id]; }).filter(Boolean);
       D.LOYALTY = x[7] ? x[7].data : null;
       D.BUNDLES = (x[8] ? x[8].data : []).map(bundle);
       D.GIFT_CARDS = x[9] && !pluginOff("gift-cards") ? x[9].data : [];
@@ -540,33 +510,7 @@
     };
   }
   function reloadAccount() {
-    if (!token()) {
-      var ph = previewPhone();
-      if (ph) {
-        account.me = Object.assign({ phone: ph, name: "", lastName: "" }, people()[ph] || {});
-        account.addresses = []; account.favourites = []; account.vouchers = []; account.orders = [];
-        // PREVIEW SAMPLE: a preview shopper has a wallet balance and points by default, so the wallet
-        // switch at checkout, the points page and the tiers all show. A real account reads its own.
-        var LOY = (window.TortaData && window.TortaData.LOYALTY) || {}, tiers = LOY.tiers || [], ago = function (d) { return new Date(Date.now() - d * 864e5).toISOString(); };
-        account.wallet = { balance: 350, history: [
-          { type: "credit", reason: "Refund for a late delivery", amount: 150, date: ago(6) },
-          { type: "credit", reason: "Gift from Torta", amount: 200, date: ago(20) }
-        ] };
-        account.points = { model: LOY.model || "points_price", points: 4200, lifetimePoints: 4200, tier: tiers[0] || null, tiers: tiers, history: [
-          { type: "earn", reason: "Order #10482", points: 2650, date: ago(9) },
-          { type: "earn", reason: "Order #10377", points: 1550, date: ago(31) }
-        ] };
-        // What this shopper bought in this session (previewOrder): orders, wallet spent, points earned
-        var ses = previewSession();
-        ses.orders.forEach(function (o) {
-          var w = o.totals.walletUsed || 0, pts = o.pointsEarned || 0, when = new Date(o.placedAt || Date.now()).toISOString();
-          if (w) { account.wallet.balance = Math.max(0, account.wallet.balance - w); account.wallet.history.unshift({ type: "debit", reason: "Order #" + o.id, amount: -w, date: when }); }
-          if (pts) { account.points.points += pts; account.points.lifetimePoints += pts; account.points.history.unshift({ type: "earn", reason: "Order #" + o.id, points: pts, date: when }); }
-        });
-        account.orders = ses.orders.slice().reverse();
-      }
-      return Promise.resolve();
-    }
+    if (!token()) return Promise.resolve();
     return Promise.all([
       get("shop/me"), get("shop/me/addresses"), get("shop/me/favourites"),
       get("shop/me/wallet"), get("shop/me/points"), get("shop/me/vouchers"), get("shop/me/orders?page=1")
@@ -804,7 +748,7 @@
     });
 
   window.TortaLive = {
-    ready: ready, api: api, categoryTabs: categoryTabs, account: account, signedIn: signedIn, signIn: signIn, signOut: signOut, previewSignIn: previewSignIn, previewSave: previewSave, previewOrder: previewOrder, isPreview: function () { return !token() && !!previewPhone(); },
+    ready: ready, api: api, categoryTabs: categoryTabs, account: account, signedIn: signedIn, signIn: signIn, signOut: signOut,
     reloadAccount: reloadAccount, places: loadPlaces, placesFor: placesFor, placeLabels: placeLabels, placeKey: placeKey, orderView: orderView, feedCart: feedCart,
     newCartRef: newCartRef, cartRef: cartRef, converted: converted, lineOf: lineOf, sizeId: sizeId, attribute: attribute,
     addressFromApi: addressFromApi, addressToApi: addressToApi, storeId: storeId,

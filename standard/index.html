@@ -29,6 +29,7 @@
   <script defer src="assets/torta-glue.js"></script>
   <script defer src="assets/app.js"></script>
   <script defer src="../shared/torta-content.js"></script>
+  <script defer src="../shared/torta-static.js"></script>
   <script defer src="assets/store-media.js"></script>
   <script defer src="assets/customize.js"></script>
 </head>
@@ -69,14 +70,14 @@
 </section>
 <section class="highlights" aria-label="Why order from us">
   <div class="container highlights__grid" data-highlights>
-    <div class="highlight" data-feat="points"><span class="highlight__icon"><span data-i="coins" class="i-24"></span></span><span><b>Earn rewards</b><small>Points on every order</small></span></div>
-    <div class="highlight" data-feat="giftOrder"><span class="highlight__icon"><span data-i="gift" class="i-24"></span></span><span><b>Send a gift</b><small>Ribboned, with your note</small></span></div>
+    <div class="highlight" data-feat="points"><span class="highlight__icon"><span data-i="coins" class="i-24"></span></span><span><b data-static>Earn rewards</b><small>Points on every order</small></span></div>
+    <div class="highlight" data-feat="giftOrder"><span class="highlight__icon"><span data-i="gift" class="i-24"></span></span><span><b data-static>Send a gift</b><small>Ribboned, with your note</small></span></div>
   </div>
 </section>
 
 <section class="section--tight" id="cats">
   <div class="container">
-    <div class="section-head"><div><span class="eyebrow">The counter</span><h2>Shop by category</h2></div><a class="link" href="categories.html">View all</a></div>
+    <div class="section-head"><div><span class="eyebrow">The counter</span><h2 data-static>Shop by category</h2></div><a class="link" href="categories.html">View all</a></div>
     <div class="cats cats-v" data-cats data-cats-v="circles"></div>
     <div class="cats-grid cats-v" data-cats-grid data-cats-v="grid"></div>
     <div class="cats-rail cats-v" id="cats-rail" data-cats-rail data-cats-v="slider"></div>
@@ -87,7 +88,7 @@
 <section class="section">
   <div class="container">
     <div class="section-head">
-      <div><span class="eyebrow">Our picks</span><h2>From the counter today</h2></div>
+      <div><span class="eyebrow">Our picks</span><h2 data-static>From the counter today</h2></div>
       <div class="tabs" data-tabs>
         <button class="chip is-active" data-tab="s-best">Best sellers</button>
         <button class="chip" data-tab="s-new">New in</button>
@@ -101,7 +102,7 @@
 <section class="section section--surface flash-band" data-feat="flashSale" data-home-flash>
   <div class="container">
     <div class="flash-band__head">
-      <div><span class="pdp-flash__tag"><span data-i="bolt" class="i-16"></span>Flash sale</span><h2><span data-flash-label></span>, today only</h2><p class="muted">The discount is already in the price. When the timer runs out, prices go back up.</p></div>
+      <div><span class="pdp-flash__tag"><span data-i="bolt" class="i-16"></span>Flash sale</span><h2><span data-flash-label></span>, today only</h2><p class="muted" data-static>The discount is already in the price. When the timer runs out, prices go back up.</p></div>
       <div class="flash-band__timer"><small>Ends in</small><div class="countdown-boxes" data-countdown data-countdown-boxes></div><a class="btn btn--primary" href="shop.html" data-flash-link>Shop the sale <span data-i="arrow" class="i-18"></span></a></div>
     </div>
     <div class="grid g-4" data-flash-shelf data-shelf="sale" data-limit="4"></div>
@@ -114,13 +115,13 @@
 </section>
 
 <section class="section--tight build-band-sec" data-build-band hidden aria-label="Build your own">
-  <div class="container"><div class="section-head"><div><span class="eyebrow">Made your way</span><h2>Build your own</h2></div></div><div class="build-band" data-build-tiles></div></div>
+  <div class="container"><div class="section-head"><div><span class="eyebrow">Made your way</span><h2 data-static>Build your own</h2></div></div><div class="build-band" data-build-tiles></div></div>
 </section>
 
 
 <section class="section" data-feat="reviews">
   <div class="container">
-    <div class="section-head"><div><span class="eyebrow">Reviews</span><h2>What Cairo is saying</h2></div></div>
+    <div class="section-head"><div><span class="eyebrow">Reviews</span><h2 data-static>What Cairo is saying</h2></div></div>
     <div class="grid g-3" data-reviews></div>
   </div>
 </section>
@@ -140,7 +141,7 @@
 <section class="home-branches" aria-label="Our branches" data-home-branches>
   <div class="container">
     <div class="section-head home-branches__head">
-      <div><span class="eyebrow">Visit us</span><h2>Our branches</h2></div>
+      <div><span class="eyebrow">Visit us</span><h2 data-static>Our branches</h2></div>
     </div>
     <div class="home-branches__grid" data-home-branch-list></div>
     <div class="home-branches__cta"><a class="btn btn--secondary" href="branches.html" data-home-branch-all>View all branches</a></div>
@@ -149,7 +150,7 @@
 
 <section class="section" data-viewed-sec>
   <div class="container">
-    <div class="section-head"><div><span class="eyebrow">Pick up where you left off</span><h2>Recently viewed</h2></div>
+    <div class="section-head"><div><span class="eyebrow">Pick up where you left off</span><h2 data-static>Recently viewed</h2></div>
       <div class="rail-nav"><button data-rail-prev="#rail-new" aria-label="Previous"><span data-i="left" class="i-18"></span></button><button data-rail-next="#rail-new" aria-label="Next"><span data-i="right" class="i-18"></span></button></div></div>
     <div class="rail" id="rail-new" data-shelf="viewed" data-limit="8"></div>
   </div>
@@ -157,7 +158,7 @@
 
 <section class="section home-blog" data-feat="blog">
   <div class="container">
-    <div class="section-head"><div><span class="eyebrow">From the kitchen</span><h2>Stories &amp; recipes</h2></div><a class="link" href="blog.html">All articles</a></div>
+    <div class="section-head"><div><span class="eyebrow">From the kitchen</span><h2 data-static>Stories &amp; recipes</h2></div><a class="link" href="blog.html">All articles</a></div>
     <div class="grid g-3" style="gap:32px 24px">
       <a class="post-card" href="blog-post.html?id=perfect-layer-cake"><div data-ph="-" data-ar="3 / 2" data-img-brand="0"></div><div class="post-meta"><span class="pill pill--brand">Behind the counter</span><span>Dec 02, 2026</span><span>·</span><span>6 min read</span></div><h3>Twelve layers before sunrise: how a Torta cake is built</h3><p>From the first sponge out of the oven at 4 AM to the last ganache drip, a morning in our Cairo kitchen.</p><span class="link post-card__more">Read more <span data-i="arrow" class="i-16"></span></span></a>
       <a class="post-card" href="blog-post.html?id=cake-size-guide"><div data-ph="-" data-ar="3 / 2" data-img-banner="0"></div><div class="post-meta"><span class="pill pill--brand">Guides</span><span>Nov 18, 2026</span><span>·</span><span>4 min read</span></div><h3>6, 8 or 10 inches? A cake size guide for every party</h3><p>How many slices each size really gives, and when a box of jars beats a cake.</p><span class="link post-card__more">Read more <span data-i="arrow" class="i-16"></span></span></a>

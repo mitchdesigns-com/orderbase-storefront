@@ -33,6 +33,7 @@
   <script defer src="assets/app.js"></script>
   <script defer src="assets/md-gaps.js"></script>
   <script defer src="../shared/torta-content.js"></script>
+  <script defer src="../shared/torta-static.js"></script>
   <script defer src="assets/store-media.js"></script>
   <script defer src="assets/torta-premium.js"></script>
   <script defer src="assets/torta-stage.js"></script>
@@ -45,27 +46,28 @@
   <div class="container st-hero__grid">
     <div class="st-hero__copy">
       <h1 id="st-h1" class="st-hero__title"><span class="st-line"><span>Desserts that</span></span> <span class="st-line"><span>steal the table.</span></span></h1>
-      <p class="st-hero__lead">Cakes, dessert jars and gift boxes, baked in Cairo every morning and at your door in 90 minutes.</p>
+      <p class="st-hero__lead" data-static>Cakes, dessert jars and gift boxes, baked in Cairo every morning and at your door in 90 minutes.</p>
       <div class="st-hero__ctas"><a class="st-btn st-btn--solid" href="shop.html?cat=jars">Shop dessert jars</a></div>
     </div>
     <div class="st-hero__stage" data-st-hero-stage></div>
   </div>
+  <span class="st-hero__fixed" data-static></span>
 </section>
 
 <section class="st-jars" data-st-jars aria-labelledby="st-jars-h">
   <div class="container">
     <div class="st-jars__head" data-st-in>
-      <h2 id="st-jars-h">Layers you can see.</h2>
-      <p data-st-jars-lead>Dessert jars, sealed fresh every morning and ready by the spoonful.</p>
+      <h2 id="st-jars-h" data-st-jars-title></h2>
+      <p data-st-jars-lead></p>
     </div>
     <div class="st-jars__row" data-st-jars-row></div>
-    <div class="st-jars__cta"><a class="st-btn st-btn--solid" href="shop.html?cat=jars">Shop all dessert jars</a></div>
+    <div class="st-jars__cta"><a class="st-btn st-btn--solid" href="shop.html" data-st-jars-all></a></div>
   </div>
 </section>
 
 <section class="st-counter" aria-labelledby="st-counter-h">
   <div class="container">
-    <div class="st-head" data-st-in><h2 id="st-counter-h">Everything on the counter</h2><a class="st-link" href="categories.html">All categories <span data-i="arrow" class="i-18"></span></a></div>
+    <div class="st-head" data-st-in><h2 id="st-counter-h" data-static>Everything on the counter</h2><a class="st-link" href="categories.html">All categories <span data-i="arrow" class="i-18"></span></a></div>
     <div class="st-cards" data-st-cards></div>
   </div>
 </section>
@@ -73,7 +75,7 @@
 <section class="section">
   <div class="container">
     <div class="section-head">
-      <div><span class="eyebrow">Our picks</span><h2>From the counter today</h2></div>
+      <div><span class="eyebrow">Our picks</span><h2 data-static>From the counter today</h2></div>
       <div class="tabs" data-tabs>
         <button class="chip is-active" data-tab="s-best">Best sellers</button>
         <button class="chip" data-tab="s-new">New in</button>
@@ -87,19 +89,19 @@
 <section class="section section--surface flash-band" data-feat="flashSale" data-home-flash>
   <div class="container">
     <div class="flash-band__head">
-      <div><span class="pdp-flash__tag"><span data-i="bolt" class="i-16"></span>Flash sale</span><h2><span data-flash-label></span>, today only</h2><p class="muted">The discount is already in the price. When the timer runs out, prices go back up.</p></div>
+      <div><span class="pdp-flash__tag"><span data-i="bolt" class="i-16"></span>Flash sale</span><h2><span data-flash-label></span>, today only</h2><p class="muted" data-static>The discount is already in the price. When the timer runs out, prices go back up.</p></div>
       <div class="flash-band__timer"><small>Ends in</small><div class="countdown-boxes" data-countdown data-countdown-boxes></div><a class="btn btn--primary" href="shop.html" data-flash-link>Shop the sale <span data-i="arrow" class="i-18"></span></a></div>
     </div>
     <div class="grid g-4" data-flash-shelf data-shelf="sale" data-limit="4"></div>
   </div>
 </section>
 
-<section class="st-gift" aria-labelledby="st-gift-h">
+<section class="st-gift" data-st-gift aria-labelledby="st-gift-h">
   <div class="container st-gift__grid">
     <div class="st-gift__media" data-st-in><img class="st-gift__photo" src="../shared/img/banners/promo-gifts.jpg" alt="Torta gift boxes tied with ribbon" loading="lazy"></div>
     <div class="st-gift__copy" data-st-in>
       <h2 id="st-gift-h">Send a box across Cairo.</h2>
-      <p>Ribboned gift boxes with a handwritten card, delivered today or on the day you pick. Send it as a gift and the prices stay hidden.</p>
+      <p data-static>Ribboned gift boxes with a handwritten card, delivered today or on the day you pick. Send it as a gift and the prices stay hidden.</p>
       <a class="st-btn st-btn--solid" href="shop.html?cat=gifts">Choose a gift box</a>
     </div>
   </div>
@@ -111,7 +113,7 @@
 
 <section class="section" data-feat="reviews">
   <div class="container">
-    <div class="section-head"><div><span class="eyebrow">Reviews</span><h2>What Cairo is saying</h2></div></div>
+    <div class="section-head"><div><span class="eyebrow">Reviews</span><h2 data-static>What Cairo is saying</h2></div></div>
     <div class="grid g-3" data-reviews></div>
   </div>
 </section>
@@ -128,7 +130,7 @@
 
 <section class="section" data-viewed-sec>
   <div class="container">
-    <div class="section-head"><div><span class="eyebrow">Pick up where you left off</span><h2>Recently viewed</h2></div>
+    <div class="section-head"><div><span class="eyebrow">Pick up where you left off</span><h2 data-static>Recently viewed</h2></div>
       <div class="rail-nav"><button data-rail-prev="#rail-new" aria-label="Previous"><span data-i="left" class="i-18"></span></button><button data-rail-next="#rail-new" aria-label="Next"><span data-i="right" class="i-18"></span></button></div></div>
     <div class="rail" id="rail-new" data-shelf="viewed" data-limit="8"></div>
   </div>
@@ -136,7 +138,7 @@
 
 <section class="section home-blog" data-feat="blog">
   <div class="container">
-    <div class="section-head"><div><span class="eyebrow">From the kitchen</span><h2>Stories &amp; recipes</h2></div><a class="link" href="blog.html">All articles</a></div>
+    <div class="section-head"><div><span class="eyebrow">From the kitchen</span><h2 data-static>Stories &amp; recipes</h2></div><a class="link" href="blog.html">All articles</a></div>
     <div class="grid g-3" style="gap:32px 24px">
       <a class="post-card" href="blog-post.html?id=perfect-layer-cake"><div data-ph="-" data-ar="3 / 2" data-img-brand="0"></div><div class="post-meta"><span class="pill pill--brand">Behind the counter</span><span>Dec 02, 2026</span><span>·</span><span>6 min read</span></div><h3>Twelve layers before sunrise: how a Torta cake is built</h3><p>From the first sponge out of the oven at 4 AM to the last ganache drip, a morning in our Cairo kitchen.</p><span class="link post-card__more">Read more <span data-i="arrow" class="i-16"></span></span></a>
       <a class="post-card" href="blog-post.html?id=cake-size-guide"><div data-ph="-" data-ar="3 / 2" data-img-banner="0"></div><div class="post-meta"><span class="pill pill--brand">Guides</span><span>Nov 18, 2026</span><span>·</span><span>4 min read</span></div><h3>6, 8 or 10 inches? A cake size guide for every party</h3><p>How many slices each size really gives, and when a box of jars beats a cake.</p><span class="link post-card__more">Read more <span data-i="arrow" class="i-16"></span></span></a>

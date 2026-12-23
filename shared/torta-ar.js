@@ -767,8 +767,8 @@ window.TortaAR = {
 "Torta is a Cairo pâtisserie. Cakes, dessert jars, biscuits, petits desserts and gift boxes, delivered across Cairo and Giza.": "Torta باتيسري في القاهرة. تورتات وجارات حلوى وبسكويت وبيتي فور وعلب هدايا، نوصّلها في أنحاء القاهرة والجيزة.",
 "Torta is a Cairo pâtisserie. Layered cakes, dessert jars, biscuits, petits desserts and gift boxes, made by hand every morning and delivered across Cairo and Giza.": "Torta باتيسري في القاهرة. تورتات بطبقات وجارات حلوى وبسكويت وبيتي فور وعلب هدايا، بنعملها يدويًا كل صباح ونوصّلها في أنحاء القاهرة والجيزة.",
 "Torta is now open at Arkan Plaza, Sheikh Zayed": "Torta افتتح الآن في أركان بلازا، الشيخ زايد",
-"Torta started as a single counter in Zamalek with three cakes on the menu. Today we bake layer cakes, dessert jars, cookies and petits fours every morning for five branches and same-day delivery across Cairo and Giza.": "بدأت Torta بركن واحد في الزمالك وثلاث تورتات على المنيو. النهارده بنخبز تورتات بطبقات وجارات حلوى وكوكيز وبيتي فور كل صباح لخمسة فروع وتوصيل في نفس اليوم في أنحاء القاهرة والجيزة.",
-"Torta started as one counter in Zamalek with three cakes on the menu. Today we bake layer cakes, dessert jars, cookies and petits fours every morning for five branches and same-day delivery across Cairo and Giza.": "بدأت Torta بركن واحد في الزمالك وثلاث تورتات على المنيو. النهارده بنخبز تورتات بطبقات وجارات حلوى وكوكيز وبيتي فور كل صباح لخمسة فروع وتوصيل في نفس اليوم في أنحاء القاهرة والجيزة.",
+"Torta started as a single counter in Zamalek with three cakes on the menu. Today we bake layer cakes, dessert jars, cookies and petits fours every morning for our branches and same-day delivery across Cairo and Giza.": "بدأت Torta بركن واحد في الزمالك وثلاث تورتات على المنيو. النهارده بنخبز تورتات بطبقات وجارات حلوى وكوكيز وبيتي فور كل صباح لخمسة فروع وتوصيل في نفس اليوم في أنحاء القاهرة والجيزة.",
+"Torta started as one counter in Zamalek with three cakes on the menu. Today we bake layer cakes, dessert jars, cookies and petits fours every morning for our branches and same-day delivery across Cairo and Giza.": "بدأت Torta بركن واحد في الزمالك وثلاث تورتات على المنيو. النهارده بنخبز تورتات بطبقات وجارات حلوى وكوكيز وبيتي فور كل صباح لخمسة فروع وتوصيل في نفس اليوم في أنحاء القاهرة والجيزة.",
 "Total": "الإجمالي",
 "Track": "تتبّع",
 "Transactions": "المعاملات",
@@ -1208,7 +1208,7 @@ Object.assign(window.TortaAR, {
   "Zamalek": "الزمالك",
   "Branches in Cairo and Giza": "فروع في القاهرة والجيزة",
   "Recommend us": "يرشّحوننا",
-  "Torta started as one counter in Zamalek with three cakes on the menu. Today we bake every morning for five branches and same-day delivery.": "بدأت تورتا بكاونتر واحد في الزمالك وثلاث تورتات على المنيو. اليوم نخبز كل صباح لخمسة فروع وتوصيل في نفس اليوم.",
+  "Torta started as one counter in Zamalek with three cakes on the menu. Today we bake every morning for our branches and same-day delivery.": "بدأت تورتا بكاونتر واحد في الزمالك وثلاث تورتات على المنيو. اليوم نخبز كل صباح لخمسة فروع وتوصيل في نفس اليوم.",
   "Sponges come out of the oven before sunrise, creams are whipped to order and every cake is decorated by a pâtissier.": "يخرج الإسفنج من الفرن قبل الشروق، وتُخفق الكريمة عند الطلب، ويزيّن كل تورتة حلواني بيده.",
   "Pick up in Zamalek, Fifth Settlement, Rehab, Maadi or Arkan, or let us deliver to your door within the hour.": "استلم من الزمالك أو التجمع الخامس أو الرحاب أو المعادي أو أركان، أو نوصّلها لباب بيتك خلال ساعة.",
   "Taste it fresh.": "تذوّقها طازجة.",
@@ -1307,3 +1307,10 @@ Object.assign(window.TortaAR, { "Schedule order": "جدولة الطلب", "Deli
 Object.assign(window.TortaAR, { "Add promo code": "أضف كود الخصم", "Enter your code": "اكتب الكود" });
 Object.assign(window.TortaAR, { "Your free gift": "هديتك المجانية", "Choose one": "اختر واحدة" });
 Object.assign(window.TortaAR, { "100% secure checkout": "إتمام طلب آمن 100%" });
+Object.assign(window.TortaAR, {
+  "Ready in 45 minutes": "جاهز خلال 45 دقيقة", "Ready in 1 hour": "جاهز خلال ساعة", "Ready in 2 hours": "جاهز خلال 2 ساعة", "Ready in 1 day": "جاهز خلال يوم", "Ready in 2 days": "جاهز خلال 2 يوم",
+  "As soon as it’s ready": "فور جاهزيته", "Collect from the branch you choose": "استلم من الفرع الذي تختاره",
+  "One branch, one kitchen.": "فرع واحد، مطبخ واحد.", "23 branches, one kitchen.": "23 فرع، مطبخ واحد.",
+  "Order online and collect in store, or let us deliver to your door.": "اطلب أونلاين واستلم من الفرع، أو نوصّل لحد بابك.",
+  "Today we bake every morning for our branches and same-day delivery.": "اليوم نخبز كل صباح لفروعنا وللتوصيل في نفس اليوم."
+});

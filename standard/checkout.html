@@ -31,6 +31,7 @@
   <script defer src="../shared/torta-loyalty.js"></script>
   <script defer src="assets/app.js"></script>
   <script defer src="../shared/torta-content.js"></script>
+  <script defer src="../shared/torta-static.js"></script>
   <script defer src="assets/store-media.js"></script>
   <script defer src="assets/customize.js"></script>
 </head>
@@ -91,7 +92,7 @@
               </button>
               <button type="button" class="optrow" data-opt="pickup" data-opens="storepicker" data-feat="pickup">
                 <span class="optrow__icon"><span data-i="store"></span></span>
-                <span class="optrow__body"><span class="optrow__title">Pickup from store</span><span class="optrow__sub">Free · ready in 30 minutes at a Torta branch</span></span>
+                <span class="optrow__body"><span class="optrow__title">Pickup from store</span><span class="optrow__sub"><span>Free</span><span data-ready-in></span></span></span>
                 <span class="optrow__meta optrow__meta--prompt" data-opt-meta="pickup">Choose store</span>
               </button>
             </div>
@@ -118,12 +119,12 @@
             <div class="optrow-group" data-optgroup="date">
               <button type="button" class="optrow is-selected" data-opt="asap">
                 <span class="optrow__icon"><span data-i="instant"></span></span>
-                <span class="optrow__body"><span class="optrow__title">Instant delivery</span><span class="optrow__sub">Within 60–75 minutes</span></span>
+                <span class="optrow__body"><span class="optrow__title">Instant delivery</span><span class="optrow__sub" data-static>Within 60–75 minutes</span></span>
                 <span class="optrow__meta" data-opt-meta="asap">Today</span>
               </button>
               <button type="button" class="optrow" data-opt="later" data-opens="schedule" data-feat="schedule">
                 <span class="optrow__icon"><span data-i="calendar"></span></span>
-                <span class="optrow__body"><span class="optrow__title">Schedule for later</span><span class="optrow__sub">Choose a day and a 2-hour slot</span></span>
+                <span class="optrow__body"><span class="optrow__title">Schedule for later</span><span class="optrow__sub" data-static>Choose a day and a 2-hour slot</span></span>
                 <span class="optrow__meta optrow__meta--prompt" data-opt-meta="later">Pick a date &amp; time</span>
               </button>
             </div>

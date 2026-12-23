@@ -29,6 +29,7 @@
   <script defer src="assets/torta-glue.js"></script>
   <script defer src="assets/app.js"></script>
   <script defer src="../shared/torta-content.js"></script>
+  <script defer src="../shared/torta-static.js"></script>
   <script defer src="assets/store-media.js"></script>
   <script defer src="assets/customize.js"></script>
 </head>
@@ -37,25 +38,18 @@
 <main>
 <section class="otp-page ab-pop">
   <div class="container">
-    <form class="otp-card otp-card--wide otp-card--narrow" data-auth-form="phone" data-intent="register" novalidate>
+    <form class="otp-card otp-card--wide otp-card--narrow" data-auth-form="register" novalidate>
       <span class="ab-eyebrow ab-eyebrow--dark">Join Torta</span>
       <h1 class="otp-card__title">Create account</h1>
-      <p class="muted otp-card__lead">Your name and mobile number. That’s all it takes.</p>
-      <div class="otp-step" data-otp-step="phone">
+      <p class="muted otp-card__lead">A few details and a password, and you’re in.</p>
+      <div class="otp-step">
         <label class="field"><span class="field__label">Full name</span><input class="input" name="full-name" autocomplete="name" required placeholder="e.g. Nour Hassan"></label>
-        <label class="field"><span class="field__label">Mobile number</span><div class="otp-phone"><select class="otp-phone__select" aria-label="Country code" name="cc"><option value="+20">🇪🇬 +20</option><option value="+966">🇸🇦 +966</option><option value="+971">🇦🇪 +971</option><option value="+974">🇶🇦 +974</option><option value="+44">🇬🇧 +44</option><option value="+1">🇺🇸 +1</option></select><input type="tel" name="phone" inputmode="numeric" autocomplete="tel-national" placeholder="10 1234 5678" required aria-label="Mobile number"></div></label>
-        <p class="otp-wa"><svg class="otp-wa__logo" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12.04 2a9.9 9.9 0 0 0-8.5 14.95L2 22l5.2-1.5A9.9 9.9 0 1 0 12.04 2Zm0 18.1a8.2 8.2 0 0 1-4.2-1.15l-.3-.18-3.08.88.9-3-.2-.31a8.2 8.2 0 1 1 6.88 3.76Zm4.5-6.14c-.25-.12-1.46-.72-1.69-.8-.23-.09-.39-.13-.56.12-.16.25-.64.8-.79.97-.14.16-.29.18-.54.06a6.7 6.7 0 0 1-3.32-2.9c-.25-.43.25-.4.71-1.33.08-.16.04-.3-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.41-.56-.42h-.48a.92.92 0 0 0-.66.31 2.8 2.8 0 0 0-.87 2.08 4.85 4.85 0 0 0 1.02 2.58 11.1 11.1 0 0 0 4.25 3.75c1.58.68 2.2.74 2.99.62.48-.07 1.46-.6 1.67-1.18.2-.58.2-1.07.14-1.18-.06-.1-.22-.16-.47-.28Z"/></svg><span>We’ll verify this number with a code on WhatsApp.</span></p>
+        <label class="field"><span class="field__label">Mobile number</span><input class="input" type="tel" name="phone" inputmode="tel" autocomplete="tel-national" placeholder="010 1234 5678" required></label>
+        <label class="field"><span class="field__label">Email</span><input class="input" type="email" name="email" autocomplete="email" required placeholder="you@email.com"></label>
+        <label class="field"><span class="field__label">Password</span><span class="pass-wrap"><input class="input" type="password" name="password" required minlength="8" placeholder="At least 8 characters" autocomplete="new-password"><button type="button" data-pass-toggle aria-label="Show password"><span data-i="eye" class="i-18"></span></button></span></label>
         <label class="check"><input type="checkbox" required data-otp-terms><span>I agree to the <a class="link" href="terms.html" target="_blank">Terms</a> and <a class="link" href="privacy.html" target="_blank">Privacy policy</a>.</span></label>
         <p class="otp-error" data-auth-error hidden></p>
-        <button type="submit" class="btn btn--primary btn--lg btn--block" data-auth-submit>Send code</button>
-      </div>
-      <div class="otp-step" data-otp-step="code" hidden>
-        <div class="otp-sent"><span class="otp-sent__icon otp-wa"><svg class="otp-wa__logo" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12.04 2a9.9 9.9 0 0 0-8.5 14.95L2 22l5.2-1.5A9.9 9.9 0 1 0 12.04 2Zm0 18.1a8.2 8.2 0 0 1-4.2-1.15l-.3-.18-3.08.88.9-3-.2-.31a8.2 8.2 0 1 1 6.88 3.76Zm4.5-6.14c-.25-.12-1.46-.72-1.69-.8-.23-.09-.39-.13-.56.12-.16.25-.64.8-.79.97-.14.16-.29.18-.54.06a6.7 6.7 0 0 1-3.32-2.9c-.25-.43.25-.4.71-1.33.08-.16.04-.3-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.41-.56-.42h-.48a.92.92 0 0 0-.66.31 2.8 2.8 0 0 0-.87 2.08 4.85 4.85 0 0 0 1.02 2.58 11.1 11.1 0 0 0 4.25 3.75c1.58.68 2.2.74 2.99.62.48-.07 1.46-.6 1.67-1.18.2-.58.2-1.07.14-1.18-.06-.1-.22-.16-.47-.28Z"/></svg></span><p>We sent a code on WhatsApp to <b data-otp-to></b>. <button type="button" class="link" data-otp-change>Change</button></p></div>
-        <div class="otp6" data-otp-boxes><input class="otp6__box" inputmode="numeric" maxlength="1" aria-label="Digit 1" autocomplete="one-time-code"><input class="otp6__box" inputmode="numeric" maxlength="1" aria-label="Digit 2"><input class="otp6__box" inputmode="numeric" maxlength="1" aria-label="Digit 3"><input class="otp6__box" inputmode="numeric" maxlength="1" aria-label="Digit 4"><input class="otp6__box" inputmode="numeric" maxlength="1" aria-label="Digit 5"><input class="otp6__box" inputmode="numeric" maxlength="1" aria-label="Digit 6"></div>
-        <p class="otp-hint" data-otp-preview hidden>Preview: WhatsApp codes aren’t connected to this shop yet, so any 6 digits will do.</p>
-        <p class="otp-error" data-auth-error hidden></p>
-        <button type="submit" class="btn btn--primary btn--lg btn--block" data-auth-submit>Verify and continue</button>
-        <p class="otp-row"><span class="otp-row__muted">Didn’t get it?</span><button type="button" class="link" data-otp-resend>Resend code</button></p>
+        <button type="submit" class="btn btn--primary btn--lg btn--block" data-auth-submit>Create account</button>
       </div>
       <p class="otp-switch">Already have an account? <a class="link" href="login.html">Log in</a></p>
     </form>

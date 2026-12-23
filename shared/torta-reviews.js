@@ -163,32 +163,6 @@
       (n.complete ? '<p class="nf__foot">Checked against the pack</p>' : "") +
       "</div>";
   }
-  // SAMPLE NUTRITION (preview only). The dashboard holds calories alone for now, so the label is
-  // filled with sample amounts scaled to each product's calories. The backend's own rows always win:
-  // once the admin types a nutrient, the sample goes. Set SAMPLE_NUTRITION to false to switch it off.
-  var SAMPLE_NUTRITION = true;
-  var SAMPLE = [ // per serving of a 427 kcal, 150 g dessert
-    ["fat", "Total fat", "g", 12], ["saturated-fat", "Saturated fat", "g", 5], ["trans-fat", "Trans fat", "g", 0],
-    ["cholesterol", "Cholesterol", "mg", 20], ["sodium", "Sodium", "mg", 160], ["carbohydrate", "Total carbohydrate", "g", 38],
-    ["fibre", "Dietary fibre", "g", 3], ["sugars", "Total sugars", "g", 18], ["protein", "Protein", "g", 6],
-    ["calcium", "Calcium", "mg", 120], ["iron", "Iron", "mg", 1.8], ["potassium", "Potassium", "mg", 210]
-  ];
-  function withSample(n, p) {
-    if (!SAMPLE_NUTRITION) return n;
-    var rows = (n && n.rows) || [];
-    var own = rows.filter(function (r) { return !/energy|calor|kcal/i.test((r.slug || "") + " " + (r.name || "")); });
-    if (own.length) return n;
-    var energy = rows.filter(function (r) { return r.perServing != null || r.per100 != null; })[0];
-    var kcal = energy ? (energy.perServing != null ? energy.perServing : energy.per100) : p.kcal;
-    if (!kcal) return n;
-    var k = kcal / 427, round = function (v) { return v < 3 ? Math.round(v * 10) / 10 : Math.round(v); };
-    return {
-      complete: false, sample: true, servingSizeG: (n && n.servingSizeG) || Math.round(150 * Math.min(1.6, Math.max(.6, k)) / 5) * 5, servingsPerPack: n && n.servingsPerPack,
-      rows: [{ slug: "energy-kcal", name: "Energy (kcal)", unit: "kcal", per100: null, perServing: kcal }].concat(SAMPLE.map(function (x) {
-        return { slug: x[0], name: x[1], unit: x[2], per100: null, perServing: round(x[3] * k) };
-      }))
-    };
-  }
   function labels(box, p) {
     if (!box) return;
     var html = "";
@@ -196,7 +170,7 @@
       html += '<div class="tn__block"><h3 class="tn__h">Dietary</h3><div class="tn__chips">' +
         p.dietary.map(function (f) { return '<span class="tn__chip">' + icon("check", "i-16") + esc(f.name) + "</span>"; }).join("") + "</div></div>";
     }
-    var n = withSample(p.nutrition, p);
+    var n = p.nutrition;
     if (n && n.rows.length) html += factsLabel(n, p);
     if (html) box.insertAdjacentHTML("beforeend", html);
     // the label carries the calories, so the separate Energy card goes
@@ -223,7 +197,7 @@
       // the title and arrows in one row above; the picture banner on the left and the grid on the right below
       feature.innerHTML = '<div class="container"><div class="cfeat__head"><div class="cfeat__copy"><span class="eyebrow">Collection</span><h2>' + esc(fc.name) + "</h2>" +
         (fc.description ? "<p>" + esc(fc.description) + "</p>" : "") + "</div>" + nav + "</div>" +
-        '<div class="cfeat"><div class="cfeat__banner"><img class="cfeat__photo" src="../shared/img/banners/treats-under-300.webp" alt="' + esc(fc.name) + '" loading="lazy" decoding="async"></div>' +
+        '<div class="cfeat"><div class="cfeat__banner"><img class="cfeat__photo" src="../shared/img/banners/treats-under-300.webp" alt="' + esc(fc.name) + '" loading="lazy" decoding="async"><span class="cfeat__static" data-static></span></div>' +
         '<div class="rail cfeat__rail" id="' + frail + '" data-shelf="' + esc(fids.join(",")) + ',"' + ' data-limit="' + fids.length + '"></div></div></div>';
       return;
     }

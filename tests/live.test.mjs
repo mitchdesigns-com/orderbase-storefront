@@ -202,24 +202,22 @@ test('bundles and gift-card designs are read with the catalogue; a failure only 
   assert.deepEqual(JSON.parse(JSON.stringify(window.TortaData.GIFT_CARDS)), []);
 });
 
-test('the header menu and footer are the admin\'s; on mark-edits the logos are the branch\'s own', async () => {
+test('the logos, header menu and footer are the admin\'s, and nothing of the store\'s own stands in', async () => {
   const store = { data: { ...API['public/store'].data, logo: 'https://m/logo.svg', logoDark: null,
     menu: [{ label: 'Shop', url: 'shop.html', children: [{ label: 'Cakes', url: 'shop.html?cat=cakes' }] }, { label: '', url: 'x.html' }],
     footer: { about: 'A Cairo pâtisserie', logo: null, columns: [{ title: 'Help', links: [{ label: 'FAQs', url: 'faqs.html' }] }], social: [{ platform: 'instagram', url: 'https://instagram.com/t' }] } } };
   const { window, ready } = load({ ...API, 'public/store': store });
   await ready;
   const C = window.TortaData.CONFIG;
-  // mark-edits: the branch's logo stands in for the admin's, and the admin's favicon is not used
-  assert.equal(C.logo, '../shared/logo.svg');
-  assert.equal(C.logoDark, '../shared/logo-light.svg');
-  assert.equal(C.favicon, null);
+  assert.equal(C.logo, 'https://m/logo.svg');
+  assert.equal(C.logoDark, null);
   assert.deepEqual(JSON.parse(JSON.stringify(C.menu)), [store.data.menu[0]]);
   assert.equal(C.footer.columns[0].links[0].url, 'faqs.html');
   // An admin with no menu set gets no menu, not the store's old fixed links
   const bare = load();
   await bare.ready;
   assert.deepEqual(JSON.parse(JSON.stringify(bare.window.TortaData.CONFIG.menu)), []);
-  assert.equal(bare.window.TortaData.CONFIG.logo, '../shared/logo.svg');
+  assert.equal(bare.window.TortaData.CONFIG.logo, null);
 });
 
 test('the popup is read with the catalogue; when it cannot be read there is none', async () => {
@@ -570,4 +568,29 @@ test('with no menu the header row is All products and the first nine categories,
   const categories = Array.from({ length: 12 }, (_, i) => ({ slug: 's' + i, name: 'N' + i }));
   const tabs = JSON.parse(JSON.stringify(window.TortaLive.categoryTabs(categories)));
   assert.deepEqual(tabs.map((t) => t.href), ['shop.html', ...categories.slice(0, 9).map((c) => 'shop.html?cat=' + c.slug)]);
+});
+
+test('the preparation time is the admin\'s; an API without it, or with it off, promises nothing', async () => {
+  const on = load({ ...API, 'public/store': { data: { ...API['public/store'].data, preparationMinutes: 45 } } });
+  await on.ready;
+  assert.equal(on.window.TortaData.CONFIG.prepMinutes, 45);
+  const off = load();
+  await off.ready;
+  assert.equal(off.window.TortaData.CONFIG.prepMinutes, null);
+});
+
+test('a product lists the ingredients the admin gave it, never the design\'s own', async () => {
+  const page = async (ingredients) => {
+    const { window, ready } = load({ ...API, 'public/products/TORTA-C02': { data: { ...API['public/products?perPage=100'].data[0], ingredients } } }, null, '/torta-store/standard/product.html', '?id=c02');
+    await ready;
+    return JSON.parse(JSON.stringify(window.TortaData.PRODUCTS.find((p) => p.id === 'c02').layers));
+  };
+  assert.deepEqual(await page(['Cocoa', 'Butter']), ['Cocoa', 'Butter']);
+  assert.deepEqual(await page(undefined), []);
+});
+
+test('"New in" is the order the admin sorts newest in, on the home page', async () => {
+  const { window, ready } = load({ ...API, 'public/products?sort=newest&perPage=12': { data: [{ id: 999 }, { id: 44 }] } });
+  await ready;
+  assert.deepEqual(JSON.parse(JSON.stringify(window.TortaData.NEWEST)), ['c02']);
 });

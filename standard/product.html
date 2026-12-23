@@ -29,6 +29,7 @@
   <script defer src="assets/torta-glue.js"></script>
   <script defer src="assets/app.js"></script>
   <script defer src="../shared/torta-content.js"></script>
+  <script defer src="../shared/torta-static.js"></script>
   <script defer src="assets/store-media.js"></script>
   <script defer src="assets/customize.js"></script>
 </head>
@@ -60,9 +61,9 @@
       <div class="pdp-flash" data-feat="flashSale" aria-live="off">
         <div class="pdp-flash__head"><span class="pdp-flash__tag"><span data-i="bolt" class="i-16"></span>Flash sale</span><span><b data-flash-label></b> · ends in</span></div>
         <div class="countdown-boxes" data-countdown data-countdown-boxes></div>
-        <div class="pdp-flash__stock"><div class="pdp-flash__bar"><span style="width:68%"></span></div><span><b>68% claimed</b> · only a few left at this price</span></div>
+        <div class="pdp-flash__stock" hidden><div class="pdp-flash__bar"><span></span></div><span><b></b></span></div>
       </div>
-      <p class="pdp__soldout" data-p-soldout hidden><span data-i="clock" class="i-18"></span><span><b>Sold out today.</b> We bake fresh every morning, so check back tomorrow.</span></p>
+      <p class="pdp__soldout" data-p-soldout hidden><span data-i="clock" class="i-18"></span><span data-static><b>Sold out today.</b> We bake fresh every morning, so check back tomorrow.</span></p>
       <div class="pdp__opts" data-p-opts></div>
       <div class="pdp__buy">
         <div class="qty"><button data-p-dec aria-label="Decrease"><span data-i="minus" class="i-18"></span></button><span data-p-qty>1</span><button data-p-inc aria-label="Increase"><span data-i="plus" class="i-18"></span></button></div>
@@ -83,7 +84,7 @@
     </div>
     <div class="ptab-panel" role="tabpanel" data-ptab-panel><p>Freshly made by the Torta kitchen.</p></div>
     <div class="ptab-panel" role="tabpanel" data-ptab-panel data-feat="nutrition" id="nutrition" hidden><div class="tn__grid" data-ingredients></div></div>
-    <div class="ptab-panel" role="tabpanel" data-ptab-panel id="faq" hidden><div class="pfaq__list"><details class="acc" open><summary>How fresh is it?<span data-i="plus" class="i-18"></span></summary><p>Everything is baked and assembled in our Cairo kitchen the morning it’s delivered. Cakes keep for 3 days in the fridge, jars for 2, biscuits for a week in their box.</p></details><details class="acc"><summary>How long does delivery take?<span data-i="plus" class="i-18"></span></summary><p>Instant delivery arrives in 60–90 minutes across Cairo and Giza, packed upright in a chilled box. You can also schedule a 2-hour slot at checkout.</p></details><details class="acc"><summary>How much is delivery?<span data-i="plus" class="i-18"></span></summary><p>A flat <span data-cfg-fee></span>, and free on orders over <span data-cfg-free></span>. Picking up from a branch is always free.</p></details><details class="acc"><summary>Can you write a message on my cake?<span data-i="plus" class="i-18"></span></summary><p>Yes. Every cake has a “Message on the cake” field: write up to 40 characters and we pipe it in chocolate on top, free of charge.</p></details><details class="acc"><summary>Is it safe for my allergies?<span data-i="plus" class="i-18"></span></summary><p>Every product lists its layers, allergens and calories under <a class="link" href="#nutrition">What’s inside</a>. Our kitchen handles nuts, milk, eggs, soy and wheat, so traces are possible.</p></details><details class="acc"><summary>Can I send it as a gift?<span data-i="plus" class="i-18"></span></summary><p>Of course. Turn on “Send as a gift” at checkout: we leave the price off the invoice, add your card message and deliver to the recipient.</p></details></div></div>
+    <div class="ptab-panel" role="tabpanel" data-ptab-panel id="faq" hidden><div class="pfaq__list"></div></div>
     <div class="ptab-panel" role="tabpanel" data-ptab-panel data-feat="reviews" id="reviews" hidden>
       <div class="previews__grid"><div class="previews__sum" data-rev-sum></div><div class="previews__list" data-rev-list></div></div>
       <button type="button" class="btn btn--secondary" data-write-review>Write a review</button>

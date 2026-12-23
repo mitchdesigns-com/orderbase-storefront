@@ -32,6 +32,7 @@
   <script defer src="assets/app.js"></script>
   <script defer src="assets/md-gaps.js"></script>
   <script defer src="../shared/torta-content.js"></script>
+  <script defer src="../shared/torta-static.js"></script>
   <script defer src="assets/store-media.js"></script>
   <script defer src="assets/torta-premium.js"></script>
   <script defer src="assets/torta-about.js"></script>
@@ -45,8 +46,8 @@
       <article class="ab__ch ab__ch--hero" data-tone="pink" data-prod="c01" data-cat="cakes">
         <div class="ab__copy">
           <span class="eyebrow">About Torta</span>
-          <h1>Baked by hand in Cairo since 2012.</h1>
-          <p>Torta started as one counter in Zamalek with three cakes on the menu. Today we bake layer cakes, dessert jars, cookies and petits fours every morning for five branches and same-day delivery across Cairo and Giza.</p>
+          <h1 data-static>Baked by hand in Cairo since 2012.</h1>
+          <p>Torta started as one counter in Zamalek with three cakes on the menu. Today we bake layer cakes, dessert jars, cookies and petits fours every morning for our branches and same-day delivery across Cairo and Giza.</p>
           <div class="ab__ctas"><a class="ab__btn ab__btn--cream" href="shop.html">Shop the menu <span data-i="arrow" class="i-18"></span></a><a class="ab__btn ab__btn--line" href="branches.html">Explore branches <span data-i="arrow" class="i-18"></span></a></div>
           <span class="ab__since">Since <b>2012</b></span>
         </div>
@@ -56,7 +57,7 @@
       <article class="ab__ch" data-tone="cream" data-prod="d05" data-cat="petits">
         <div class="ab__copy">
           <span class="eyebrow">How we bake</span>
-          <h2>Small batches, finished by hand.</h2>
+          <h2 data-static>Small batches, finished by hand.</h2>
           <p>Sponges come out of the oven before sunrise, creams are whipped to order and every cake is assembled and decorated by a pâtissier, never a machine.</p>
           <ul class="ab__promises">
             <li style="--k:0"><span class="ab__promise-ico"><span data-i="gift" class="i-22"></span></span><b>Real ingredients</b><small>Real butter, Belgian chocolate and seasonal fruit.</small></li>
@@ -71,15 +72,9 @@
       <article class="ab__ch" data-tone="plum" data-prod="g01" data-cat="gifts">
         <div class="ab__copy ab__copy--wide">
           <span class="eyebrow">Come say hi</span>
-          <h2>Five branches, one kitchen.</h2>
-          <p>Pick up your order, watch us decorate, or just come in for a slice and a coffee.</p>
-          <ul class="ab__branches">
-            <li style="--k:0"><span class="ab__pin"><span data-i="pin" class="i-18"></span></span><div><b>Zamalek</b><small>26th of July St., Building 14</small></div><span class="ab__hours">8 AM – 12 AM</span></li>
-            <li style="--k:1"><span class="ab__pin"><span data-i="pin" class="i-18"></span></span><div><b>Fifth Settlement</b><small>90th Street North, Point 90 Mall</small></div><span class="ab__hours">9 AM – 1 AM</span></li>
-            <li style="--k:2"><span class="ab__pin"><span data-i="pin" class="i-18"></span></span><div><b>Rehab</b><small>Rehab Mall 2, Ground floor</small></div><span class="ab__hours">10 AM – 12 AM</span></li>
-            <li style="--k:3"><span class="ab__pin"><span data-i="pin" class="i-18"></span></span><div><b>Maadi</b><small>Road 9, Building 30</small></div><span class="ab__hours">8 AM – 12 AM</span></li>
-            <li style="--k:4"><span class="ab__pin"><span data-i="pin" class="i-18"></span></span><div><b>Arkan</b><small>Arkan Plaza, Building 3, Sheikh Zayed</small></div><span class="ab__hours">9 AM – 1 AM</span></li>
-          </ul>
+          <h2 data-branches-say></h2>
+          <p data-static>Pick up your order, watch us decorate, or just come in for a slice and a coffee.</p>
+          <ul class="ab__branches" data-about-branches></ul>
           <div class="ab__ctas"><a class="ab__btn" href="branches.html">Explore branches <span data-i="arrow" class="i-18"></span></a><a class="ab__btn ab__btn--line" href="shop.html">Order for today <span data-i="arrow" class="i-18"></span></a></div>
         </div>
       </article>

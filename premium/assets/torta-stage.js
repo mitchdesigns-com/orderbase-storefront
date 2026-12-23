@@ -3,6 +3,7 @@
    One dessert jar carries the top of the page:
    - the hero: the jar stands on a soft disc, with one wavy ribbon of words
      running behind it across the section
+   - which dessert that is, the title and the button come from the first homepage banner
    - on scroll the same jar glides down with a gentle tilt (no flip) and
      lands in the middle of the Dessert Jars section, between two other
      flavours that slide in beside it, with a "Shop all" call to action
@@ -38,13 +39,42 @@ TortaLive.ready(function () {
   function cutOf(p) { return LOCAL_CUT.test(p.id) ? "../shared/img/cutouts/" + p.id + ".webp" : (p.cutout || "../shared/img/cutouts/" + p.id + ".webp"); }
   function from(p) { return ((p.sizes && p.sizes.length > 1) ? T("From") + " " : "") + OB.money(p.price); }
 
-  /* ---------------- the jars ---------------- */
-  var inJars = OB.PRODUCTS.filter(function (p) { return p.cat === "jars" && !p.soldOut && clean(p); });
-  var star = byId("j02") || inJars[0];
+  /* ---------------- the first homepage banner, and the desserts it is about ---------------- */
+  // Marketing → Banners → Homepage: the hero is the first "Top slider" banner (its title and link).
+  // Its product stands on the disc, or its category's; the section below shows that category.
+  function spot(k) { var x = (D.HOME_BANNERS || []).filter(function (s) { return s.spot === k; })[0]; return x ? x.banners : []; }
+  function cta(b) { return b.kind === "product" ? "View product" : "Shop now"; }
+  function linked(b, page, key) { var u = new URL(b.link || "", location.href); return u.pathname.split("/").pop() === page ? u.searchParams.get(key) : null; }
+  function standing(slug) { return OB.PRODUCTS.filter(function (p) { return p.cat === slug && !p.soldOut && clean(p); }); }
+  // The product that stands best in a category's cut-outs, and the two beside it
+  var CARD = {
+    cakes: { id: "c08", tone: "#FFB8CB" }, jars: { id: "j02", tone: "#FFD772" }, biscuits: { id: "b01", tone: "#F6C9A3" },
+    petits: { id: "d05", tone: "#CDBBFF" }, gifts: { id: "g01", tone: "#A8E5CB" },
+    "oriental-sweets": { id: "o01", tone: "#FFC4A0" }, "kahk-eid-cookies": { id: "b05", tone: "#F3DDB0" },
+    "dairy-desserts": { id: "m02", tone: "#BFE0FF" }, pastries: { id: "p01", tone: "#FFE3A6" }
+  };
+  function bestOf(slug) { var want = CARD[slug] && byId(CARD[slug].id); return want && want.cat === slug && clean(want) ? want : standing(slug)[0]; }
+  var lead = spot("hero_slider")[0], star = null;
+  if (lead) {
+    var pid = linked(lead, "product.html", "id"), own = pid && byId(pid);
+    star = own && clean(own) ? own : bestOf(own ? own.cat : linked(lead, "shop.html", "cat"));
+    var words = lead.title.split(/\s+/).filter(Boolean), half = Math.ceil(words.length / 2);
+    if (words.length) $("#st-h1").innerHTML = [words.slice(0, half), words.slice(half)].filter(function (w) { return w.length; })
+      .map(function (w) { return '<span class="st-line"><span>' + esc(w.join(" ")) + "</span></span>"; }).join(" ");
+    var go = $(".st-hero__ctas a");
+    if (lead.link) { go.href = lead.link; go.textContent = cta(lead); } else go.hidden = true;
+  } else $("#st-h1").setAttribute("data-static", "");
+  star = star || bestOf("jars");
   if (!star) return;
-  var sides = ["j06", "j03"].map(byId).filter(function (p) { return p && p !== star; });
-  inJars.forEach(function (p) { if (sides.length < 2 && p !== star && sides.indexOf(p) < 0) sides.push(p); });
+  var sides = standing(star.cat).filter(function (p) { return p !== star; }).slice(0, 2);
   var trio = [sides[0], star, sides[1]].filter(Boolean);
+  var starCat = (D.CATEGORIES || []).filter(function (c) { return c.slug === star.cat; })[0];
+  if (starCat) {
+    $("[data-st-jars-title]").textContent = starCat.name;
+    $("[data-st-jars-lead]").textContent = starCat.line;
+    $("[data-st-jars-all]").textContent = "Shop all " + starCat.name;
+    $("[data-st-jars-all]").href = "shop.html?cat=" + star.cat;
+  }
 
   /* ---------------- hero: the jar, and one wavy ribbon behind it ---------------- */
   var heroStage = $("[data-st-hero-stage]");
@@ -155,34 +185,43 @@ TortaLive.ready(function () {
   var travImg = $("img", trav);
 
   /* ---------------- counter: one colour card per category ---------------- */
-  var CARD = {
-    cakes: { id: "c08", tone: "#FFB8CB" }, jars: { id: "j02", tone: "#FFD772" }, biscuits: { id: "b01", tone: "#F6C9A3" },
-    petits: { id: "d05", tone: "#CDBBFF" }, gifts: { id: "g01", tone: "#A8E5CB" },
-    "oriental-sweets": { id: "o01", tone: "#FFC4A0" }, "kahk-eid-cookies": { id: "b05", tone: "#F3DDB0" },
-    "dairy-desserts": { id: "m02", tone: "#BFE0FF" }, pastries: { id: "p01", tone: "#FFE3A6" }
-  };
   var TONES = ["#F2D3EA", "#D6E9B8", "#FFC4A0", "#BFE0FF", "#FFE3A6"];
   var cards = $("[data-st-cards]");
   if (cards) {
     var cats = (D.CATEGORIES || []).map(function (c) {
-      var inCat = OB.PRODUCTS.filter(function (p) { return p.cat === c.slug; });
-      if (!inCat.length) return null;
-      var want = CARD[c.slug] && byId(CARD[c.slug].id);
-      var p = (want && want.cat === c.slug && clean(want)) ? want : inCat.filter(clean)[0];
-      return p ? { c: c, p: p } : null;
+      // The admin's picture of the category. When it is a product's own photo, that product stands
+      // out of the card; any other picture is shown as a photo; with none, one of its products
+      var shown = c.image && OB.PRODUCTS.filter(function (p) { return clean(p) && (p.img === c.image || c.image.split("/").pop().split(".")[0] === p.id); })[0];
+      var p = shown || (c.image ? null : bestOf(c.slug));
+      return p ? { c: c, src: cutOf(p) } : c.image ? { c: c, src: c.image, photo: true } : null;
     }).filter(Boolean);
     var spare = 0;
     cards.innerHTML = cats.map(function (k, i) {
       var tone = (CARD[k.c.slug] && CARD[k.c.slug].tone) || TONES[spare++ % TONES.length];
       return '<a class="st-card" href="shop.html?cat=' + k.c.slug + '" style="--tone:' + tone + ";--i:" + i + '" data-st-deal>' +
-        '<span class="st-card__img"><img src="' + esc(cutOf(k.p)) + '" alt="" loading="lazy"></span>' +
+        '<span class="st-card__img' + (k.photo ? " st-card__img--photo" : "") + '"><img src="' + esc(k.src) + '" alt="" loading="lazy"></span>' +
         '<span class="st-card__text"><b>' + esc(T(k.c.name)) + '</b></span><span class="st-card__go" aria-hidden="true">' + OB.icon("arrow", "i-18") + "</span></a>";
     }).join("");
   }
 
-  /* ---------------- gift: the box stands out of its photograph ---------------- */
-  var gift = byId("g01") || OB.PRODUCTS.filter(function (p) { return p.cat === "gifts" && !p.soldOut; })[0];
-
+  /* ---------------- one band per "Offers grid" banner: its picture, title and link ---------------- */
+  var band = $("[data-st-gift]"), offers = spot("promo_grid");
+  if (band) {
+    offers.forEach(function (b, i) {
+      var el = band.cloneNode(true), a = $(".st-btn", el), text = $(".st-gift__copy p", el), h = $("h2", el);
+      el.removeAttribute("aria-labelledby"); el.setAttribute("aria-label", b.title); h.removeAttribute("id");
+      // app.js reveals sections it has seen; it has not seen this copy, which has its own reveal below
+      el.classList.remove("rv", "rv-in");
+      el.classList.toggle("st-gift--flip", i % 2 === 1);
+      h.textContent = b.title;
+      $(".st-gift__media", el).innerHTML = '<picture><source media="(max-width: 767px)" srcset="' + esc(b.mobileImage) + '"><img class="st-gift__photo" src="' + esc(b.image) + '" alt="' + esc(b.title) + '" loading="lazy"></picture>';
+      // The line under the title has no field; it is about gift boxes, so only their banner keeps it
+      if (linked(b, "shop.html", "cat") !== "gifts") text.remove();
+      if (b.link) { a.href = b.link; a.textContent = cta(b); } else a.remove();
+      band.parentNode.insertBefore(el, band);
+    });
+    band.remove();
+  }
 
   /* ---------------- reveal on entry ---------------- */
   var io = "IntersectionObserver" in window ? new IntersectionObserver(function (list) {

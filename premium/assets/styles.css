@@ -4566,6 +4566,11 @@ html body .header__nav .mega__btn > .mega__ico svg { display: block; width: 16px
 @media (min-width: 1024px) and (max-width: 1239px) {
   html body .header__nav .nav > a, html body .header__nav .navdrop__link, html body .header__nav .mega__btn { padding: 0 8px !important; font-size: 13.5px !important; }
 }
+/* On laptops every tab of the admin's Category menu fits: the row gives up its small arrows first */
+@media (min-width: 1200px) and (max-width: 1620px) {
+  html body .header__nav .navdrop__link, html body .header__nav .nav > a { padding: 0 9px !important; }
+  html body .header__nav .navdrop--mega .navdrop__link > .i { display: none; }
+}
 
 /* ---------------- Zero Sugar: price colour (OrderBase Generator) ---------------- */
 .price:not(.price--sale), .pcard__amt, .pdp__price, .line__price, .mega__item b { color: var(--price); }
