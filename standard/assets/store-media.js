@@ -214,18 +214,16 @@ TortaLive.ready(function () {
     p.howToStore.forEach(function (s) { ul.appendChild(el("li", null, s)); });
     panel.appendChild(box);
   }
-  // The product's own questions, above the store-wide delivery ones; the first is open
+  // The product's own questions, above the Knowledge Base's (shared/torta-content.js); the first is open
   function productFaqs(p) {
     var list = document.querySelector("#faq .pfaq__list");
     if (!list || !p.faqs.length) return;
-    var sample = list.querySelector("details.acc summary > [data-i], details.acc summary > svg, details.acc summary > span");
-    list.querySelectorAll("details[open]").forEach(function (d) { d.open = false; });
     var at = list.firstChild;
     p.faqs.forEach(function (f, i) {
       var d = el("details", "acc acc--product");
       if (!i) d.open = true;
       var sum = d.appendChild(el("summary", null, f.question));
-      if (sample) sum.appendChild(sample.cloneNode(true));
+      sum.appendChild(el("span", "i-18")).setAttribute("data-i", "plus");
       d.insertAdjacentHTML("beforeend", /^<(p|ul|ol|h[2-4])>/.test(f.answerHtml) ? f.answerHtml : "<p>" + f.answerHtml + "</p>");
       list.insertBefore(d, at);
     });

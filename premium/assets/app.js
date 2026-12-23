@@ -148,8 +148,6 @@ TortaLive.ready(function () {
   // currencyPerPoint, as the admin earns them (docs/api/loyalty.md, "Earning")
   function earnOn(amount) {
     var tiers = (ACCT.points && ACCT.points.tiers) || (window.TortaData.LOYALTY && window.TortaData.LOYALTY.tiers) || [];
-    // SAMPLE DATA: no tiers from the dashboard still earns, at 1 point per EGP 0.665 (Silver)
-    if (!tiers.length) tiers = [{ name: "Silver", minPoints: 0, currencyPerPoint: 0.665, pointsPerCurrencyUnit: 50 }];
     var t = (ACCT.points && ACCT.points.tier) || tiers[0];
     return t && t.currencyPerPoint ? Math.floor(amount / t.currencyPerPoint) : 0;
   }
@@ -588,6 +586,13 @@ TortaLive.ready(function () {
     snapchat: ["Snapchat", "snapchat"], linkedin: ["LinkedIn", "linkedin"], whatsapp: ["WhatsApp", "whatsapp"], web: ["Website", "web"] };
   // Is a dashboard feature switched on? (true when the control layer isn't loaded)
   function on_(k) { return !window.TortaCtl || TortaCtl.feature(k); }
+  // How long a pickup takes to prepare (Settings → Preparation time); "" while the admin promises none
+  function readyIn() {
+    var m = (window.TortaData.CONFIG || {}).prepMinutes;
+    if (!m) return "";
+    var u = m % 1440 === 0 ? [m / 1440, "day"] : m % 60 === 0 ? [m / 60, "hour"] : [m, "minute"];
+    return "Ready in " + u[0] + " " + u[1] + (u[0] === 1 ? "" : "s");
+  }
   function flashInfo() { return window.TortaCtl ? TortaCtl.flash() : null; }
   // The admin's logo (Settings → General), its dark-mode one beside it; the footer may name its own.
   // With no logo set, the brand's name is the logo.
@@ -721,9 +726,6 @@ TortaLive.ready(function () {
     var makeTab = !makes.length ? "" : '<div class="navdrop navdrop--make" data-navdrop><a href="make.html" class="navdrop__link navdrop__link--make' + (makeHere ? " is-active" : "") + '" aria-haspopup="true" aria-expanded="false"' + (makeHere ? ' aria-current="page"' : "") + ">" + icon("sparkle", "i-16") + "<span>Make Your Own</span>" + icon("down", "i-16") + "</a>" +
       '<div class="navdrop__panel"><div class="navdrop__list">' + makes.map(function (t) { return '<a href="' + esc(t.href) + '">' + esc(t.name) + icon("arrow", "i-16") + "</a>"; }).join("") + "</div></div></div>";
     if (makeTab) tabs = tabs.filter(function (n) { return !/^(build-cake|builder)\.html/.test(n.href || ""); });
-    // A gift box is made under Make Your Own, so the Gift Boxes category leaves the row to avoid two
-    // "gift box" doors (its products stay under All products and in the shop)
-    if (makeTab && makes.some(function (t) { return /gift/i.test(t.href + " " + t.name); })) tabs = tabs.filter(function (n) { return !/[?&]cat=gifts\b/.test(n.href || ""); });
     var nav = tabs.map(function (n) {
       if (!n.href) return groupDrop(n, here);
       var link = '<a href="' + esc(n.href) + '"' + (n.href === here ? ' class="is-active" aria-current="page"' : "") + ">" + esc(n.label) + "</a>";
@@ -948,7 +950,7 @@ TortaLive.ready(function () {
       '<footer class="footer footer--brand">' +
       '<div class="footer__wave" aria-hidden="true"></div>' +
       '<div class="container">' +
-      '<div class="footer__news" data-feat="newsletter"><div class="footer__news-copy"><span class="eyebrow">The Torta letter</span><h3>Fresh from the oven</h3><p>New cakes, seasonal boxes and members-only offers, once a week. No spam, promise.</p></div>' +
+      '<div class="footer__news" data-feat="newsletter"><div class="footer__news-copy"><span class="eyebrow">The Torta letter</span><h3>Fresh from the oven</h3><p data-static>New cakes, seasonal boxes and members-only offers, once a week. No spam, promise.</p></div>' +
       '<form data-newsletter-form><input class="input" type="email" required placeholder="Your email address" aria-label="Email" /><button class="btn">Subscribe ' + icon("arrow", "i-18") + '</button></form>' +
       '<span class="footer__sticker footer__sticker--a" aria-hidden="true">Exclusive offers</span><span class="footer__sticker footer__sticker--b" aria-hidden="true">No spam</span></div>' +
       '<div class="footer__cols"><div class="footer__brand">' + logoHTML(FOOT.logo) +
@@ -1609,6 +1611,10 @@ TortaLive.ready(function () {
   //   s-best Best Selling: most reviewed, best rated
   //   s-rec  Recommended for you: the categories of the shopper's favourites and cart, then top rated
   function smartShelf(key) {
+    // The admin's own first: its Best sellers collection, and the products it added last
+    var D = window.TortaData, best = (D.COLLECTIONS || []).filter(function (c) { return c.slug === "best-sellers"; })[0];
+    var own = (key === "s-best" ? best && best.products : key === "s-new" ? D.NEWEST : null) || [];
+    if (own.length) return own.map(byId).filter(Boolean);
     var pics = function (a, b) { return (b.img ? 1 : 0) - (a.img ? 1 : 0); };
     var list = PRODUCTS.slice(), score;
     if (key === "s-new") score = function (p, i) { return (/new/i.test(p.badge || "") ? 1e6 : 0) + i; };
@@ -1843,13 +1849,13 @@ TortaLive.ready(function () {
   function storyHTML(st) {
     var badge = function (b, k) { return '<span class="story__badge story__badge--' + (k % 4) + '" style="--k:' + k + '">' + esc(b) + "</span>"; };
     var panels = ['<div class="story__panel story__panel--intro"><div class="story__intro">' + (st.eyebrow ? '<span class="eyebrow">' + esc(st.eyebrow) + "</span>" : "") +
-      "<h2>" + esc(st.title) + "</h2>" + (st.text ? "<p>" + esc(st.text) + "</p>" : "") +
+      "<h2 data-static>" + esc(st.title) + "</h2>" + (st.text ? "<p>" + esc(st.text) + "</p>" : "") +
       '<span class="story__hint">Keep scrolling ' + icon("arrow", "i-18") + "</span></div></div>"];
     (st.chapters || []).forEach(function (c, i) {
-      var head = (c.eyebrow ? '<span class="eyebrow">' + esc(c.eyebrow) + "</span>" : "") + (c.title ? "<h3>" + esc(c.title) + "</h3>" : "") + (c.text ? "<p>" + esc(c.text) + "</p>" : "");
+      var head = (c.eyebrow ? '<span class="eyebrow">' + esc(c.eyebrow) + "</span>" : "") + (c.title ? "<h3" + (c.live ? "" : " data-static") + ">" + esc(c.title) + "</h3>" : "") + (c.text ? "<p>" + esc(c.text) + "</p>" : "");
       if (c.kind === "stats") {
         panels.push('<div class="story__panel story__panel--stats">' + (c.image ? '<figure class="story__cup"><img src="' + esc(c.image) + '" alt="" loading="lazy" decoding="async" data-story-parallax></figure>' : '<div class="story__copy">' + head + '</div>') + '<div class="story__stats">' + (c.stats || []).map(function (n, k) {
-          return '<div class="story__stat" style="--k:' + k + '"><b><span data-count="' + n.value + '">0</span>' + esc(n.suffix || "") + "</b><small>" + esc(n.label) + "</small></div>";
+          return '<div class="story__stat" style="--k:' + k + '"><b><span data-count="' + n.value + '">0</span>' + esc(n.suffix || "") + "</b><small" + (n.live ? "" : " data-static") + ">" + esc(n.label) + "</small></div>";
         }).join("") + "</div></div>");
       } else if (c.kind === "cta") {
         panels.push('<div class="story__panel story__panel--cta"><div class="story__copy">' + head + (c.badges ? '<div class="story__chips">' + c.badges.map(badge).join("") + "</div>" : "") + "</div></div>");
@@ -2023,13 +2029,13 @@ TortaLive.ready(function () {
     var band = $("[data-build-band]"), D = window.TortaData;
     if (!band) return;
     var cakes = CATEGORIES.filter(function (c) { return c.slug === "cakes"; })[0];
-    var tiles = (D.CAKE ? [{ href: "build-cake.html", img: (cakes && cakes.img) || D.CAKE.image, tag: "Build your own", title: "Design your cake, step by step.", cta: "Build your cake" }] : []).concat((D.BUILDERS || []).map(function (b) {
+    var tiles = (D.CAKE ? [{ href: "build-cake.html", img: (cakes && cakes.img) || D.CAKE.image, tag: "Build your own", title: "Design your cake, step by step.", fixed: true, cta: "Build your cake" }] : []).concat((D.BUILDERS || []).map(function (b) {
       return { href: "builder.html?key=" + encodeURIComponent(b.key), img: b.image, tag: "Build your own", title: b.intro || b.name, cta: "Build your " + b.name.toLowerCase() };
     }));
     if (!tiles.length) { band.remove(); return; }
     $("[data-build-tiles]", band).innerHTML = tiles.map(function (t) {
       return '<a class="promo-tile promo-tile--light" href="' + esc(t.href) + '">' + (t.img ? '<div class="ph ph--photo" data-obm="1"><img src="' + esc(t.img) + '" alt="" loading="lazy" decoding="async" class="is-loaded"></div>' : ph(false, { cls: "ph--dark" })) +
-        '<div class="promo-tile__body"><span class="pill pill--brand">' + esc(t.tag) + "</span><h3>" + esc(t.title) + '</h3><span class="btn btn--primary btn--sm">' + esc(t.cta) + "</span></div></a>";
+        '<div class="promo-tile__body"><span class="pill pill--brand">' + esc(t.tag) + "</span><h3" + (t.fixed ? " data-static" : "") + ">" + esc(t.title) + '</h3><span class="btn btn--primary btn--sm">' + esc(t.cta) + "</span></div></a>";
     }).join("");
     band.hidden = false;
   }
@@ -2328,6 +2334,12 @@ TortaLive.ready(function () {
     if (p.badge) { var b = $("[data-p-badge]"); b.textContent = p.badge; b.className = "pill " + badgeClass(p.badge); b.hidden = false; b.style.cssText = badgeCss(p); }
     // Flash sale: the discount is already in the price (TortaCtl.products()); label it with its category and percent
     var fl = flashInfo(), fBox = $(".pdp-flash");
+    // The sale's cap and what is gone of it; a sale without one shows no bar
+    var stock = fBox && $(".pdp-flash__stock", fBox);
+    if (stock) {
+      stock.hidden = !fl || fl.claimed == null;
+      if (!stock.hidden) { $(".pdp-flash__bar span", stock).style.width = fl.claimed + "%"; $("b", stock).textContent = fl.claimed + "% claimed"; }
+    }
     if (fBox) {
       if (fl && p.flash) { $("[data-flash-label]", fBox).textContent = fl.percent + "% off " + fl.catName.toLowerCase(); }
       else fBox.remove();
@@ -2354,7 +2366,7 @@ TortaLive.ready(function () {
       ingBox.innerHTML =
         (items.length ? '<div class="tn__block"><h3 class="tn__h">' + "Ingredients" + '</h3><ol class="tn__layers">' + items.map(function (l, i) { return '<li><span class="tn__n">' + (i + 1) + "</span>" + esc(l) + "</li>"; }).join("") + "</ol></div>" : "") +
         '<div class="tn__block"><h3 class="tn__h">Allergens</h3>' + (alg.length ? '<div class="tn__chips">' + alg.map(function (a) { return '<span class="tn__chip">' + icon("alert", "i-16") + esc(a) + "</span>"; }).join("") + "</div>" : '<p class="muted">No major allergens.</p>') +
-        '<p class="tn__note">Made in a kitchen that also handles nuts, milk, eggs, soy and wheat.</p></div>' +
+        '<p class="tn__note" data-static>Made in a kitchen that also handles nuts, milk, eggs, soy and wheat.</p></div>' +
         '<div class="tn__block tn__kcal"><h3 class="tn__h">Energy</h3>' + (p.kcal ? "<b>" + p.kcal + '</b><span>kcal per serving</span>' : '<span class="muted">Varies with the treats in the box</span>') + "</div>";
       // Dietary flags and the nutrition panel from Food labels (shared/torta-reviews.js)
       if (window.TortaReviews) TortaReviews.labels(ingBox, p);
@@ -2860,7 +2872,7 @@ TortaLive.ready(function () {
       // One way to pay (checkout-orders.md): the wallet or a gift card only when it is the method chosen
       var pay = selected("payment");
       if (pay === "gift-card" && state.cards.length) b.giftCardCodes = state.cards.slice();
-      if (state.useWallet && LIVE.signedIn() && !(LIVE.isPreview && LIVE.isPreview())) b.wallet = true;
+      if (state.useWallet && LIVE.signedIn()) b.wallet = true;
       if (giftPriced()) b.gift = { wrap: state.giftWrap, cardId: state.giftCard };
       return b;
     }
@@ -2868,20 +2880,11 @@ TortaLive.ready(function () {
       if (selected("shiptype") === "pickup") return state.branchId ? { type: "pickup", branchId: state.branchId } : null;
       return delivLoc ? { type: "delivery", lat: delivLoc.lat, lng: delivLoc.lng } : null;
     }
-    // PREVIEW ONLY: a sample price for a preview shopper, so nothing it does is checked against the
-    // dashboard (stock, zones, branches) and the purchase always goes through
-    function previewOn() { return !!(LIVE.isPreview && LIVE.isPreview()); }
-    function localQuote() {
-      var sub = cartSubtotal(), fee = selected("shiptype") === "pickup" || !delivLoc ? 0 : sub >= 1500 ? 0 : 60, total = sub + fee;
-      var use = state.useWallet ? Math.min(Store.wallet(), total) : 0;
-      return { subtotal: sub, shippingFee: fee, shippingSaved: fee ? 0 : 60, discount: 0, total: total, wallet: use, due: total - use, points: cartPoints(), giftCards: [], lines: [], gifts: [], preview: true };
-    }
     function requestQuote(then) {
       clearTimeout(quoteTimer);
       quoteTimer = setTimeout(function () {
         var d = deliveryOf(), seq = ++quoteSeq, bk = basket(false);
         var empty = !bk.lines.length && !bk.bundles && !bk.cakes && !bk.builds;
-        if (previewOn() && !empty && !d) { quote = localQuote(); state.quoteError = null; paintSummary(); if (then) then(quote); return; }
         if (!d || empty) { quote = null; paintSummary(); if (then) then(null); return; }
         var body = Object.assign({ channel: "web", delivery: d }, bk);
         if (state.promo) body.couponCode = state.promo;
@@ -2889,12 +2892,9 @@ TortaLive.ready(function () {
         LIVE.api("POST", "checkout/quote", body).then(function (r) {
           if (seq !== quoteSeq) return;
           quote = r.data; state.quoteError = null;
-          // A preview shopper has no account on the server: its sample wallet comes off the total here
-          if (LIVE.isPreview && LIVE.isPreview()) { var base = quote.due != null ? quote.due : quote.total, use = state.useWallet ? Math.min(Store.wallet(), base) : 0; quote.wallet = use; quote.due = base - use; }
           cakeTimes(madeToOrder(quote)); paintSummary(); if (then) then(quote);
         }, function (e) {
           if (seq !== quoteSeq) return;
-          if (previewOn()) { quote = localQuote(); state.quoteError = null; paintSummary(); if (then) then(quote); return; }
           if (state.useWallet && !then) { state.useWallet = false; var wt = $("[data-wallet-toggle]"); if (wt) wt.checked = false; toast(e.message, "error"); requestQuote(); return; }
           quote = null; state.quoteError = whyOf(e.message); paintSummary(); if (then) then(null, e);
         });
@@ -2906,7 +2906,7 @@ TortaLive.ready(function () {
     var stockFor = null;
     function checkStock() {
       var d = deliveryOf(), key = d ? JSON.stringify(d) : null;
-      if (!d || key === stockFor || previewOn()) return;
+      if (!d || key === stockFor) return;
       stockFor = key;
       TortaSlots.check(d.type === "pickup" ? { branchId: d.branchId } : d).then(renderLines, renderLines);
     }
@@ -3059,10 +3059,9 @@ TortaLive.ready(function () {
     // what the wallet leaves (checkout-orders.md): with the wallet on and something left, it is a card.
     var wUse = $("[data-wallet-use]"), wTog = $("[data-wallet-toggle]");
     if (wUse) {
-      // SAMPLE DATA: always shown; someone who logged out is asked to log in to use it
-      wUse.hidden = false;
+      // Shown to a signed-in shopper with a balance, while the admin takes the wallet
+      wUse.hidden = !(payOn("wallet") && on_("wallet") && LIVE.signedIn() && Store.wallet() > 0);
       wTog.addEventListener("change", function () {
-        if (!LIVE.signedIn()) { wTog.checked = false; openAuth("login"); return; }
         state.useWallet = wTog.checked; wUse.classList.toggle("is-on", wTog.checked); syncSummary(); });
     }
     function paintWalletRow() {
@@ -3324,7 +3323,7 @@ TortaLive.ready(function () {
       else { state.slot = { start: pickSlot.start, end: pickSlot.end }; setMeta("later", text); if (selected("date") !== "later") select("date", "later"); }
       closeOverlay();
     });
-    // A branch that takes pickups at set times asks for one; one that does not keeps "ready in 30 minutes"
+    // A branch that takes pickups at set times asks for one; one that does not says how long it takes to prepare
     function pickupTimes() {
       state.pickupAt = null; state.pickupSlotsOn = false;
       var id = state.branchId; if (!id) return;
@@ -3544,7 +3543,7 @@ TortaLive.ready(function () {
       var order = {
         body: orderBody(ship, pay), totals: t, method: pay, gift: state.gift, promo: state.promo,
         ship: ship === "pickup" ? "Pickup — " + $('[data-opt-meta="pickup"]').textContent : "Delivery — " + $('[data-opt-meta="deliver"]').textContent,
-        when: ship === "pickup" ? (state.pickupAt ? whenText(new Date(state.pickupAt)) : (hasCake() || hasBuild()) && cakePickupAt() ? whenText(cakePickupAt()) : "Ready in 30 minutes") : selected("date") === "asap" ? "Instant delivery" : $('[data-opt-meta="later"]').textContent,
+        when: ship === "pickup" ? (state.pickupAt ? whenText(new Date(state.pickupAt)) : (hasCake() || hasBuild()) && cakePickupAt() ? whenText(cakePickupAt()) : readyIn() || "As soon as it’s ready") : selected("date") === "asap" ? "Instant delivery" : $('[data-opt-meta="later"]').textContent,
         lines: Store.cart(), bundles: Store.bundles(), cakes: Store.cakes(), builds: Store.builds(), giftcards: Store.giftCards(), email: $('[name="email"]') ? $('[name="email"]').value : USER.email
       };
       var btn = $("[data-checkout-submit]");
@@ -3615,30 +3614,7 @@ TortaLive.ready(function () {
     return (g && g.wrap ? "<div><span>Gift wrap</span><span>" + money(g.wrapFee) + "</span></div>" : "") +
       (g && g.card ? "<div><span>Greeting card</span><span>" + money(g.card.price) + "</span></div>" : "");
   }
-  // PREVIEW ONLY: a preview shopper (no account on the server) completes the purchase in this
-  // browser session: the order shows in My orders, the wallet pays what it covered, points are added
-  function placePreviewOrder(o) {
-    var t = o.totals, n = String(10500 + Math.floor(Math.random() * 450));
-    var placed = {
-      id: n, apiId: n, date: today(), status: "Placed", step: 0, cancelled: false, placedAt: Date.now(), pointsEarned: earnOn(t.total) || 0,
-      items: (o.lines || []).map(function (l) {
-        var pr = byId(l.id) || {}, unit = pr.price || 0;
-        return [l.id, l.qty, l.v || "", { name: pr.name || "", image: pr.img || "", unitPrice: unit, total: unit * l.qty, build: null, x: (l.x || []).map(function (e) { return e && (e.n || e.name) || String(e); }) }];
-      }),
-      payment: t.walletUsed && !t.due ? "Wallet" : (o.method === "card" && o.cardLast4 ? "Card •••• " + o.cardLast4 + " · paid" : PAY_LABELS[o.method] || o.method),
-      ship: o.ship, when: o.when,
-      totals: { sub: t.sub, delivery: t.delivery, discount: t.discount, walletUsed: t.walletUsed || 0, gift: null, total: t.total, points: t.points || 0, giftCards: t.giftCards || [], gifts: t.gifts || [], due: t.due != null ? t.due : t.total }
-    };
-    placed.lines = o.lines; placed.bundles = o.bundles || []; placed.cakes = o.cakes || []; placed.builds = o.builds || []; placed.giftcards = o.giftcards || []; placed.email = o.email;
-    return LIVE.previewOrder(JSON.parse(JSON.stringify(placed))).then(function () {
-      Store.setLastOrder(placed);
-      Store.setPendingOrder(null);
-      persist("cart", []); persist("bundles", []); persist("cakes", []); persist("builds", []); persist("giftcards", []);
-      setTimeout(function () { location.href = "thank-you.html"; }, 500);
-    });
-  }
   function placeOrder(o) {
-    if (LIVE.isPreview && LIVE.isPreview()) return placePreviewOrder(o);
     return LIVE.api("POST", "checkout/orders", o.body).then(function (r) {
       var placed = LIVE.orderView(r.data);
       placed.lines = o.lines; placed.bundles = o.bundles || []; placed.cakes = o.cakes || []; placed.builds = o.builds || []; placed.giftcards = o.giftcards || []; placed.email = o.email; placed.when = o.when; placed.placedAt = Date.now();
@@ -3772,103 +3748,52 @@ TortaLive.ready(function () {
   };
 
   /* ---------- AUTH ---------- */
-  // Mobile sign-in (every OrderBase shop): name + mobile to join, mobile to log in, and a
-  // 6-digit WhatsApp code to verify the number. Email and birthday come later, from My account.
-  //   POST shop/auth/otp/send   { phone, countryCode, purpose: "login" | "register", name?, lastName? }
-  //   POST shop/auth/otp/verify { phone, countryCode, code, purpose, name?, lastName? } → { data: { token, customer } }
-  // Until the shop answers those (404), the flow runs as a preview on this browser only.
-  function phoneFlow(form, onDone) {
-    var intent = form.dataset.intent, el = form.elements, preview = false, sent = null, timer;
-    var stepPhone = $('[data-otp-step="phone"]', form), stepCode = $('[data-otp-step="code"]', form);
-    var boxes = $$(".otp6__box", form), wrap = $("[data-otp-boxes]", form), resend = $("[data-otp-resend]", form);
-    function errOf(step) { return $("[data-auth-error]", step); }
-    function fail(step, msg) { var e = errOf(step); e.textContent = msg; e.hidden = false; var b = $("[data-auth-submit]", step); b.disabled = false; b.textContent = b.dataset.label; }
-    $$("[data-auth-submit]", form).forEach(function (b) { b.dataset.label = b.textContent; });
-    // 010 1234 5678, 10 1234 5678, 0020 10…: the number as the shop keeps it (with its 0 for Egypt)
-    function number() {
-      var cc = el.cc.value, d = String(el.phone.value || "").replace(/\D/g, "").replace(new RegExp("^(00)?" + cc.slice(1) + "(?=\\d{8})"), "");
-      if (cc === "+20") { d = d.replace(/^0(?=1\d{9}$)/, ""); return /^1\d{9}$/.test(d) ? { cc: cc, local: "0" + d, shown: cc + " " + d.slice(0, 2) + " " + d.slice(2, 6) + " " + d.slice(6) } : null; }
-      d = d.replace(/^0+/, ""); return d.length >= 7 && d.length <= 12 ? { cc: cc, local: d, shown: cc + " " + d } : null;
+  // Email and password: the admin's shopper accounts (docs/api/shopper-accounts.md). One form each to
+  // log in and to join, on their pages and in the popup.
+  function egMobile(v) { var d = String(v || "").replace(/\D/g, "").replace(/^(00)?20(?=1\d{9}$)/, "").replace(/^0(?=1\d{9}$)/, ""); return /^1\d{9}$/.test(d) ? "0" + d : null; }
+  function bindAuth(form, onDone) {
+    var reg = form.dataset.authForm === "register", el = form.elements, err = $("[data-auth-error]", form), btn = $("[data-auth-submit]", form), label = btn.textContent;
+    if (reg) {
+      var check = function () { el.phone.setCustomValidity(egMobile(el.phone.value) ? "" : TortaI18n.t("Enter a mobile number, like 010 1234 5678")); };
+      el.phone.addEventListener("input", check); check();
     }
-    function names() { var n = el["full-name"] ? el["full-name"].value.trim().replace(/\s+/g, " ") : ""; var i = n.indexOf(" "); return n ? { name: i < 0 ? n : n.slice(0, i), lastName: i < 0 ? undefined : n.slice(i + 1) } : {}; }
-    function body(extra) { return Object.assign({ phone: sent.local, countryCode: sent.cc, purpose: intent }, intent === "register" ? names() : {}, extra || {}); }
-    function countdown() {
-      var t = 30;
-      function tick() { resend.disabled = t > 0; resend.textContent = t > 0 ? TortaI18n.t("Resend code in") + " " + t + "s" : TortaI18n.t("Resend code"); if (t-- <= 0) clearInterval(timer); }
-      clearInterval(timer); tick(); timer = setInterval(tick, 1000);
-    }
-    function send() {
-      return LIVE.api("POST", "shop/auth/otp/send", body()).then(function () { preview = false; }, function (e) { if (e.status === 404) { preview = true; return; } throw e; });
-    }
-    function showCode() {
-      stepPhone.hidden = true; stepCode.hidden = false; stepCode.classList.add("is-in");
-      $("[data-otp-to]", form).textContent = sent.shown;
-      $("[data-otp-preview]", form).hidden = !preview;
-      boxes.forEach(function (b) { b.value = ""; b.classList.remove("is-filled"); }); wrap.classList.remove("is-ok", "is-error");
-      errOf(stepCode).hidden = true;
-      boxes[0].focus(); countdown();
-    }
-    function code() { return boxes.map(function (b) { return b.value; }).join(""); }
-    boxes.forEach(function (b, i) {
-      b.addEventListener("input", function () {
-        var d = b.value.replace(/\D/g, "");
-        if (d.length > 1) { d.split("").slice(0, 6 - i).forEach(function (c, j) { boxes[i + j].value = c; boxes[i + j].classList.add("is-filled"); }); }
-        else b.value = d;
-        b.classList.toggle("is-filled", !!b.value); wrap.classList.remove("is-error");
-        var nx = boxes.filter(function (x) { return !x.value; })[0];
-        if (nx && b.value) nx.focus();
-        if (code().length === 6) form.requestSubmit();
-      });
-      b.addEventListener("keydown", function (e) { if (e.key === "Backspace" && !b.value && boxes[i - 1]) { boxes[i - 1].value = ""; boxes[i - 1].classList.remove("is-filled"); boxes[i - 1].focus(); } });
-    });
-    $("[data-otp-change]", form).addEventListener("click", function () { clearInterval(timer); stepCode.hidden = true; stepPhone.hidden = false; el.phone.focus(); });
-    resend.addEventListener("click", function () { send().then(function () { toast(TortaI18n.t("A new code is on its way on WhatsApp")); countdown(); }, function (e) { toast(e.message, "error"); }); });
-    el.phone.addEventListener("input", function () { el.phone.setCustomValidity(""); });
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      var onPhone = !stepPhone.hidden, step = onPhone ? stepPhone : stepCode, btn = $("[data-auth-submit]", step);
-      errOf(step).hidden = true;
-      if (onPhone) {
-        var n = number();
-        el.phone.setCustomValidity(n ? "" : TortaI18n.t("Enter a mobile number, like 010 1234 5678"));
-        if (!form.checkValidity()) { $$("input, select", stepPhone).filter(function (x) { return !x.checkValidity(); })[0].reportValidity(); return; }
-        sent = n; btn.disabled = true; btn.textContent = TortaI18n.t("Sending…");
-        send().then(function () { btn.disabled = false; btn.textContent = btn.dataset.label; showCode(); }, function (er) { fail(stepPhone, er.message); });
-        return;
+      err.hidden = true;
+      if (!form.checkValidity()) { form.reportValidity(); return; }
+      btn.disabled = true; btn.textContent = "One moment…";
+      var body = { email: el.email.value.trim(), password: el.password.value };
+      if (reg) {
+        var full = el["full-name"].value.trim().replace(/\s+/g, " "), sp = full.indexOf(" ");
+        body.name = sp < 0 ? full : full.slice(0, sp);
+        body.lastName = sp < 0 ? undefined : full.slice(sp + 1);
+        body.phone = egMobile(el.phone.value);
       }
-      if (code().length < 6) { wrap.classList.add("is-error"); fail(stepCode, TortaI18n.t("Enter the 6-digit code from WhatsApp.")); return; }
-      btn.disabled = true; btn.textContent = TortaI18n.t("Checking…");
-      var go = preview ? LIVE.previewSignIn(sent.local, intent === "register" ? Object.assign({ name: "", lastName: "" }, names()) : null)
-        : LIVE.api("POST", "shop/auth/otp/verify", body({ code: code() })).then(LIVE.signIn);
-      go.then(function () { wrap.classList.add("is-ok"); clearInterval(timer); setTimeout(function () { onDone(); }, 350); },
-        function (er) { wrap.classList.add("is-error"); fail(stepCode, er.message); });
+      LIVE.api("POST", reg ? "shop/auth/register" : "shop/auth/login", body).then(LIVE.signIn).then(onDone, function (er) {
+        err.textContent = er.message; err.hidden = false; btn.disabled = false; btn.textContent = label;
+      });
     });
   }
+  var AUTH_FIELDS = {
+    login: '<label class="field"><span class="field__label">Email</span><input class="input" type="email" name="email" autocomplete="email" required placeholder="you@email.com"></label>' +
+      '<label class="field"><span class="field__label">Password</span><span class="pass-wrap"><input class="input" type="password" name="password" required autocomplete="current-password"><button type="button" data-pass-toggle aria-label="Show password"><span data-i="eye" class="i-18"></span></button></span></label>' +
+      '<a class="link" style="font-size:14px;justify-self:end" href="forgot-password.html">Forgot password?</a>',
+    register: '<label class="field"><span class="field__label">Full name</span><input class="input" name="full-name" autocomplete="name" required placeholder="e.g. Nour Hassan"></label>' +
+      '<label class="field"><span class="field__label">Mobile number</span><input class="input" type="tel" name="phone" inputmode="tel" autocomplete="tel-national" placeholder="010 1234 5678" required></label>' +
+      '<label class="field"><span class="field__label">Email</span><input class="input" type="email" name="email" autocomplete="email" required placeholder="you@email.com"></label>' +
+      '<label class="field"><span class="field__label">Password</span><span class="pass-wrap"><input class="input" type="password" name="password" required minlength="8" placeholder="At least 8 characters" autocomplete="new-password"><button type="button" data-pass-toggle aria-label="Show password"><span data-i="eye" class="i-18"></span></button></span></label>' +
+      '<label class="check"><input type="checkbox" required data-otp-terms><span>I agree to the <a class="link" href="terms.html" target="_blank">Terms</a> and <a class="link" href="privacy.html" target="_blank">Privacy policy</a>.</span></label>'
+  };
   // Log in / Create account in a popup, from any page: links to login.html, register.html, or an
-  // account page while signed out open it here, and a good code keeps the shopper where they were.
+  // account page while signed out open it here, and signing in keeps the shopper where they were.
   function authFormHTML(intent) {
     var reg = intent === "register";
-    var WA = '<svg class="otp-wa__logo" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12.04 2a9.9 9.9 0 0 0-8.5 14.95L2 22l5.2-1.5A9.9 9.9 0 1 0 12.04 2Zm0 18.1a8.2 8.2 0 0 1-4.2-1.15l-.3-.18-3.08.88.9-3-.2-.31a8.2 8.2 0 1 1 6.88 3.76Zm4.5-6.14c-.25-.12-1.46-.72-1.69-.8-.23-.09-.39-.13-.56.12-.16.25-.64.8-.79.97-.14.16-.29.18-.54.06a6.7 6.7 0 0 1-3.32-2.9c-.25-.43.25-.4.71-1.33.08-.16.04-.3-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.41-.56-.42h-.48a.92.92 0 0 0-.66.31 2.8 2.8 0 0 0-.87 2.08 4.85 4.85 0 0 0 1.02 2.58 11.1 11.1 0 0 0 4.25 3.75c1.58.68 2.2.74 2.99.62.48-.07 1.46-.6 1.67-1.18.2-.58.2-1.07.14-1.18-.06-.1-.22-.16-.47-.28Z"/></svg>';
-    var cc = ["+20|🇪🇬", "+966|🇸🇦", "+971|🇦🇪", "+974|🇶🇦", "+44|🇬🇧", "+1|🇺🇸"].map(function (c) { c = c.split("|"); return '<option value="' + c[0] + '">' + c[1] + " " + c[0] + "</option>"; }).join("");
-    var boxes = ""; for (var i = 0; i < 6; i++) boxes += '<input class="otp6__box" inputmode="numeric" maxlength="1" aria-label="Digit ' + (i + 1) + '"' + (i ? "" : ' autocomplete="one-time-code"') + ">";
-    return '<form class="auth-pop" data-auth-form="phone" data-intent="' + intent + '" novalidate>' +
+    return '<form class="auth-pop" data-auth-form="' + intent + '" novalidate>' +
       '<h2 class="auth-pop__title" id="auth-pop-title">' + (reg ? "Create account" : "Log in") + "</h2>" +
-      '<p class="auth-pop__lead">' + (reg ? "Your name and mobile number. That’s all it takes." : "Just your mobile number. No password needed.") + "</p>" +
-      '<div class="otp-step" data-otp-step="phone">' +
-        (reg ? '<label class="field"><span class="field__label">Full name</span><input class="input" name="full-name" autocomplete="name" required placeholder="e.g. Nour Hassan"></label>' : "") +
-        '<label class="field"><span class="field__label">Mobile number</span><div class="otp-phone"><select class="otp-phone__select" aria-label="Country code" name="cc">' + cc + '</select><input type="tel" name="phone" inputmode="numeric" autocomplete="tel-national" placeholder="10 1234 5678" required aria-label="Mobile number"></div></label>' +
-        '<p class="otp-wa">' + WA + "<span>We’ll verify this number with a code on WhatsApp.</span></p>" +
-        (reg ? '<label class="check"><input type="checkbox" required data-otp-terms><span>I agree to the <a class="link" href="terms.html" target="_blank">Terms</a> and <a class="link" href="privacy.html" target="_blank">Privacy policy</a>.</span></label>' : "") +
+      '<p class="auth-pop__lead">' + (reg ? "A few details and a password, and you’re in." : "Sign in with your email and password.") + "</p>" +
+      '<div class="otp-step">' + AUTH_FIELDS[intent] +
         '<p class="otp-error" data-auth-error hidden></p>' +
-        '<button type="submit" class="btn btn--primary btn--lg btn--block" data-auth-submit>Send code</button>' +
-      "</div>" +
-      '<div class="otp-step" data-otp-step="code" hidden>' +
-        '<div class="otp-sent"><span class="otp-sent__icon otp-wa">' + WA + '</span><p>We sent a code on WhatsApp to <b data-otp-to></b>. <button type="button" class="link" data-otp-change>Change</button></p></div>' +
-        '<div class="otp6" data-otp-boxes>' + boxes + "</div>" +
-        '<p class="otp-hint" data-otp-preview hidden>Preview: WhatsApp codes aren’t connected to this shop yet, so any 6 digits will do.</p>' +
-        '<p class="otp-error" data-auth-error hidden></p>' +
-        '<button type="submit" class="btn btn--primary btn--lg btn--block" data-auth-submit>Verify and continue</button>' +
-        '<p class="otp-row"><span class="otp-row__muted">Didn’t get it?</span><button type="button" class="link" data-otp-resend>Resend code</button></p>' +
+        '<button type="submit" class="btn btn--primary btn--lg btn--block" data-auth-submit>' + (reg ? "Create account" : "Log in") + "</button>" +
       "</div>" +
       '<p class="otp-switch">' + (reg ? 'Already have an account? <a class="link" href="login.html" data-auth-swap="login">Log in</a>' : 'New here? <a class="link" href="register.html" data-auth-swap="register">Create an account</a>') + "</p>" +
       "</form>";
@@ -3883,11 +3808,11 @@ TortaLive.ready(function () {
     body.innerHTML = authFormHTML(intent);
     var form = $("form", body);
     $("[data-auth-swap]", form).addEventListener("click", function (e) { e.preventDefault(); openAuth(this.dataset.authSwap, next); });
-    phoneFlow(form, function () {
+    bindAuth(form, function () {
       if (next) location.href = next; else location.reload();
     });
     openOverlay("auth");
-    setTimeout(function () { var i = $('input[name="full-name"], input[name="phone"]', form); if (i) i.focus(); }, 80);
+    setTimeout(function () { var i = $("input", form); if (i) i.focus(); }, 80);
   }
   function initAuthPopup() {
     if (document.body.dataset.page === "auth") return;
@@ -3914,7 +3839,7 @@ TortaLive.ready(function () {
     var next = function () { var n = param("next"); return n && /^[\w.-]+\.html(\?[^#]*)?$/.test(n) ? n : "my-account.html"; };
     var busy = function (btn, on, label) { if (!btn) return; btn.disabled = on; if (label) btn.textContent = label; };
     $$("[data-auth-form]").forEach(function (form) {
-      if (form.dataset.authForm === "phone") return phoneFlow(form, function () { location.href = next(); });
+      if (form.dataset.authForm === "login" || form.dataset.authForm === "register") return bindAuth(form, function () { location.href = next(); });
       var kind = form.dataset.authForm, err = $("[data-auth-error]", form), btn = $("[data-auth-submit]", form), label = btn ? btn.textContent : "";
       var fail = function (msg) { err.textContent = msg; err.hidden = false; busy(btn, false, label); };
       if (kind === "reset" && !param("token")) fail("This page needs the link from your email. Ask for a new one below.");
@@ -3925,15 +3850,7 @@ TortaLive.ready(function () {
         var el = form.elements, v = function (n) { return el[n] ? String(el[n].value || "").trim() : ""; };
         busy(btn, true, "One moment…");
         var call;
-        if (kind === "login") call = LIVE.api("POST", "shop/auth/login", { email: v("email"), password: el.password.value }).then(LIVE.signIn).then(function () { location.href = next(); });
-        else if (kind === "register") {
-          if (el["password-confirm"] && el["password-confirm"].value !== el.password.value) return fail("The two passwords don’t match.");
-          var g = form.querySelector('[name="gender"]:checked');
-          var mon = el["dob-month"] ? el["dob-month"].selectedIndex : 0;
-          var dob = v("dob-year") && mon && v("dob-day") ? v("dob-year") + "-" + String(mon).padStart(2, "0") + "-" + String(v("dob-day")).padStart(2, "0") : undefined;
-          call = LIVE.api("POST", "shop/auth/register", { name: v("first-name"), lastName: v("last-name") || undefined, email: v("email"), phone: v("phone").replace(/\D/g, "").replace(/^(?!0)/, "0"), password: el.password.value, birthdate: dob })
-            .then(LIVE.signIn).then(function () { if (g) return LIVE.api("PATCH", "shop/me", { gender: g.value }).catch(function () {}); }).then(function () { location.href = next(); });
-        } else if (kind === "forgot") call = LIVE.api("POST", "shop/auth/forgot-password", { email: v("email"), returnPath: location.pathname.replace(/^.*?(\/(standard|premium)\/)/, "/$2/").replace(/[^/]*$/, "reset-password.html") }).then(function () {
+        if (kind === "forgot") call = LIVE.api("POST", "shop/auth/forgot-password", { email: v("email"), returnPath: location.pathname.replace(/^.*?(\/(standard|premium)\/)/, "/$2/").replace(/[^/]*$/, "reset-password.html") }).then(function () {
           form.hidden = true; var done = $("[data-auth-done]"); if (done) done.hidden = false;
         });
         else if (kind === "reset") {
@@ -4442,7 +4359,7 @@ TortaLive.ready(function () {
       $$("[data-need]", f).forEach(function (fl) { var inp = $("input", fl); function mark() { fl.classList.toggle("is-missing", !inp.value); } inp.addEventListener("input", mark); mark(); });
       if (profileMissing().length && !location.hash) { var first = $(".is-missing input", f); if (first) setTimeout(function () { first.focus(); }, 300); }
       // Any way an Egyptian mobile is written: 010…, 10…, +20 10…, 0020 10…, with or without spaces
-      function mobile(v) { var d = String(v || "").replace(/\D/g, "").replace(/^(00)?20(?=1\d{9}$)/, "").replace(/^0(?=1\d{9}$)/, ""); return /^1\d{9}$/.test(d) ? "0" + d : null; }
+      var mobile = egMobile;
       function checkPhone() { f.elements.phone.setCustomValidity(mobile(f.elements.phone.value) ? "" : TortaI18n.t("Enter a mobile number, like 010 1234 5678")); }
       f.elements.phone.addEventListener("input", checkPhone); checkPhone();
       f.removeAttribute("data-demo-form");
@@ -4453,7 +4370,7 @@ TortaLive.ready(function () {
         if (btn) btn.disabled = true;
         var full = el["full-name"].value.trim().replace(/\s+/g, " "), sp = full.indexOf(" ");
         var patch = { name: sp < 0 ? full : full.slice(0, sp), lastName: sp < 0 ? null : full.slice(sp + 1), email: el.email.value.trim() || null, phone: mobile(el.phone.value), birthdate: el.birthday.value || null, gender: el.gender ? el.gender.value || null : undefined };
-        (LIVE.isPreview() ? LIVE.previewSave(patch) : LIVE.api("PATCH", "shop/me", patch).then(LIVE.reloadAccount))
+        LIVE.api("PATCH", "shop/me", patch).then(LIVE.reloadAccount)
           .then(function () { var me = LIVE.account.me || {}; USER.first = me.name || ""; USER.last = me.lastName || ""; USER.email = me.email || ""; USER.birthday = me.birthdate || ""; USER.gender = me.gender || ""; }).then(function () { if (btn) btn.disabled = false; toast("Profile updated"); }, function (err) { if (btn) btn.disabled = false; toast(err.message, "error"); });
       });
       $("[data-avatar-lg]").textContent = initials();
@@ -4767,14 +4684,34 @@ TortaLive.ready(function () {
           .then(function () { if (btn) btn.disabled = false; cForm.reset(); toast("Message sent — we’ll be in touch soon"); }, function (err) { if (btn) btn.disabled = false; toast(err.message, "error"); });
       });
     }
-    // Contact page: "Visit us" shows the first own branch from the store list
+    // Contact page: the phone and email of Settings → General, the main branch and the branch count of Branches
     var cAddr = $("[data-contact-address]");
     if (cAddr) {
-      outer: for (var cc in STORE_TREE) for (var ca in STORE_TREE[cc]) for (var ci = 0; ci < STORE_TREE[cc][ca].length; ci++) {
-        var cs = STORE_TREE[cc][ca][ci];
-        if (cs.type !== "retailer") { cAddr.textContent = cs.addr + ", " + ca + ", " + cc; break outer; }
-      }
+      var TD = window.TortaData || {}, BL = (TD.BRANCH_LIST || []).slice().sort(function (x, y) { return y.isMain - x.isMain; });
+      var cPh = $("[data-contact-phone]"), cEm = $("[data-contact-email]"), cSay = $("[data-contact-branches]");
+      if (cPh) { if (CONFIG.phone) { cPh.href = "tel:" + CONFIG.phone.replace(/[^+\d]/g, ""); $("b", cPh).textContent = CONFIG.phone; } else cPh.hidden = true; }
+      if (cEm) { if (CONFIG.email) { cEm.href = "mailto:" + CONFIG.email; $("b", cEm).textContent = CONFIG.email; } else cEm.hidden = true; }
+      if (BL.length) cAddr.textContent = [BL[0].addr, BL[0].city].filter(Boolean).join(", "); else cAddr.closest("a").hidden = true;
+      if (cSay) cSay.textContent = BL.length ? (BL.length === 1 ? "Visit our branch, or order online." : "Visit one of our " + BL.length + " branches, or order online.") : "";
     }
+    // About: how many branches and products there are, and the shop's average review
+    var fill = function (sel, v) { $$(sel).forEach(function (el) { if (v) el.textContent = v; else (el.closest("div") || el).hidden = true; }); };
+    var AB = (window.TortaData.BRANCH_LIST || []).slice().sort(function (x, y) { return y.isMain - x.isMain; });
+    fill("[data-count-branches]", AB.length); fill("[data-count-products]", PRODUCTS.length);
+    var rated = PRODUCTS.reduce(function (t, p) { return [t[0] + p.reviews, t[1] + p.reviews * p.rating]; }, [0, 0]);
+    fill("[data-average-rating]", rated[0] ? (rated[1] / rated[0]).toFixed(1) + "★" : "");
+    fill("[data-branches-say]", AB.length ? (AB.length === 1 ? "One branch, one kitchen." : AB.length + " branches, one kitchen.") : "");
+    $$("[data-about-branches]").forEach(function (ul) {
+      ul.innerHTML = AB.slice(0, 5).map(function (b, k) {
+        return '<li style="--k:' + k + '"><span class="ab__pin">' + icon("pin", "i-18") + "</span><div><b>" + esc(b.name) + "</b><small>" + esc(b.addr) + "</small></div>" + (b.hours ? '<span class="ab__hours">' + esc(b.hours) + "</span>" : "") + "</li>";
+      }).join("");
+    });
+    // How soon a pickup is ready, where the page says it; the page's own words stay while none is set
+    $$("[data-ready-in]").forEach(function (el) {
+      if (!readyIn()) return;
+      if (el.previousElementSibling && el.closest(".optrow__sub")) el.parentNode.insertBefore(document.createTextNode(" · "), el);
+      el.textContent = readyIn();
+    });
     renderOverlays();
     hydratePlaceholders();
     hydrateIcons();

@@ -31,6 +31,7 @@
   <script defer src="assets/app.js"></script>
   <script defer src="assets/md-gaps.js"></script>
   <script defer src="../shared/torta-content.js"></script>
+  <script defer src="../shared/torta-static.js"></script>
   <script defer src="assets/store-media.js"></script>
   <script defer src="assets/torta-premium.js"></script>
 </head>
@@ -43,7 +44,7 @@
     <div class="ab-hero__copy">
       <nav class="crumbs c-hero__crumbs"><a href="index.html">Home</a><span data-i="right"></span><span>Contact</span></nav>
       <span class="ab-eyebrow">Get in touch</span>
-      <h1 class="ab-hero__title c-hero__title">We’d love to hear from you.</h1>
+      <h1 class="ab-hero__title c-hero__title" data-static>We’d love to hear from you.</h1>
     </div>
   </div>
   <svg class="ab-wave" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40c120-34 240-34 360 0s240 34 360 0 240-34 360 0 240 34 360 0v50H0z"/></svg>
@@ -52,7 +53,7 @@
   <div class="container">
   <div class="contact-grid">
   <form class="panel stack contact-form" data-contact-form data-demo-form="Message sent — we’ll be in touch soon">
-    <div class="contact-form__head"><h2>Send us a message</h2><p class="muted">We usually reply within a few hours.</p></div>
+    <div class="contact-form__head"><h2>Send us a message</h2><p class="muted" data-static>We usually reply within a few hours.</p></div>
     <div class="form-row"><label class="field"><span class="field__label">First name</span><input class="input" name="first-name" autocomplete="given-name" required></label><label class="field"><span class="field__label">Last name</span><input class="input" name="last-name" autocomplete="family-name" required></label></div>
     <div class="form-row"><label class="field"><span class="field__label">Email</span><input class="input" type="email" name="email" autocomplete="email" required></label><label class="field"><span class="field__label">Phone number</span><input class="input" type="tel" name="phone" autocomplete="tel" placeholder="+20"></label></div>
     <div class="field"><span class="field__label">Subject</span>
@@ -71,16 +72,16 @@
   <div class="contact-band" data-contact-band>
   <span class="contact-band__badge">Our contacts</span>
   <div class="contact-strip">
-    <a class="cstrip" href="tel:+201005558686"><small>Call us</small><b>+20 100 555 8686</b><span>Daily, 8 AM – 12 AM</span></a>
-    <a class="cstrip" href="mailto:hello@torta.demo"><small>Email</small><b>hello@torta.demo</b><span>We reply within a few hours</span></a>
-    <a class="cstrip" href="branches.html" data-feat="branches"><small>Visit us</small><b data-contact-address>26th of July St., Zamalek</b><span>See all branches <span data-i="arrow" class="i-16"></span></span></a>
+    <a class="cstrip" href="#" data-contact-phone><small>Call us</small><b></b><span data-static>Daily, 8 AM – 12 AM</span></a>
+    <a class="cstrip" href="#" data-contact-email><small>Email</small><b></b><span data-static>We reply within a few hours</span></a>
+    <a class="cstrip" href="branches.html" data-feat="branches"><small>Visit us</small><b data-contact-address></b><span>See all branches <span data-i="arrow" class="i-16"></span></span></a>
   </div>
   </div>
 </div></section>
 <section class="ab-cta c-sayhi" data-c-reveal data-feat="branches">
   <div class="container ab-cta__inner">
     <h2>Come say hi</h2>
-    <p class="muted">Pop into one of our five branches for a slice and a coffee, or order online for same-day delivery.</p>
+    <p class="muted" data-contact-branches></p>
     <div class="ab-hero__cta" style="justify-content:center"><a class="btn btn--primary btn--lg" href="branches.html">Find our branches <span data-i="arrow" class="i-18"></span></a></div>
   </div>
 </section>

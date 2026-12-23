@@ -77,6 +77,28 @@
     });
   }
 
+  /* ---------------- a product page's store-wide questions ---------------- */
+  // The published Knowledge Base topics, one question from each in turn, after the product's own
+  // (assets/store-media.js). With nothing published and none of its own, the section is left out.
+  var PRODUCT_FAQS = 6;
+  function productFaq(list) {
+    var draw = function (qs) {
+      list.insertAdjacentHTML("beforeend", qs.map(function (q) {
+        return '<details class="acc"><summary>' + esc(q.question) + '<span data-i="plus" class="i-18"></span></summary><p>' + esc(q.answer) + "</p></details>";
+      }).join(""));
+      ui().hydrateIcons(list);
+      var none = !list.querySelector("details"), sec = list.closest("section.pfaq"), panel = list.closest("[data-ptab-panel]");
+      if (none && sec) sec.hidden = true;
+      if (none && panel) list.innerHTML = '<p class="muted">No questions answered here yet.</p>';
+    };
+    LIVE.get("public/aeo/faq/topics").then(function (r) {
+      var topics = (r.data || []).map(function (t) { return (t.questions || []).slice(); }), qs = [];
+      while (qs.length < PRODUCT_FAQS && topics.some(function (t) { return t.length; }))
+        topics.forEach(function (t) { if (t.length && qs.length < PRODUCT_FAQS) qs.push(t.shift()); });
+      draw(qs);
+    }, function () { draw([]); });
+  }
+
   /* ---------------- country ---------------- */
   function chooseCountry(code, isDefault) {
     try {
@@ -109,6 +131,8 @@
   LIVE.ready(function () {
     var box = document.querySelector("[data-faq-live]");
     if (box) faqPage(box);
+    var asked = document.querySelector("#faq .pfaq__list");
+    if (asked) productFaq(asked);
     countrySwitch();
   });
 })();

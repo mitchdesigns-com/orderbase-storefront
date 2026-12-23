@@ -82,6 +82,6 @@ html.tmap-lock, html.tmap-lock body { overflow: hidden; }
 .locard.is-error { border-color: #D92D20; box-shadow: 0 0 0 4px rgba(217, 45, 32, .12); }
 .loc-why { display: flex; gap: 8px; align-items: flex-start; margin: 10px 2px 0; font-size: 13px; color: var(--muted, #6B6875); line-height: 1.5; }
 .loc-why svg { flex: none; margin-top: 1px; }
-@media (max-width: 560px) { .locard { grid-template-columns: 40px 1fr; } .locard__btn { grid-column: 1 / -1; width: 100%; } .locard--empty .locard__btn { grid-column: auto; width: auto; } }
+@media (max-width: 560px) { .locard:not(.locard--empty) { grid-template-columns: 40px 1fr; } .locard__btn { grid-column: 1 / -1; width: 100%; } .locard--empty .locard__btn { grid-column: auto; width: auto; } }
 
 html.tmap-lock #torta-demo-bar { display: none !important; }

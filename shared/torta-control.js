@@ -139,7 +139,9 @@
       if (!f) return null;
       var pct = f.discount && f.discount.type === "percent_discount" ? f.discount.value : 0;
       var first = D.PRODUCTS.filter(function (p) { return f.productIds.indexOf(p.apiId) > -1; })[0];
-      return { live: true, cat: first ? first.cat : "", catName: f.headline, percent: pct, endsAt: Date.now() + f.secondsLeft * 1000, left: f.secondsLeft * 1000, productIds: f.productIds };
+      return { live: true, cat: first ? first.cat : "", catName: f.headline, percent: pct, endsAt: Date.now() + f.secondsLeft * 1000, left: f.secondsLeft * 1000, productIds: f.productIds,
+        // How much of the sale's cap is gone, 0 to 100; null when the sale has no cap
+        claimed: f.unitsTotal ? Math.round((1 - f.unitsLeft / f.unitsTotal) * 100) : null };
     }
     var hours = +s.flashHours || 8, start = +s.flashStart || Date.now(), period = hours * 3600e3;
     // keeps counting down; when it hits zero it quietly restarts so the demo never ends
@@ -166,9 +168,7 @@
   }
   // What the admin switched off ({ cod: false, giftOrder: false, … }), from torta-live.js
   var admin = {};
-  // SAMPLE DATA: points and the wallet always show in this storefront, whatever the dashboard says
-  var ALWAYS = { points: true, wallet: true };
-  function feature(k) { return ALWAYS[k] || (!!state.features[k] && admin[k] !== false); }
+  function feature(k) { return !!state.features[k] && admin[k] !== false; }
 
   /* ---------------- applying to the page ---------------- */
   var styleEl = null;

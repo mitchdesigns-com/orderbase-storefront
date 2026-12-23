@@ -217,3 +217,24 @@ html[dir="rtl"] .cfeat__nav svg { transform: scaleX(-1); }
   .cfeat__rail.rail { grid-template-rows: auto; grid-auto-columns: 72%; }
 }
 
+
+/* What has no field in the dashboard: the ribbon's words and the collection's picture (shared/torta-static.js) */
+.st-hero__fixed { position: absolute; z-index: 2; inset-block-end: 14px; inset-inline-end: 20px; color: var(--st-ink); }
+.cfeat__banner { position: relative; }
+.cfeat__static { position: absolute; inset-block-start: 14px; inset-inline-start: 6px; }
+.cfeat__static .static-chip { background: #fff; color: var(--st-ink); }
+
+/* A category picture that is not a cut-out sits in the card as a photo */
+.st-card__img--photo img { object-fit: cover; border-radius: 24px; }
+
+/* Arabic letters reach below the line: the hero's title needs the room its lines are cut to */
+html[dir="rtl"] .st-line { padding-block: .12em .3em; margin-block: -.12em -.24em; }
+
+/* Every second offer band has its picture on the other side */
+.st-gift + .st-gift { margin-top: 0; padding-top: 0; border-top: 0; }
+.st-gift:has(+ .st-gift) { margin-bottom: -1px; }
+.st-gift__copy h2 + .st-btn { margin-top: 28px; }
+@media (min-width: 961px) {
+  .st-gift--flip .st-gift__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .st-gift--flip .st-gift__media { order: 2; }
+}
