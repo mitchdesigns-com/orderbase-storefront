@@ -947,7 +947,7 @@ Object.assign(window.TortaAR, {
   "for 10% off your first order": "لخصم 10% على أول طلب", "View all products": "عرض كل المنتجات", "Help": "المساعدة",
   "Blog & recipes": "المدونة والوصفات", "Return policy": "سياسة الاسترجاع", "Information": "معلومات", "Open menu": "افتح القائمة",
   "Shop categories": "أقسام المتجر", "Email address": "البريد الإلكتروني", "Open cart": "افتح السلة", "Torta home": "الصفحة الرئيسية لـ Torta",
-  "Go to slide 1": "انتقل إلى الشريحة 1", "Remove one": "قلّل واحدة", "Add one more": "زوّد واحدة", "Under 300": "أقل من 300", "Over 600": "أكثر من 600",
+  "Go to slide 1": "انتقل إلى الشريحة 1", "Go to slide 2": "انتقل إلى الشريحة 2", "Go to slide 3": "انتقل إلى الشريحة 3", "Go to slide 4": "انتقل إلى الشريحة 4", "Go to slide 5": "انتقل إلى الشريحة 5", "Go to slide 6": "انتقل إلى الشريحة 6", "Remove one": "قلّل واحدة", "Add one more": "زوّد واحدة", "Under 300": "أقل من 300", "Over 600": "أكثر من 600",
   "A set of 3": "مجموعة من 3", "Pick any 4": "اختر أي 4", "Pick any 2, 20% off their prices": "اختر أي 2، بخصم 20% من سعرهم",
   "Branch photo": "صورة الفرع", "Branch": "الفرع", "Call": "اتصل", "Directions": "الاتجاهات", "Product image 1": "صورة المنتج 1",
   "e.g. Happy birthday, Salma!": "مثلاً: كل سنة وإنتي طيبة يا سلمى!", "Switch to English": "Switch to English"

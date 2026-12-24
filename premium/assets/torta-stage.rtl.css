@@ -79,6 +79,14 @@ html[dir="rtl"] .st-tag__go svg { transform: scaleX(-1); }
 /* entrances as animations (filled backwards only), so scroll-driven opacity is never delayed */
 .st-ready .st-hero .st-disc { animation: st-pop .9s cubic-bezier(.16, 1, .3, 1) backwards; }
 .st-ready .st-hero .st-tag { animation: st-rise .6s .7s cubic-bezier(.16, 1, .3, 1) backwards; }
+/* from one banner to the next: the words drop back behind their line, the dessert steps off */
+.st-ready .st-hero.st-swap .st-line > span { transform: translateY(105%); transition: transform .3s ease-in; }
+.st-ready .st-hero.st-swap .st-slot--hero { opacity: 0; transform: translateY(18px) scale(.94); transition: opacity .3s, transform .3s ease-in; }
+.st-ready .st-hero.st-swap .st-tag { opacity: 0; transition: opacity .3s; }
+.st-dots { align-self: center; margin-inline-start: 8px; }
+/* the design's own dots (styles.css) time themselves; hold them when the banners are held */
+.st-hero.is-paused .st-dots button.is-active::after { animation-play-state: paused !important; }
+.st-dots.is-still button.is-active::after { animation: none !important; }
 @keyframes st-pop { from { transform: scale(.6); opacity: 0; } }
 @keyframes st-rise { from { translate: 0 12px; opacity: 0; } }
 .st-calm .st-hero .st-disc, .st-calm .st-hero .st-tag { animation: none; }
@@ -165,6 +173,7 @@ html[dir="rtl"] .st-card:hover .st-card__go { transform: rotate(45deg); }
 @media (max-width: 560px) {
   .st-hero { padding-top: 20px; }
   .st-hero__ctas .st-btn { flex: 1 1 100%; }
+  .st-dots { flex: 1 1 100%; justify-content: center; margin: 6px 0 0; }
   .st-tag { bottom: 2%; padding: 8px 8px 8px 10px; }
   .st-tag__img { width: 44px; height: 44px; }
   .st-head { flex-direction: column; align-items: flex-start; }
