@@ -12,6 +12,7 @@
 // it would redirect to the stripped path, which is not on this route.
 
 import { proxy } from './api.mjs';
+import { loadIcon, withIcon } from './icon.mjs';
 import { bridge, feed, headFor, loadHead, productId, redirectFor, withHead } from './seo.mjs';
 
 const PREFIX = '/torta-store';
@@ -89,11 +90,14 @@ async function serve(request, env) {
     const moved = base && (await redirectFor(base, cc, path, url.origin, PREFIX).catch(() => null));
     return moved || notFound();
   }
-  const want = base && request.method === 'GET' && headFor(path, url.searchParams);
-  if (!want) return asset;
+  if (!base || request.method !== 'GET' || !path.endsWith('.html')) return asset;
+  const want = headFor(path, url.searchParams);
   const lang = url.searchParams.get('lang') === 'ar' ? 'ar' : 'en';
-  const got = await loadHead(base, cc, want, lang).catch(() => null);
-  return withHead(asset, got);
+  const [got, icon] = await Promise.all([
+    want ? loadHead(base, cc, want, lang).catch(() => null) : null,
+    loadIcon(base, cc).catch(() => null),
+  ]);
+  return withIcon(withHead(asset, got), icon);
 }
 
 /** 301 to another path on this host, query kept. */
