@@ -332,8 +332,9 @@
       D.PRODUCTS.forEach(function (p) { if (p.id === id) withDetail(p, r.detail.data); });
       D.REVIEWS = (r.detail.data.reviews || []).map(function (x) { return { name: x.author, text: x.comment || x.title || "", rating: x.rating, product: id }; });
     }
-    // The admin's favicon (Settings → General) replaces the store's own in the tab
-    if (store.favicon && document.querySelectorAll) {
+    // The admin's favicon (Settings → General). The page usually arrives with it (worker/icon.mjs);
+    // this is for a page that was sent before the admin answered
+    if (store.favicon && document.querySelectorAll && !document.querySelector('link[rel="icon"][href="' + CSS.escape(store.favicon) + '"]')) {
       Array.prototype.forEach.call(document.querySelectorAll('link[rel~="icon"]'), function (l) { l.parentNode.removeChild(l); });
       var fav = document.createElement("link");
       fav.rel = "icon"; fav.href = store.favicon;
