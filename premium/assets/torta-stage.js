@@ -3,7 +3,8 @@
    One dessert jar carries the top of the page:
    - the hero: the jar stands on a soft disc, with one wavy ribbon of words
      running behind it across the section
-   - which dessert that is, the title and the button come from the first homepage banner
+   - which dessert that is, the title and the button come from the homepage's "Top slider"
+     banners, one after the other while the top of the page is on screen
    - on scroll the same jar glides down with a gentle tilt (no flip) and
      lands in the middle of the Dessert Jars section, between two other
      flavours that slide in beside it, with a "Shop all" call to action
@@ -39,8 +40,8 @@ TortaLive.ready(function () {
   function cutOf(p) { return LOCAL_CUT.test(p.id) ? "../shared/img/cutouts/" + p.id + ".webp" : (p.cutout || "../shared/img/cutouts/" + p.id + ".webp"); }
   function from(p) { return ((p.sizes && p.sizes.length > 1) ? T("From") + " " : "") + OB.money(p.price); }
 
-  /* ---------------- the first homepage banner, and the desserts it is about ---------------- */
-  // Marketing → Banners → Homepage: the hero is the first "Top slider" banner (its title and link).
+  /* ---------------- the "Top slider" banners, and the desserts each is about ---------------- */
+  // Marketing → Banners → Homepage: the hero shows each banner in turn (its title and link).
   // Its product stands on the disc, or its category's; the section below shows that category.
   function spot(k) { var x = (D.HOME_BANNERS || []).filter(function (s) { return s.spot === k; })[0]; return x ? x.banners : []; }
   function cta(b) { return b.kind === "product" ? "View product" : "Shop now"; }
@@ -54,34 +55,59 @@ TortaLive.ready(function () {
     "dairy-desserts": { id: "m02", tone: "#BFE0FF" }, pastries: { id: "p01", tone: "#FFE3A6" }
   };
   function bestOf(slug) { var want = CARD[slug] && byId(CARD[slug].id); return want && want.cat === slug && clean(want) ? want : standing(slug)[0]; }
-  var lead = spot("hero_slider")[0], star = null;
-  if (lead) {
-    var pid = linked(lead, "product.html", "id"), own = pid && byId(pid);
-    star = own && clean(own) ? own : bestOf(own ? own.cat : linked(lead, "shop.html", "cat"));
-    var words = lead.title.split(/\s+/).filter(Boolean), half = Math.ceil(words.length / 2);
+  function starOf(b) {
+    var pid = linked(b, "product.html", "id"), own = pid && byId(pid);
+    return own && clean(own) ? own : bestOf(own ? own.cat : linked(b, "shop.html", "cat"));
+  }
+  // A banner about nothing that can stand on the disc keeps its title and link, with a jar beside them
+  var spareStar = bestOf("jars");
+  var slides = spot("hero_slider").map(function (b) { return { banner: b, star: starOf(b) || spareStar }; })
+    .filter(function (s) { return s.star; });
+  if (!slides.length) {
+    if (!spareStar) return;
+    slides = [{ banner: null, star: spareStar }];
+    $("#st-h1").setAttribute("data-static", "");
+  }
+  var at = 0, star = slides[0].star;
+
+  // The title and button of the banner on show
+  function paintCopy(b) {
+    if (!b) return;
+    var words = b.title.split(/\s+/).filter(Boolean), half = Math.ceil(words.length / 2);
     if (words.length) $("#st-h1").innerHTML = [words.slice(0, half), words.slice(half)].filter(function (w) { return w.length; })
       .map(function (w) { return '<span class="st-line"><span>' + esc(w.join(" ")) + "</span></span>"; }).join(" ");
     var go = $(".st-hero__ctas a");
-    if (lead.link) { go.href = lead.link; go.textContent = cta(lead); } else go.hidden = true;
-  } else $("#st-h1").setAttribute("data-static", "");
-  star = star || bestOf("jars");
-  if (!star) return;
-  var sides = standing(star.cat).filter(function (p) { return p !== star; }).slice(0, 2);
-  var trio = [sides[0], star, sides[1]].filter(Boolean);
-  var starCat = (D.CATEGORIES || []).filter(function (c) { return c.slug === star.cat; })[0];
-  if (starCat) {
-    $("[data-st-jars-title]").textContent = starCat.name;
-    $("[data-st-jars-lead]").textContent = starCat.line;
-    $("[data-st-jars-all]").textContent = "Shop all " + starCat.name;
+    go.hidden = !b.link;
+    if (b.link) { go.href = b.link; go.textContent = cta(b); }
+  }
+  // The section below: the category of the dessert on show
+  function paintCategory() {
+    var c = (D.CATEGORIES || []).filter(function (c) { return c.slug === star.cat; })[0];
+    if (!c) return;
+    $("[data-st-jars-title]").textContent = c.name;
+    $("[data-st-jars-lead]").textContent = c.line;
+    $("[data-st-jars-all]").textContent = "Shop all " + c.name;
     $("[data-st-jars-all]").href = "shop.html?cat=" + star.cat;
   }
+  paintCopy(slides[0].banner);
+  paintCategory();
 
   /* ---------------- hero: the jar, and one wavy ribbon behind it ---------------- */
   var heroStage = $("[data-st-hero-stage]");
   heroStage.innerHTML =
     '<span class="st-disc" aria-hidden="true"></span><span class="st-plate" aria-hidden="true"></span>' +
-    '<a class="st-slot st-slot--hero" data-st-hero-slot href="product.html?id=' + star.id + '" aria-label="' + esc(star.name) + '"><img src="' + esc(cutOf(star)) + '" alt="' + esc(star.name) + '" fetchpriority="high" draggable="false"></a>' +
-    '<a class="st-tag" href="product.html?id=' + star.id + '"><span class="st-tag__img"><img src="' + esc(cutOf(star)) + '" alt=""></span><span class="st-tag__text"><b>' + esc(star.name) + "</b><small>" + esc(from(star)) + '</small></span><span class="st-tag__go" aria-hidden="true">' + OB.icon("arrow", "i-18") + "</span></a>";
+    '<a class="st-slot st-slot--hero" data-st-hero-slot><img alt="" fetchpriority="high" draggable="false"></a>' +
+    '<a class="st-tag"><span class="st-tag__img"><img alt=""></span><span class="st-tag__text"><b></b><small></small></span><span class="st-tag__go" aria-hidden="true">' + OB.icon("arrow", "i-18") + "</span></a>";
+  function paintStage() {
+    var slot = $(".st-slot", heroStage), tag = $(".st-tag", heroStage), img = $("img", slot);
+    slot.href = tag.href = "product.html?id=" + star.id;
+    slot.setAttribute("aria-label", star.name);
+    img.src = $("img", tag).src = cutOf(star);
+    img.alt = star.name;
+    $("b", tag).textContent = star.name;
+    $("small", tag).textContent = from(star);
+  }
+  paintStage();
 
   // The ribbon: one band on a gentle curve, drawn from the real layout so it starts under the buttons
   // and passes behind the jar. A few short phrases with room between them and the Torta mark in each gap;
@@ -164,8 +190,10 @@ TortaLive.ready(function () {
 
   /* ---------------- dessert jars: the star lands between two other flavours ---------------- */
   var jarsRow = $("[data-st-jars-row]"), landSlot = null;
-  if (jarsRow) {
-    jarsRow.innerHTML = trio.map(function (p, i) {
+  function paintRow() {
+    if (!jarsRow) return;
+    var sides = standing(star.cat).filter(function (p) { return p !== star; }).slice(0, 2);
+    jarsRow.innerHTML = [sides[0], star, sides[1]].filter(Boolean).map(function (p, i) {
       var mid = p === star, side = mid ? "mid" : (i === 0 ? "start" : "end");
       return '<article class="st-jar st-jar--' + side + '">' +
         '<a class="st-jar__img" href="product.html?id=' + p.id + '"' + (mid ? " data-st-land" : "") + ' aria-label="' + esc(p.name) + '"><img src="' + esc(cutOf(p)) + '" alt="' + esc(p.name) + '" loading="lazy" draggable="false"></a>' +
@@ -175,6 +203,7 @@ TortaLive.ready(function () {
     }).join("");
     landSlot = $("[data-st-land]", jarsRow);
   }
+  paintRow();
 
   /* ---------------- the travelling jar ---------------- */
   var trav = document.createElement("div");
@@ -269,6 +298,74 @@ TortaLive.ready(function () {
     frame();
     requestAnimationFrame(loop);
   }
+  /* ---------------- the next banner ---------------- */
+  // Every 6 seconds, as the other sliders do, and only while the whole hero is on show: the dessert
+  // that has started to glide down is the one that lands. Pointing at the hero or tabbing into it
+  // holds it; choosing a banner by hand stops it for good.
+  function rotate() {
+    var SWAP = 320, busy = false, held = false, auto = !REDUCED, timer = 0;
+    var dots = document.createElement("div");
+    dots.className = "slider-dots slider-dots--ink st-dots";
+    dots.innerHTML = slides.map(function (_, i) { return '<button type="button" aria-label="Go to slide ' + (i + 1) + '"></button>'; }).join("");
+    dots.classList.toggle("is-still", !auto);
+    $(".st-hero__ctas").appendChild(dots);
+    function mark() {
+      $$("button", dots).forEach(function (d, i) {
+        d.classList.toggle("is-active", i === at);
+        if (i === at) d.setAttribute("aria-current", "true"); else d.removeAttribute("aria-current");
+      });
+    }
+    function atTop() { return scrollY <= vh * .04; }
+    function show(i) {
+      i = (i + slides.length) % slides.length;
+      if (busy || i === at) return;
+      busy = true;
+      // The next dessert's picture first, so nothing leaves before its place can be taken;
+      // a picture that is slow or missing holds the change up only so long
+      new Promise(function (ok) {
+        var pic = new Image();
+        pic.onload = pic.onerror = ok;
+        pic.src = cutOf(slides[i].star);
+        setTimeout(ok, 2500);
+      }).then(function () {
+        heroEl.classList.add("st-swap");
+        return new Promise(function (ok) { setTimeout(ok, REDUCED ? 0 : SWAP); });
+      }).then(function () {
+        // Scrolled away in the meantime: the dessert on its way down stays the one that lands
+        if (REDUCED || atTop()) {
+          at = i; star = slides[i].star;
+          paintCopy(slides[i].banner); paintCategory(); paintStage(); paintRow();
+          travImg.src = cutOf(star);
+          mark(); wave.layout(); frame();
+        }
+        heroEl.classList.remove("st-swap");
+        busy = false;
+        wait();
+      });
+    }
+    function wait() {
+      clearTimeout(timer);
+      new Image().src = cutOf(slides[(at + 1) % slides.length].star); // ready before its turn
+      if (auto) timer = setTimeout(function () { if (held || document.hidden || !atTop()) wait(); else show(at + 1); }, 6000);
+    }
+    function hold(on) { held = on; heroEl.classList.toggle("is-paused", on); if (!on) wait(); }
+    function choose(i) { auto = false; clearTimeout(timer); dots.classList.add("is-still"); show(i); }
+    $$("button", dots).forEach(function (d, i) { d.addEventListener("click", function () { choose(i); }); });
+    heroEl.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") hold(true); });
+    heroEl.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") hold(false); });
+    heroEl.addEventListener("focusin", function (e) { if (e.target.matches(":focus-visible")) hold(true); });
+    heroEl.addEventListener("focusout", function () { if (held && !heroEl.matches(":hover")) hold(false); });
+    var x0 = null, y0 = 0;
+    heroEl.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    heroEl.addEventListener("touchend", function (e) {
+      if (x0 === null) return;
+      var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+      if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.4) choose(at + ((dx < 0) !== RTL ? 1 : -1));
+    }, { passive: true });
+    mark(); wait();
+  }
+  if (slides.length > 1) rotate();
+
   var ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
   ready.then(function () {
     var words = [T("Baked this morning"), T("At your door in 90 minutes")];
